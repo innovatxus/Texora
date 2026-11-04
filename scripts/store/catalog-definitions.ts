@@ -1,4 +1,5 @@
 // Static catalog definitions for the seed. All names and copy are original.
+import { SWEATSHIRT_TYPES } from "../../src/config/product-attributes";
 import type { ColorFamily, Department, FitFamily, SizeType } from "../../src/lib/validation";
 
 export interface ColorDefinition {
@@ -308,6 +309,21 @@ function extraCategories(): CategoryDefinition[] {
       { type: ["watch", "bracelet", "ring", "necklace", "cufflinks"] },
       ["stainless steel", "silver", "leather"],
       CARE_JEWELLERY,
+    ),
+    // Added after launch: at the end so existing categories keep their sort order.
+    ...(["women", "men"] as const).map((department) =>
+      extra(
+        department,
+        "sweatshirts",
+        "Sweatshirts & hoodies",
+        "alpha",
+        department === "women" ? SIZE_RUNS.womenAlpha : SIZE_RUNS.menAlpha,
+        department === "women" ? ["regular", "petite", "tall"] : ["regular", "tall"],
+        1_800,
+        { type: SWEATSHIRT_TYPES },
+        ["cotton", "organic cotton", "polyester"],
+        CARE_COTTON,
+      ),
     ),
   ];
 }

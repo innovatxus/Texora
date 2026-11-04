@@ -1,8 +1,11 @@
 "use client";
 
+import { useMemo } from "react";
 import { Input, Select, Textarea } from "@/components/primitives";
 import { MERCHANT_LIMITS } from "@/config/merchant";
 import { productConfigFor } from "@/config/product-attributes";
+import { productNameSuggestions } from "@/config/product-names";
+import { checkProductName } from "@/lib/merchant/product-name";
 import { suggestStyleId } from "@/lib/merchant/editor";
 import { SIZE_RUNS } from "@/config/merchant";
 import type { SectionProps } from "./types";
@@ -18,6 +21,12 @@ export function BasicsSection({ data, update, context, errors }: SectionProps) {
   const leafOptions = context.categories
     .filter((c) => c.categoryKey.startsWith(`${department}/`))
     .map((c) => ({ value: c.categoryKey.split("/")[1] ?? "", label: c.label }));
+
+  const nameSuggestions = useMemo(
+    () => productNameSuggestions(leaf ? data.categoryKey : ""),
+    [leaf, data.categoryKey],
+  );
+  const nameCheck = useMemo(() => checkProductName(data.name), [data.name]);
 
   const chooseCategory = (key: string) =>
     update((current) => {
@@ -59,7 +68,32 @@ export function BasicsSection({ data, update, context, errors }: SectionProps) {
         value={data.name}
         onChange={(e) => update({ name: e.target.value })}
         error={errors["field-name"]}
+        list="product-name-suggestions"
+        autoComplete="off"
+        spellCheck
       />
+      <datalist id="product-name-suggestions">
+        {nameSuggestions.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
+      {nameCheck.suggestion && (
+        <div
+          role="status"
+          className="-mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border border-line bg-surface-muted px-4 py-3 text-sm"
+        >
+          <span>
+            Did you mean <strong className="font-medium">{nameCheck.suggestion}</strong>?
+          </span>
+          <button
+            type="button"
+            onClick={() => nameCheck.suggestion && update({ name: nameCheck.suggestion })}
+            className="min-h-11 underline underline-offset-4"
+          >
+            Use this name
+          </button>
+        </div>
+      )}
       <Textarea
         id="field-description"
         label="Description"

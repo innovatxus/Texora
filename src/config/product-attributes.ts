@@ -69,6 +69,45 @@ const COMMON: readonly AttributeDefinition[] = [
   single("closure", "Closure", ["none", "button", "zip", "tie", "pull-on"]),
 ];
 
+/** Every kind of sweatshirt, shared by the women's and men's Sweatshirts categories. */
+export const SWEATSHIRT_TYPES = [
+  "crewneck sweatshirt",
+  "pullover hoodie",
+  "zip-up hoodie",
+  "half-zip sweatshirt",
+  "quarter-zip sweatshirt",
+  "full-zip sweatshirt",
+  "mock neck sweatshirt",
+  "v-neck sweatshirt",
+  "collared sweatshirt",
+  "raglan sweatshirt",
+  "graphic sweatshirt",
+  "fleece sweatshirt",
+  "sherpa sweatshirt",
+  "cropped sweatshirt",
+  "cropped hoodie",
+  "oversized sweatshirt",
+  "oversized hoodie",
+  "sleeveless hoodie",
+  "short-sleeve sweatshirt",
+  "sweatshirt dress",
+  "tracksuit top",
+  "varsity sweatshirt",
+] as const;
+
+const sweatshirts = (categoryKey: string, fitFamilies: readonly FitFamily[]) => ({
+  categoryKey,
+  label: "Sweatshirts & hoodies",
+  sizeType: "alpha" as const,
+  fitFamilies,
+  allowCustomSize: false,
+  attributes: [
+    single("type", "Type", SWEATSHIRT_TYPES, true),
+    single("cut", "Cut", ["regular", "relaxed", "oversized", "cropped", "slim"]),
+    ...COMMON,
+  ],
+});
+
 const WOMEN_FITS: readonly FitFamily[] = ["regular", "petite", "tall", "plus"];
 const MEN_FITS: readonly FitFamily[] = ["regular", "tall", "plus"];
 
@@ -109,6 +148,7 @@ export const CATEGORY_PRODUCT_CONFIG: readonly CategoryProductConfig[] = [
       ...COMMON,
     ],
   },
+  sweatshirts("women/sweatshirts", WOMEN_FITS),
   {
     categoryKey: "women/pants",
     label: "Pants",
@@ -181,6 +221,7 @@ export const CATEGORY_PRODUCT_CONFIG: readonly CategoryProductConfig[] = [
       ...COMMON,
     ],
   },
+  sweatshirts("men/sweatshirts", MEN_FITS),
   {
     categoryKey: "men/pants",
     label: "Pants",

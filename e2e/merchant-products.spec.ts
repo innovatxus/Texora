@@ -19,7 +19,7 @@ async function startProduct(page: Page) {
     timeout: 30_000,
   });
   await page.waitForSelector("html[data-hydrated]", { state: "attached" });
-  await expect(page.getByRole("textbox", { name: "Product name" })).toBeVisible({
+  await expect(page.getByRole("combobox", { name: "Product name" })).toBeVisible({
     timeout: 30_000,
   });
 }
@@ -44,7 +44,7 @@ test.describe("product editor", () => {
     await merchantWithShop(page, testInfo);
     await startProduct(page);
 
-    await page.getByRole("textbox", { name: "Product name" }).fill("Linen Midi Dress");
+    await page.getByRole("combobox", { name: "Product name" }).fill("Linen Midi Dress");
     await page
       .getByRole("textbox", { name: "Description", exact: true })
       .fill("Washed linen, cut for warm days.");
@@ -106,7 +106,7 @@ test.describe("product editor", () => {
 
     await page.reload();
     await page.waitForSelector("html[data-hydrated]", { state: "attached" });
-    await expect(page.getByRole("textbox", { name: "Product name" })).toHaveValue(
+    await expect(page.getByRole("combobox", { name: "Product name" })).toHaveValue(
       "Linen Midi Dress",
       {
         timeout: 30_000,
@@ -142,7 +142,7 @@ test.describe("product editor", () => {
     test.skip(!["mobile"].includes(testInfo.project.name), "Phone layout");
     await merchantWithShop(page, testInfo);
     await startProduct(page);
-    await page.getByRole("textbox", { name: "Product name" }).fill("Poplin Shirt Dress");
+    await page.getByRole("combobox", { name: "Product name" }).fill("Poplin Shirt Dress");
     await page.getByRole("combobox", { name: "Department" }).selectOption("women");
     await page.getByRole("combobox", { name: "Category" }).selectOption("dresses");
     await page.getByRole("button", { name: "Options" }).click();
@@ -163,7 +163,7 @@ test.describe("product editor", () => {
     await gotoReady(page, "/merchant/products");
     expect((await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
     await page.getByRole("link", { name: "Add your first product" }).click();
-    await expect(page.getByRole("textbox", { name: "Product name" })).toBeVisible({
+    await expect(page.getByRole("combobox", { name: "Product name" })).toBeVisible({
       timeout: 30_000,
     });
     expect((await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);

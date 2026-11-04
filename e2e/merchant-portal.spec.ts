@@ -29,7 +29,7 @@ async function startProduct(page: Page): Promise<string> {
   await expect(page).toHaveURL((u) => /^\/merchant\/products\/[A-Za-z0-9]+$/.test(u.pathname), {
     timeout: 30_000,
   });
-  await expect(page.getByRole("textbox", { name: "Product name" })).toBeVisible({
+  await expect(page.getByRole("combobox", { name: "Product name" })).toBeVisible({
     timeout: 30_000,
   });
   return new URL(page.url()).pathname.split("/").pop() ?? "";
@@ -91,7 +91,7 @@ test.describe("merchant portal hardening", () => {
     test.skip(testInfo.project.name !== "desktop", "Access rules don't depend on the viewport");
     await merchantWithShop(page, testInfo);
     const id = await startProduct(page);
-    await page.getByRole("textbox", { name: "Product name" }).fill("Private Draft Dress");
+    await page.getByRole("combobox", { name: "Product name" }).fill("Private Draft Dress");
 
     const rival = await newVisitor(browser, baseURL);
     await merchantWithShop(rival, testInfo);

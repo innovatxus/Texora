@@ -48,10 +48,10 @@ test.describe("marketplace", () => {
     // Merchant: onboarding and one product (3 colours × 2 fits × 6 sizes), submitted for review.
     const { email, shopName, shopSlug, png } = await onboardSubmittedShop(page, testInfo);
     await gotoReady(page, "/merchant/products/new");
-    await expect(page.getByRole("textbox", { name: "Product name" })).toBeVisible({
+    await expect(page.getByRole("combobox", { name: "Product name" })).toBeVisible({
       timeout: 30_000,
     });
-    await page.getByRole("textbox", { name: "Product name" }).fill("Linen Midi Dress");
+    await page.getByRole("combobox", { name: "Product name" }).fill("Linen Midi Dress");
     await page
       .getByRole("textbox", { name: "Description", exact: true })
       .fill("Washed linen, cut for warm days and long dinners.");

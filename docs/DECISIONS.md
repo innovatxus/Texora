@@ -544,3 +544,7 @@ Addresses are checked against Egypt before they are saved (checkout, account add
 ## D-103 — Returns within 15 days
 
 Supersedes D-101: the returns window is 15 days from delivery. `RETURN_WINDOW_DAYS` and `PLATFORM_RETURN_POLICY` drive the deadline and eligibility, and every customer-facing line says 15 days.
+
+## D-104 — Sweatshirts category and product-name spelling help
+
+Women's and men's "Sweatshirts & hoodies" categories list every kind of sweatshirt as the required Type (crewneck, pullover and zip-up hoodies, half/quarter/full zip, mock neck, raglan, fleece, cropped, oversized and more). The product name field suggests common names for the chosen category (`config/product-names`) and offers "Did you mean …?" for words one or two letters away from a known fashion word; unknown words such as brand names are left alone, and it never blocks saving. `npm run store:categories` adds new categories to a live project without touching existing ones.

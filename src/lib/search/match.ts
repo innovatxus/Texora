@@ -25,6 +25,7 @@ const SYNONYMS: Record<string, string[]> = {
   tee: ["t-shirt", "tshirt", "t"],
   pants: ["trousers", "trouser", "chinos", "chino", "slacks"],
   sweater: ["jumper", "knit", "knitwear", "pullover"],
+  sweatshirt: ["hoodie", "hoody", "crewneck", "sweat", "sweats", "zip-up", "fleece"],
   jeans: ["denim", "jean"],
   coat: ["jacket", "outerwear", "topcoat", "overcoat"],
   dress: ["dresses", "frock"],

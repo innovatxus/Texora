@@ -21,6 +21,7 @@
     "e2e:visual": "npm run test:e2e -- --grep @visual",
     "e2e:visual:update": "npm run test:e2e -- --grep @visual --update-snapshots",
     "bootstrap": "tsx scripts/bootstrap.ts",
+    "store:categories": "tsx scripts/add-categories.ts",
     "contrast": "node scripts/contrast.mjs",
     "contrast:check": "node scripts/contrast.mjs --check",
     "rules:generate": "tsx scripts/generate-rules.ts",
