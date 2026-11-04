@@ -8,7 +8,6 @@ import { MERCHANT_LIMITS } from "@/config/merchant";
 import type { ProductDraftData } from "@/lib/validation/merchant";
 import { AttributesSection } from "./AttributesSection";
 import { BasicsSection } from "./BasicsSection";
-import { MediaSection } from "./MediaSection";
 import { DetailsSection, SeoSection, ShippingSection } from "./MoreSections";
 import { OptionsSection } from "./OptionsSection";
 import type { DraftUpdate, EditorContext, SectionProps } from "./types";
@@ -19,7 +18,6 @@ const SECTIONS = [
   { id: "basics", title: "Basics", Component: BasicsSection },
   { id: "attributes", title: "Attributes", Component: AttributesSection },
   { id: "options", title: "Options", Component: OptionsSection },
-  { id: "media", title: "Media", Component: MediaSection },
   { id: "details", title: "Details", Component: DetailsSection },
   { id: "shipping", title: "Shipping", Component: ShippingSection },
   { id: "seo", title: "Visibility & SEO", Component: SeoSection },

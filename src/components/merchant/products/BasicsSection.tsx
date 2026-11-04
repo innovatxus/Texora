@@ -6,14 +6,16 @@ import { MERCHANT_LIMITS } from "@/config/merchant";
 import { productConfigFor } from "@/config/product-attributes";
 import { productNameSuggestions } from "@/config/product-names";
 import { checkProductName } from "@/lib/merchant/product-name";
+import { MediaSection } from "./MediaSection";
 import { suggestStyleId } from "@/lib/merchant/editor";
 import { SIZE_RUNS } from "@/config/merchant";
 import type { SectionProps } from "./types";
 
 const P = MERCHANT_LIMITS.product;
 
-/** Name, description, highlights, category (a leaf is required) and style id. */
-export function BasicsSection({ data, update, context, errors }: SectionProps) {
+/** Name, photos, description, highlights, category (a leaf is required) and style id. */
+export function BasicsSection(props: SectionProps) {
+  const { data, update, context, errors } = props;
   const [department = "", leaf = ""] = data.categoryKey.split("/");
   const departmentOptions = [
     ...new Set(context.categories.map((c) => c.categoryKey.split("/")[0] ?? "")),
@@ -94,6 +96,12 @@ export function BasicsSection({ data, update, context, errors }: SectionProps) {
           </button>
         </div>
       )}
+      <section aria-labelledby="photos-title" className="flex flex-col gap-3">
+        <h3 id="photos-title" className="font-medium">
+          Photos
+        </h3>
+        <MediaSection {...props} />
+      </section>
       <Textarea
         id="field-description"
         label="Description"

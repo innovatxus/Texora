@@ -3,9 +3,10 @@
  * suggested alt text, generated SEO fields, style ids and the matrix options
  * a draft describes. Pure.
  */
+import { colourFromName, UNKNOWN_SWATCH } from "@/config/colour-names";
 import { MERCHANT_LIMITS } from "@/config/merchant";
 import { suggestShopSlug, type DraftColor, type ProductDraftData } from "@/lib/validation/merchant";
-import type { MatrixDefaults, MatrixOptions } from "./variants/matrix";
+import { buildMatrix, type MatrixDefaults, type MatrixOptions } from "./variants/matrix";
 
 /** A stable colour code from its name, unique among existing codes ("navy", "navy-2"). */
 export function colorCode(name: string, existing: readonly string[]): string {
@@ -106,4 +107,36 @@ export function colorMediaProblems(color: DraftColor): string[] {
     );
   }
   return problems;
+}
+
+/**
+ * The changes for adding a colour by name: its swatch and family come from
+ * the name, and the variant matrix is rebuilt with it. Undefined for a blank
+ * name or one already added.
+ */
+export function addColourChanges(
+  data: ProductDraftData,
+  typed: string,
+): Pick<ProductDraftData, "colors" | "matrix" | "parked"> | undefined {
+  const name = typed.trim();
+  if (!name || data.colors.some((c) => c.name.trim().toLowerCase() === name.toLowerCase())) {
+    return undefined;
+  }
+  const known = colourFromName(name);
+  const colors: DraftColor[] = [
+    ...data.colors,
+    {
+      code: colorCode(
+        name,
+        data.colors.map((c) => c.code),
+      ),
+      name,
+      family: known?.family ?? "neutral",
+      swatch: known?.hex ?? UNKNOWN_SWATCH,
+      images: [],
+    },
+  ];
+  const next = { ...data, colors };
+  const result = buildMatrix(matrixOptions(next), next.matrix, next.parked, matrixDefaults(next));
+  return { colors, matrix: result.rows, parked: result.parked };
 }

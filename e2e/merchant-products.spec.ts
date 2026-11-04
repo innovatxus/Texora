@@ -148,7 +148,7 @@ test.describe("product editor", () => {
     await page.getByRole("button", { name: "Options" }).click();
     await addColour(page, "White");
     await page.locator("label").filter({ hasText: /^M$/ }).click();
-    await expect(page.getByRole("region", { name: "White" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "White", exact: true })).toBeVisible();
     await expect(
       page.getByRole("textbox", { name: "Price (EGP), White, Regular, M" }),
     ).toBeVisible();

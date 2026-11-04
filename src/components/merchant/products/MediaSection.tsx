@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Input, Select } from "@/components/primitives";
+import { useEffect, useRef, useState } from "react";
+import { Button, Input, Select } from "@/components/primitives";
+import { NAMED_COLOURS } from "@/config/colour-names";
 import { FocalPointPicker } from "@/components/merchant/media/FocalPointPicker";
 import { MediaGrid, PhotoSlotsPreview } from "@/components/merchant/media/MediaGrid";
 import { Uploader } from "@/components/merchant/media/Uploader";
 import { UploadQueue } from "@/components/merchant/media/UploadQueue";
 import { MERCHANT_LIMITS } from "@/config/merchant";
-import { suggestAlt } from "@/lib/merchant/editor";
+import { addColourChanges, suggestAlt } from "@/lib/merchant/editor";
 import type { DraftColor, DraftImage } from "@/lib/validation/merchant";
 import { onUploadDone, useUploadStore } from "@/stores/uploads";
 import type { SectionProps } from "./types";
@@ -71,21 +72,7 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
     }));
 
   if (data.colors.length === 0) {
-    return (
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-ink-soft">
-          Add four photos for each colour. Photos belong to a colour, so first add one in Options,
-          above.
-        </p>
-        <PhotoSlotsPreview note="Add a colour to upload" />
-        <a
-          href="#section-options"
-          className="inline-flex min-h-11 items-center self-start border border-ink px-4 text-sm font-medium hover:bg-ink hover:text-surface"
-        >
-          Add a colour in Options
-        </a>
-      </div>
-    );
+    return <FirstColour data={data} update={update} />;
   }
 
   return (
@@ -291,6 +278,65 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
           </section>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * Photos belong to a colour, so before the first one there's a quick choice
+ * of which colour the photos show; the photo cards appear once it's picked.
+ */
+function FirstColour({ data, update }: Pick<SectionProps, "data" | "update">) {
+  const [name, setName] = useState("");
+  const add = (typed: string) => {
+    const changes = addColourChanges(data, typed);
+    if (changes) update(changes);
+  };
+  return (
+    <div className="flex flex-col gap-4">
+      <PhotoSlotsPreview note="Choose the colour first" />
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1 text-sm font-medium">Which colour are these photos?</legend>
+        <ul className="flex flex-wrap gap-2">
+          {NAMED_COLOURS.slice(0, 16).map((q) => (
+            <li key={q.name}>
+              <button
+                type="button"
+                onClick={() => add(q.name)}
+                className="flex min-h-11 items-center gap-2 border border-ink-subtle bg-surface px-3 text-sm hover:border-ink"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-5 border border-ink-subtle"
+                  style={{ background: q.hex }}
+                />
+                <span className="sr-only">Photos in </span>
+                {q.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap items-end gap-3">
+          <Input
+            label="Another colour"
+            placeholder="e.g. Dusty Rose"
+            className="min-w-48"
+            maxLength={40}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                add(name);
+              }
+            }}
+          />
+          <Button type="button" variant="secondary" onClick={() => add(name)}>
+            Use this colour
+          </Button>
+        </div>
+        <p className="text-xs text-ink-soft">You can add more colours in Options.</p>
+      </fieldset>
     </div>
   );
 }
