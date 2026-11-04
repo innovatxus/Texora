@@ -6,6 +6,7 @@ import { CARE_GROUPS, toggleCareLine } from "@/config/care";
 import { MERCHANT_LIMITS, PROCESSING_TIMES } from "@/config/merchant";
 import { suggestProductSlug, suggestSeoDescription, suggestSeoTitle } from "@/lib/merchant/editor";
 import { PRODUCT_STATUS_LABELS } from "@/lib/catalog/product-status";
+import { AiSeoFill, AiSuggest } from "./AiSuggest";
 import type { SectionProps } from "./types";
 
 const numberOrNull = (value: string) =>
@@ -33,6 +34,13 @@ export function DetailsSection({ data, update }: SectionProps) {
         hint="For example, “Relaxed fit; size down for a closer fit.”"
         value={d.fitNotes}
         onChange={(e) => set({ fitNotes: e.target.value })}
+      />
+      <AiSuggest
+        field="fitNotes"
+        label="fit notes"
+        value={d.fitNotes}
+        data={data}
+        onUse={(fitNotes) => set({ fitNotes })}
       />
       <Input
         id="field-model"
@@ -284,6 +292,7 @@ export function SeoSection({ data, update, context, errors }: SectionProps) {
         onChange={(e) => update({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })}
         error={errors["field-slug"]}
       />
+      <AiSeoFill data={data} update={update} />
       <div className="flex flex-col gap-2">
         <Input
           id="field-seo-title"
@@ -293,6 +302,13 @@ export function SeoSection({ data, update, context, errors }: SectionProps) {
           hint={`${(data.seo.title || titleSuggestion).length}/60 recommended`}
           value={data.seo.title}
           onChange={(e) => update((c) => ({ seo: { ...c.seo, title: e.target.value } }))}
+        />
+        <AiSuggest
+          field="seoTitle"
+          label="search title"
+          value={data.seo.title}
+          data={data}
+          onUse={(title) => update((c) => ({ seo: { ...c.seo, title } }))}
         />
         <button
           type="button"
@@ -312,6 +328,13 @@ export function SeoSection({ data, update, context, errors }: SectionProps) {
           hint={`${(data.seo.description || descriptionSuggestion).length}/160`}
           value={data.seo.description}
           onChange={(e) => update((c) => ({ seo: { ...c.seo, description: e.target.value } }))}
+        />
+        <AiSuggest
+          field="seoDescription"
+          label="search description"
+          value={data.seo.description}
+          data={data}
+          onUse={(description) => update((c) => ({ seo: { ...c.seo, description } }))}
         />
         <button
           type="button"

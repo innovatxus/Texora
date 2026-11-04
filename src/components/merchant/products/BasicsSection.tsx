@@ -6,6 +6,7 @@ import { MERCHANT_LIMITS } from "@/config/merchant";
 import { productConfigFor } from "@/config/product-attributes";
 import { productNameSuggestions } from "@/config/product-names";
 import { checkProductName } from "@/lib/merchant/product-name";
+import { AiSuggest } from "./AiSuggest";
 import { MediaSection } from "./MediaSection";
 import { suggestStyleId } from "@/lib/merchant/editor";
 import { SIZE_RUNS } from "@/config/merchant";
@@ -96,6 +97,13 @@ export function BasicsSection(props: SectionProps) {
           </button>
         </div>
       )}
+      <AiSuggest
+        field="name"
+        label="product name"
+        value={data.name}
+        data={data}
+        onUse={(name) => update({ name })}
+      />
       <section aria-labelledby="photos-title" className="flex flex-col gap-3">
         <h3 id="photos-title" className="font-medium">
           Photos
@@ -112,30 +120,50 @@ export function BasicsSection(props: SectionProps) {
         onChange={(e) => update({ description: e.target.value })}
         error={errors["field-description"]}
       />
+      <AiSuggest
+        field="description"
+        label="description"
+        value={data.description}
+        data={data}
+        onUse={(description) => update({ description })}
+      />
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-medium">Highlights (up to {P.highlightsMax})</legend>
         {data.highlights.map((h, i) => (
-          <div key={i} className="flex items-end gap-2">
-            <Input
-              label={`Highlight ${i + 1}`}
-              className="flex-1"
-              maxLength={P.highlightMax}
+          <div key={i} className="flex flex-col gap-1">
+            <div className="flex items-end gap-2">
+              <Input
+                label={`Highlight ${i + 1}`}
+                className="flex-1"
+                maxLength={P.highlightMax}
+                value={h}
+                onChange={(e) =>
+                  update((c) => ({
+                    highlights: c.highlights.map((x, j) => (j === i ? e.target.value : x)),
+                  }))
+                }
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  update((c) => ({ highlights: c.highlights.filter((_, j) => j !== i) }))
+                }
+                className="min-h-11 px-2 text-sm underline underline-offset-4"
+              >
+                Remove<span className="sr-only"> highlight {i + 1}</span>
+              </button>
+            </div>
+            <AiSuggest
+              field="highlight"
+              label={`highlight ${i + 1}`}
               value={h}
-              onChange={(e) =>
+              data={data}
+              onUse={(text) =>
                 update((c) => ({
-                  highlights: c.highlights.map((x, j) => (j === i ? e.target.value : x)),
+                  highlights: c.highlights.map((x, j) => (j === i ? text : x)),
                 }))
               }
             />
-            <button
-              type="button"
-              onClick={() =>
-                update((c) => ({ highlights: c.highlights.filter((_, j) => j !== i) }))
-              }
-              className="min-h-11 px-2 text-sm underline underline-offset-4"
-            >
-              Remove<span className="sr-only"> highlight {i + 1}</span>
-            </button>
           </div>
         ))}
         {data.highlights.length < P.highlightsMax && (

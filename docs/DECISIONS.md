@@ -552,3 +552,7 @@ Women's and men's "Sweatshirts & hoodies" categories list every kind of sweatshi
 ## D-105 — Product editor: real colour squares, four photo cards, care choices
 
 Every colour name in the editor (colour list, new-colour field, variant matrix, one-click colours) has a square of its swatch. Swatch and family come from the name (`config/colour-names`, ~80 names plus common spellings) unless the merchant sets their own. Each colour's photos show as four cards (main, back/hover, detail, styled): uploads appear in the next card at once with a local preview and progress, and empty cards open the file picker. Care is picked from ready-made instructions grouped by step (`config/care`; one choice for washing, bleach and dry cleaning), and merchants can still write their own lines.
+
+## D-106 — AI writing help in the product editor
+
+Product name, description, each highlight, fit notes and the search title and description have a "Suggest with AI" / "Correct with AI" button that returns three options to pick from; nothing changes until the merchant chooses one. Visibility & SEO fills the search title, description and keywords by itself once (when the section comes into view with a name and empty search fields), and a button reruns it. Requests go from the server to OpenAI (`CHATGPT_API_KEY`, model `CHATGPT_MODEL`, default gpt-4o-mini) with only what the merchant entered, prompted to invent no facts; merchant text is passed as data. Limited to 100 requests per merchant per hour. The photos also moved under the product name (the separate Media section is gone).

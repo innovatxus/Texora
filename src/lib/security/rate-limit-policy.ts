@@ -34,6 +34,8 @@ export const RATE_LIMITS = {
   review: { limit: 5, windowSeconds: 60 * 60 },
   /** "Helpful" votes per IP. */
   reviewVote: { limit: 30, windowSeconds: 60 * 60 },
+  /** AI writing suggestions per merchant (each one is a paid model call). */
+  aiSuggest: { limit: 100, windowSeconds: 60 * 60 },
   /** Orders and gift card purchases started per IP (stock is reserved for each). */
   placeOrder: { limit: 20, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, { limit: number; windowSeconds: number }>;
