@@ -548,3 +548,7 @@ Supersedes D-101: the returns window is 15 days from delivery. `RETURN_WINDOW_DA
 ## D-104 — Sweatshirts category and product-name spelling help
 
 Women's and men's "Sweatshirts & hoodies" categories list every kind of sweatshirt as the required Type (crewneck, pullover and zip-up hoodies, half/quarter/full zip, mock neck, raglan, fleece, cropped, oversized and more). The product name field suggests common names for the chosen category (`config/product-names`) and offers "Did you mean …?" for words one or two letters away from a known fashion word; unknown words such as brand names are left alone, and it never blocks saving. `npm run store:categories` adds new categories to a live project without touching existing ones.
+
+## D-105 — Product editor: real colour squares, four photo cards, care choices
+
+Every colour name in the editor (colour list, new-colour field, variant matrix, one-click colours) has a square of its swatch. Swatch and family come from the name (`config/colour-names`, ~80 names plus common spellings) unless the merchant sets their own. Each colour's photos show as four cards (main, back/hover, detail, styled): uploads appear in the next card at once with a local preview and progress, and empty cards open the file picker. Care is picked from ready-made instructions grouped by step (`config/care`; one choice for washing, bleach and dry cleaning), and merchants can still write their own lines.

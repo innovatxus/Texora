@@ -94,6 +94,18 @@ function Cell({
   );
 }
 
+/** A small square of the colour's swatch beside its name. */
+function ColorSquare({ hex }: { hex: string | undefined }) {
+  if (!hex) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block size-4 shrink-0 border border-ink-subtle"
+      style={{ background: hex }}
+    />
+  );
+}
+
 /**
  * The variant matrix: per-variant SKU, price, compare-at, stock per
  * location, barcode, weight, online and backorder flags and low-stock
@@ -103,12 +115,15 @@ function Cell({
 export function VariantMatrix({
   rows,
   colorNames,
+  colorSwatches = {},
   locations,
   onChange,
   onExclude,
 }: {
   rows: readonly MatrixRow[];
   colorNames: Readonly<Record<string, string>>;
+  /** Swatch hex per colour code, shown as a square beside each colour name. */
+  colorSwatches?: Readonly<Record<string, string>>;
   locations: readonly EditorLocation[];
   onChange: (rows: MatrixRow[]) => void;
   onExclude: (key: string) => void;
@@ -360,7 +375,10 @@ export function VariantMatrix({
               aria-label={colorNames[color] ?? color}
               className="flex flex-col gap-3"
             >
-              <h4 className="font-medium">{colorNames[color] ?? color}</h4>
+              <h4 className="flex items-center gap-2 font-medium">
+                <ColorSquare hex={colorSwatches[color]} />
+                {colorNames[color] ?? color}
+              </h4>
               {visible
                 .filter((r) => r.color === color)
                 .map((r) => {
@@ -513,7 +531,10 @@ export function VariantMatrix({
                     />
                   </td>
                   <th scope="row" className="px-2 font-normal whitespace-nowrap">
-                    {label(r)}
+                    <span className="flex items-center gap-2">
+                      <ColorSquare hex={colorSwatches[r.color]} />
+                      {label(r)}
+                    </span>
                   </th>
                   {columns.map((column) => (
                     <td key={column} className="px-1">

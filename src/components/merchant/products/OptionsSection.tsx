@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, Input, Select } from "@/components/primitives";
+import { colourFromName, NAMED_COLOURS, UNKNOWN_SWATCH } from "@/config/colour-names";
 import { SIZE_RUNS } from "@/config/merchant";
 import { productConfigFor } from "@/config/product-attributes";
 import { colorCode, matrixDefaults, matrixOptions } from "@/lib/merchant/editor";
@@ -10,6 +11,17 @@ import { COLOR_FAMILIES, FIT_LABELS, type FitFamily } from "@/lib/validation/com
 import type { DraftColor, ProductDraftData } from "@/lib/validation/merchant";
 import type { SectionProps } from "./types";
 import { VariantMatrix } from "./VariantMatrix";
+
+/** A small square of the real colour, next to a colour name. */
+function Swatch({ hex }: { hex: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block size-5 shrink-0 border border-ink-subtle"
+      style={{ background: hex }}
+    />
+  );
+}
 
 const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -48,9 +60,10 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
     update({ ...changes, matrix: result.rows, parked: result.parked });
   };
 
-  const addColor = () => {
-    const name = newColor.trim();
+  const addColor = (typed = newColor) => {
+    const name = typed.trim();
     if (!name) return;
+    const known = colourFromName(name);
     withMatrix((c) => ({
       colors: [
         ...c.colors,
@@ -60,8 +73,8 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
             c.colors.map((x) => x.code),
           ),
           name,
-          family: "neutral",
-          swatch: "#8a8580",
+          family: known?.family ?? "neutral",
+          swatch: known?.hex ?? UNKNOWN_SWATCH,
           images: [],
         } satisfies DraftColor,
       ],
@@ -71,6 +84,23 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
 
   const patchColor = (code: string, patch: Partial<DraftColor>) =>
     update((c) => ({ colors: c.colors.map((x) => (x.code === code ? { ...x, ...patch } : x)) }));
+
+  /** Renaming follows the new name's colour, unless the merchant set their own swatch. */
+  const renameColor = (color: DraftColor, name: string) => {
+    const previous = colourFromName(color.name);
+    const ownSwatch = color.swatch !== (previous?.hex ?? UNKNOWN_SWATCH);
+    const known = colourFromName(name);
+    patchColor(color.code, {
+      name,
+      ...(!ownSwatch ? { swatch: known?.hex ?? UNKNOWN_SWATCH } : {}),
+      ...(!ownSwatch && known ? { family: known.family } : {}),
+    });
+  };
+
+  const newColorPreview = colourFromName(newColor);
+  const quickColours = NAMED_COLOURS.slice(0, 16).filter(
+    (q) => !data.colors.some((c) => c.name.trim().toLowerCase() === q.name.toLowerCase()),
+  );
 
   const moveColor = (index: number, delta: number) =>
     withMatrix((c) => {
@@ -118,7 +148,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
             >
               <span
                 aria-hidden="true"
-                className="size-10 shrink-0 border border-line"
+                className="size-12 shrink-0 border border-ink-subtle"
                 style={{ background: color.swatch }}
               />
               <Input
@@ -126,7 +156,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                 className="min-w-40 flex-1"
                 maxLength={40}
                 value={color.name}
-                onChange={(e) => patchColor(color.code, { name: e.target.value })}
+                onChange={(e) => renameColor(color, e.target.value)}
               />
               <Select
                 label="Colour family"
@@ -198,7 +228,32 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
             </li>
           ))}
         </ol>
+        {quickColours.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-ink-soft">Add a colour in one click</p>
+            <ul className="flex flex-wrap gap-2">
+              {quickColours.map((q) => (
+                <li key={q.name}>
+                  <button
+                    type="button"
+                    onClick={() => addColor(q.name)}
+                    className="flex min-h-11 items-center gap-2 border border-ink-subtle bg-surface px-3 text-sm hover:border-ink"
+                  >
+                    <Swatch hex={q.hex} />
+                    <span className="sr-only">Add </span>
+                    {q.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="flex flex-wrap items-end gap-3">
+          <span
+            aria-hidden="true"
+            className="size-12 shrink-0 border border-ink-subtle"
+            style={{ background: newColorPreview?.hex ?? UNKNOWN_SWATCH }}
+          />
           <Input
             label="New colour"
             placeholder="e.g. Navy"
@@ -213,7 +268,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
               }
             }}
           />
-          <Button type="button" variant="secondary" onClick={addColor}>
+          <Button type="button" variant="secondary" onClick={() => addColor()}>
             Add colour
           </Button>
         </div>
@@ -322,6 +377,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
         <VariantMatrix
           rows={data.matrix}
           colorNames={Object.fromEntries(data.colors.map((c) => [c.code, c.name || c.code]))}
+          colorSwatches={Object.fromEntries(data.colors.map((c) => [c.code, c.swatch]))}
           locations={context.locations}
           onChange={(rows) => update({ matrix: rows })}
           onExclude={(key) => withMatrix((c) => ({ excluded: [...new Set([...c.excluded, key])] }))}
@@ -333,6 +389,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
               {data.excluded.map((key) => {
                 const [color = "", fit = "", size = ""] = key.split("|");
                 const name = data.colors.find((c) => c.code === color)?.name ?? color;
+                const swatch = data.colors.find((c) => c.code === color)?.swatch;
                 return (
                   <li key={key}>
                     <button
@@ -340,8 +397,9 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                       onClick={() =>
                         withMatrix((c) => ({ excluded: c.excluded.filter((k) => k !== key) }))
                       }
-                      className="min-h-11 border border-line px-3 underline-offset-4 hover:underline"
+                      className="flex min-h-11 items-center gap-2 border border-line px-3 underline-offset-4 hover:underline"
                     >
+                      {swatch && <Swatch hex={swatch} />}
                       Make {name}, {FIT_LABELS[fit as FitFamily] ?? fit}, {size}
                     </button>
                   </li>

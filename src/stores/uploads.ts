@@ -22,6 +22,8 @@ export interface UploadItem {
   result?: FinalizedMedia;
   crop?: CropRect;
   alt?: string;
+  /** A local preview of an image while it uploads (an object URL, freed once it's done). */
+  previewUrl?: string;
 }
 
 interface EnqueueInput {
@@ -46,6 +48,15 @@ const files = new Map<string, File>();
 const tasks = new Map<string, UploadTask>();
 /** Called when an upload finishes, so the editor can attach it (registered per ownerKey). */
 const listeners = new Map<string, Set<(item: UploadItem) => void>>();
+
+function localPreview(kind: MediaKind, file: File): string | undefined {
+  if (kind === "productVideo" || typeof URL.createObjectURL !== "function") return undefined;
+  return URL.createObjectURL(file);
+}
+
+function freePreview(item: UploadItem | undefined) {
+  if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
+}
 
 /** Registers a callback for finished uploads of an owner; returns the unsubscribe. */
 export function onUploadDone(ownerKey: string, listener: (item: UploadItem) => void): () => void {
@@ -99,7 +110,8 @@ export const useUploadStore = create<UploadState>()((set, get) => {
         ...(item.alt ? { alt: item.alt } : {}),
       });
       if (!result.ok) return patch(item.id, { status: "error", error: result.error.message });
-      patch(item.id, { status: "done", result: result.data });
+      freePreview(get().items.find((i) => i.id === item.id));
+      patch(item.id, { status: "done", result: result.data, previewUrl: undefined });
       const finished = get().items.find((i) => i.id === item.id);
       if (finished) for (const listener of listeners.get(item.ownerKey) ?? []) listener(finished);
       files.delete(item.id);
@@ -128,7 +140,14 @@ export const useUploadStore = create<UploadState>()((set, get) => {
       set((state) => ({
         items: [
           ...state.items,
-          { ...input, id, fileName: file.name, status: "checking", progress: 0 },
+          {
+            ...input,
+            id,
+            fileName: file.name,
+            status: "checking",
+            progress: 0,
+            previewUrl: localPreview(input.kind, file),
+          },
         ],
       }));
       pump();
@@ -159,6 +178,7 @@ export const useUploadStore = create<UploadState>()((set, get) => {
       });
     },
     remove: (id) => {
+      freePreview(get().items.find((i) => i.id === id));
       set((state) => ({ items: state.items.filter((i) => i.id !== id) }));
       if (get().items.every((i) => i.id !== id)) {
         // Keep the File for retry() until enqueue() has re-registered it.

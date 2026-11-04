@@ -30,6 +30,7 @@ export function Uploader({
   cropTitle,
   alt,
   className,
+  inputId: givenInputId,
 }: {
   kind: MediaKind;
   shopId: string;
@@ -41,8 +42,11 @@ export function Uploader({
   /** Suggested alt text for the uploaded files. */
   alt?: string;
   className?: string;
+  /** Id for the file input, so a label elsewhere (a photo card) can open the picker. */
+  inputId?: string;
 }) {
-  const inputId = useId();
+  const generatedId = useId();
+  const inputId = givenInputId ?? generatedId;
   const errorId = useId();
   const pickerRef = useRef<HTMLInputElement | null>(null);
   const cameraRef = useRef<HTMLInputElement | null>(null);

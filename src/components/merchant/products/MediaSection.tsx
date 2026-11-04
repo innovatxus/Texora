@@ -9,7 +9,7 @@ import { UploadQueue } from "@/components/merchant/media/UploadQueue";
 import { MERCHANT_LIMITS } from "@/config/merchant";
 import { suggestAlt } from "@/lib/merchant/editor";
 import type { DraftColor, DraftImage } from "@/lib/validation/merchant";
-import { onUploadDone } from "@/stores/uploads";
+import { onUploadDone, useUploadStore } from "@/stores/uploads";
 import type { SectionProps } from "./types";
 
 const L = MERCHANT_LIMITS.productImage;
@@ -63,6 +63,8 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
     return () => offs.forEach((off) => off());
   }, [codes, context.productId, update]);
 
+  const uploads = useUploadStore((s) => s.items);
+
   const patchColor = (code: string, patch: (c: DraftColor) => Partial<DraftColor>) =>
     update((current) => ({
       colors: current.colors.map((c) => (c.code === code ? { ...c, ...patch(c) } : c)),
@@ -77,6 +79,20 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
       {data.colors.map((color) => {
         const ownerKey = `product:${context.productId}:${color.code}`;
         const others = data.colors.filter((c) => c.code !== color.code && c.images.length > 0);
+        const pickerId = `photos-${color.code}`;
+        const pending = uploads
+          .filter(
+            (u) =>
+              u.ownerKey === ownerKey &&
+              u.kind === "productImage" &&
+              (u.status === "checking" || u.status === "uploading" || u.status === "processing"),
+          )
+          .map((u) => ({
+            id: u.id,
+            previewUrl: u.previewUrl,
+            fileName: u.fileName,
+            progress: u.status === "processing" ? undefined : u.progress,
+          }));
         return (
           <section
             key={color.code}
@@ -100,6 +116,8 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
             <MediaGrid
               label={`${color.name} photos`}
               images={color.images}
+              pending={pending}
+              {...(color.images.length < L.maxPerColor ? { pickerId } : {})}
               onReorder={(next) =>
                 patchColor(color.code, () => ({
                   images: next.map(
@@ -191,6 +209,7 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
                 kind="productImage"
                 shopId={context.shop.id}
                 ownerKey={ownerKey}
+                inputId={pickerId}
                 multiple
                 instructions={`Add 1–${L.maxPerColor} photos of ${color.name || "this colour"}. At least ${L.minLongEdge} px on the long edge, 3:4 portrait works best, up to 15 MB.`}
               />

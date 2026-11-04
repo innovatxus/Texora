@@ -26,6 +26,22 @@ export function moveItem<T>(items: readonly T[], from: number, to: number): T[] 
 
 const ROLE_LABELS = ["Main", "Hover"];
 
+/** The four photos every product should have, in order. */
+export const PHOTO_SLOTS = [
+  { title: "Main photo", hint: "Front, on a plain background" },
+  { title: "Back or hover", hint: "Shown when shoppers hover" },
+  { title: "Detail", hint: "Fabric, print or trim close up" },
+  { title: "Styled", hint: "Worn or styled in a look" },
+] as const;
+
+export interface PendingImage {
+  id: string;
+  previewUrl?: string | undefined;
+  fileName: string;
+  /** 0–1 while uploading; undefined while it's being processed. */
+  progress?: number | undefined;
+}
+
 /**
  * Ordered images: drag to reorder, or use Move earlier / Move later (every
  * drag has a button equivalent). The first is the main image, the second
@@ -36,11 +52,17 @@ export function MediaGrid({
   onReorder,
   onRemove,
   label,
+  pending = [],
+  pickerId,
 }: {
   images: readonly GridImage[];
   onReorder: (next: GridImage[]) => void;
   onRemove: (mediaId: string) => void;
   label: string;
+  /** Photos still uploading, shown in the next cards with a local preview. */
+  pending?: readonly PendingImage[];
+  /** The uploader's file input: empty cards open it. Without it, empty cards aren't shown. */
+  pickerId?: string;
 }) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -57,7 +79,14 @@ export function MediaGrid({
     setDragIndex(null);
   };
 
-  if (images.length === 0) return null;
+  const filled = images.length + pending.length;
+  const empty = pickerId
+    ? PHOTO_SLOTS.slice(Math.min(filled, PHOTO_SLOTS.length)).map((slot, i) => ({
+        ...slot,
+        position: filled + i + 1,
+      }))
+    : [];
+  if (filled === 0 && empty.length === 0) return null;
 
   return (
     <div>
@@ -123,6 +152,45 @@ export function MediaGrid({
                 Remove
               </button>
             </div>
+          </li>
+        ))}
+        {pending.map((item) => (
+          <li key={item.id} className="flex flex-col gap-2 border border-line bg-surface p-2">
+            <div className="relative aspect-[3/4] overflow-hidden bg-surface-muted">
+              {item.previewUrl && (
+                // A local blob preview: next/image can't optimise object URLs.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={item.previewUrl}
+                  alt={`${item.fileName}, uploading`}
+                  className="size-full object-cover opacity-70"
+                />
+              )}
+              <span className="absolute inset-x-0 bottom-0 bg-ink/80 px-2 py-1 text-xs text-surface">
+                {item.progress === undefined
+                  ? "Processing…"
+                  : `Uploading ${Math.round(item.progress * 100)}%`}
+              </span>
+            </div>
+            <p className="min-h-11 content-center truncate text-xs text-ink-soft">
+              {item.fileName}
+            </p>
+          </li>
+        ))}
+        {empty.map((slot) => (
+          <li key={slot.title}>
+            <label
+              htmlFor={pickerId}
+              className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-ink-subtle bg-surface p-3 text-center hover:border-ink"
+            >
+              <span aria-hidden="true" className="text-3xl leading-none text-ink-soft">
+                +
+              </span>
+              <span className="text-sm font-medium">
+                {slot.position}. {slot.title}
+              </span>
+              <span className="text-xs text-ink-soft">{slot.hint}</span>
+            </label>
           </li>
         ))}
       </ol>

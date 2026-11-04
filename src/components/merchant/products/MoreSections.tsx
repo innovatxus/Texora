@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Input, Select, Textarea } from "@/components/primitives";
+import { CARE_GROUPS, toggleCareLine } from "@/config/care";
 import { MERCHANT_LIMITS, PROCESSING_TIMES } from "@/config/merchant";
 import { suggestProductSlug, suggestSeoDescription, suggestSeoTitle } from "@/lib/merchant/editor";
 import { PRODUCT_STATUS_LABELS } from "@/lib/catalog/product-status";
@@ -43,6 +44,42 @@ export function DetailsSection({ data, update }: SectionProps) {
       />
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-medium">Care</legend>
+        <p className="text-sm text-ink-soft">
+          Click the instructions that apply. Click again to remove one.
+        </p>
+        {CARE_GROUPS.map((group) => (
+          <div key={group.title} className="flex flex-col gap-2">
+            <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">
+              {group.title}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {group.options.map((option) => {
+                const on = d.care.includes(option);
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={on}
+                    disabled={!on && d.care.filter((l) => l.trim()).length >= 8}
+                    onClick={() => set({ care: toggleCareLine(d.care, option) })}
+                    className={
+                      on
+                        ? "min-h-11 border border-ink bg-ink px-3 text-sm text-surface"
+                        : "min-h-11 border border-ink-subtle bg-surface px-3 text-sm hover:border-ink disabled:border-line disabled:text-ink-subtle"
+                    }
+                  >
+                    {on && <span aria-hidden="true">✓ </span>}
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        <p className="mt-2 text-sm font-medium">Your care lines</p>
+        {d.care.length === 0 && (
+          <p className="text-sm text-ink-soft">None yet: pick from above or write your own.</p>
+        )}
         {d.care.map((line, i) => (
           <div key={i} className="flex items-end gap-2">
             <Input
@@ -67,7 +104,7 @@ export function DetailsSection({ data, update }: SectionProps) {
             onClick={() => set({ care: [...d.care, ""] })}
             className="min-h-11 self-start text-sm underline underline-offset-4"
           >
-            Add a care line
+            Write your own care line
           </button>
         )}
       </fieldset>
