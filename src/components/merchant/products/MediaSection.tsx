@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Input, Select } from "@/components/primitives";
 import { FocalPointPicker } from "@/components/merchant/media/FocalPointPicker";
-import { MediaGrid } from "@/components/merchant/media/MediaGrid";
+import { MediaGrid, PhotoSlotsPreview } from "@/components/merchant/media/MediaGrid";
 import { Uploader } from "@/components/merchant/media/Uploader";
 import { UploadQueue } from "@/components/merchant/media/UploadQueue";
 import { MERCHANT_LIMITS } from "@/config/merchant";
@@ -71,7 +71,21 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
     }));
 
   if (data.colors.length === 0) {
-    return <p className="text-sm text-ink-soft">Add a colour in Options to upload its photos.</p>;
+    return (
+      <div className="flex flex-col gap-4">
+        <p className="text-sm text-ink-soft">
+          Add four photos for each colour. Photos belong to a colour, so first add one in Options,
+          above.
+        </p>
+        <PhotoSlotsPreview note="Add a colour to upload" />
+        <a
+          href="#section-options"
+          className="inline-flex min-h-11 items-center self-start border border-ink px-4 text-sm font-medium hover:bg-ink hover:text-surface"
+        >
+          Add a colour in Options
+        </a>
+      </div>
+    );
   }
 
   return (

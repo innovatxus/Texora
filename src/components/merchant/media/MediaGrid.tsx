@@ -197,3 +197,26 @@ export function MediaGrid({
     </div>
   );
 }
+
+/** The four photo cards before there's anywhere to upload to (no colour yet). */
+export function PhotoSlotsPreview({ note }: { note: string }) {
+  return (
+    <ol
+      aria-label="Product photos"
+      className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+    >
+      {PHOTO_SLOTS.map((slot, index) => (
+        <li
+          key={slot.title}
+          className="flex aspect-[3/4] flex-col items-center justify-center gap-1 border-2 border-dashed border-line bg-surface-muted p-3 text-center"
+        >
+          <span className="text-sm font-medium">
+            {index + 1}. {slot.title}
+          </span>
+          <span className="text-xs text-ink-soft">{slot.hint}</span>
+          <span className="mt-2 text-xs text-ink-soft">{note}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
