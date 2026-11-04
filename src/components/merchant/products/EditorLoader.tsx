@@ -38,11 +38,13 @@ export function EditorLoader({
     <ProductEditor
       initialData={initialData}
       context={context}
-      footerExtra={({ dirty, saveNow }) => (
+      footerExtra={({ data, update, dirty, saveNow }) => (
         <SubmitControls
           productId={context.productId}
           status={context.status}
           trusted={context.trusted}
+          data={data}
+          update={update}
           dirty={dirty}
           saveNow={saveNow}
         />

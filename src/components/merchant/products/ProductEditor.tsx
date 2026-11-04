@@ -40,6 +40,7 @@ export function ProductEditor({
   /** Submit / publish controls (added with review and publishing). */
   footerExtra?: (state: {
     data: ProductDraftData;
+    update: DraftUpdate;
     dirty: boolean;
     saveNow: () => Promise<boolean>;
   }) => React.ReactNode;
@@ -180,7 +181,7 @@ export function ProductEditor({
             >
               Preview<span className="sr-only"> (opens in a new tab)</span>
             </NextLink>
-            {footerExtra?.({ data, dirty, saveNow })}
+            {footerExtra?.({ data, update, dirty, saveNow })}
           </div>
         </div>
       </div>

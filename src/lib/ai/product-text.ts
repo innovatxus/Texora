@@ -142,8 +142,14 @@ export interface SeoSuggestion {
   keywords: string[];
 }
 
-/** One request for the whole Visibility & SEO section: title, description and keywords. */
-export function buildSeoMessages(facts: ProductFacts) {
+/**
+ * One request for the whole Visibility & SEO section: title, description and
+ * keywords. With `current`, what the merchant wrote is corrected rather than
+ * replaced.
+ */
+export function buildSeoMessages(facts: ProductFacts, current?: SeoSuggestion) {
+  const wrote =
+    current && (current.title.trim() || current.description.trim() || current.keywords.length);
   const system = [
     "You write search engine copy for Texora, a fashion marketplace in Egypt. Write in British English.",
     "Use only the facts given. Never invent fabrics, origins, certifications or prices.",
@@ -154,9 +160,19 @@ export function buildSeoMessages(facts: ProductFacts) {
     `title: ${AI_TEXT_FIELDS.seoTitle.brief}`,
     `description: ${AI_TEXT_FIELDS.seoDescription.brief}`,
     "keywords: 5–8 lower-case search terms shoppers in Egypt would type for this product (1–4 words each), in English; include one or two common Arabic terms if they fit.",
+    wrote
+      ? [
+          "The merchant wrote these. Fix spelling, wording and length, keep what's true and fill anything missing:",
+          `- title: ${current.title.trim().slice(0, 200) || "(empty)"}`,
+          `- description: ${current.description.trim().slice(0, 400) || "(empty)"}`,
+          `- keywords: ${current.keywords.slice(0, 20).join(", ") || "(empty)"}`,
+        ].join("\n")
+      : "",
     "Product facts:",
     ...factLines(facts).map((line) => `- ${line}`),
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
   return [
     { role: "system" as const, content: system },
     { role: "user" as const, content: user },

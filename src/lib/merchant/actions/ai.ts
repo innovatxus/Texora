@@ -45,14 +45,23 @@ export async function suggestProductTextAction(input: unknown) {
   });
 }
 
-/** An AI search title, description and keywords for a product. */
+/** An AI search title, description and keywords for a product, correcting any the merchant wrote. */
 export async function suggestProductSeoAction(input: unknown) {
   return runAction(input, {
-    schema: z.object({ facts }),
+    schema: z.object({
+      facts,
+      current: z
+        .object({
+          title: z.string().max(200),
+          description: z.string().max(400),
+          keywords: z.array(z.string().max(60)).max(20),
+        })
+        .optional(),
+    }),
     access: { permission: "vendor.catalog.write" },
-    handler: async ({ facts: product }, { session }) => {
+    handler: async ({ facts: product, current }, { session }) => {
       await allowAi(session?.vendorId);
-      return suggestProductSeo(product);
+      return suggestProductSeo(product, current);
     },
   });
 }

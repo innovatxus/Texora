@@ -62,8 +62,11 @@ export async function suggestProductText(
 }
 
 /** A search title, description and keywords for the product. */
-export async function suggestProductSeo(facts: ProductFacts): Promise<SeoSuggestion> {
-  const seo = parseSeo(await chatJson(buildSeoMessages(facts)));
+export async function suggestProductSeo(
+  facts: ProductFacts,
+  current?: SeoSuggestion,
+): Promise<SeoSuggestion> {
+  const seo = parseSeo(await chatJson(buildSeoMessages(facts, current)));
   if (!seo) throw new ActionError("conflict", NOTHING_GOOD);
   return seo;
 }

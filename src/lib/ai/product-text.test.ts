@@ -37,6 +37,18 @@ describe("AI product text prompts", () => {
     expect(buildSeoMessages(facts)[1]?.content).toMatch(/keywords:/);
   });
 
+  it("corrects the search details the merchant wrote", () => {
+    const fresh = buildSeoMessages(facts)[1]?.content ?? "";
+    expect(fresh).not.toMatch(/The merchant wrote these/);
+    const user =
+      buildSeoMessages(facts, { title: "Coton hoddie", description: "", keywords: ["hoddie"] })[1]
+        ?.content ?? "";
+    expect(user).toMatch(/The merchant wrote these\. Fix spelling/);
+    expect(user).toMatch(/- title: Coton hoddie/);
+    expect(user).toMatch(/- description: \(empty\)/);
+    expect(user).toMatch(/- keywords: hoddie/);
+  });
+
   it("keeps three distinct suggestions within the limit", () => {
     const long = "x".repeat(200);
     expect(
