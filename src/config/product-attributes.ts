@@ -58,13 +58,10 @@ export const MATERIALS = [
 
 const single = (key: string, label: string, options: readonly string[], required = false) =>
   ({ key, label, kind: "single", options, required }) as const;
-const multi = (key: string, label: string, options: readonly string[], required = false) =>
-  ({ key, label, kind: "multi", options, required }) as const;
 
 /** Fields every category offers (optional). */
 const COMMON: readonly AttributeDefinition[] = [
   single("pattern", "Pattern", ["solid", "stripe", "check", "floral", "print"]),
-  multi("occasion", "Occasion", ["everyday", "work", "evening", "holiday"]),
   single("season", "Season", ["all-season", "spring-summer", "autumn-winter"]),
   single("closure", "Closure", ["none", "button", "zip", "tie", "pull-on"]),
 ];
