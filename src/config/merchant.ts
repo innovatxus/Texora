@@ -232,6 +232,21 @@ export const MERCHANT_FEES = {
   listingFee: 0,
 } as const;
 
+/**
+ * Early-registration offer, shown once per visit on the storefront while most
+ * visitors are prospective merchants: the first merchants to register earn
+ * rewards. Set `active` to false once the first 100 have registered and the
+ * store opens to shoppers. Amounts in minor units (piastres).
+ */
+export const EARLY_REGISTRATION_OFFER = {
+  /** Show the offer at all. */
+  active: true,
+  /** Largest reward a merchant can earn. */
+  maxReward: 500_000,
+  /** How many registrations qualify. */
+  spots: 100,
+} as const;
+
 /** Copy for `/merchants`. Kept here so marketing can change it without touching JSX. */
 export const MERCHANT_LANDING = {
   hero: {

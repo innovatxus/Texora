@@ -45,7 +45,8 @@ export function SignupModal() {
     if (suppressed || !consentDecided || recentlySeen()) return;
     let shown = false;
     const show = () => {
-      if (shown) return;
+      // Never stack on another dialog (e.g. the merchant offer); try again on a later scroll.
+      if (shown || document.querySelector('[role="dialog"]')) return;
       shown = true;
       markSeen();
       setOpen(true);

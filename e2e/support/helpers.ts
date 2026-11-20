@@ -8,7 +8,18 @@ export async function gotoReady(page: Page, path: string) {
 }
 
 /**
- * A returning visitor: cookie choice made, newsletter popup already seen, and
+ * The merchant early-registration offer was already seen this visit, so it
+ * doesn't cover pages under test (the offer itself: merchant-promo.spec.ts).
+ */
+export async function skipMerchantOffer(context: BrowserContext) {
+  await context.addInitScript(() =>
+    window.sessionStorage.setItem("texora-merchant-promo-seen", String(Date.now())),
+  );
+}
+
+/**
+ * A returning visitor: cookie choice made, newsletter popup and merchant
+ * early-registration offer already seen, and
  * its own forwarded IP, so per-IP rate limits never collide between tests.
  */
 export async function asReturningVisitor(context: BrowserContext, baseURL: string | undefined) {
@@ -17,6 +28,7 @@ export async function asReturningVisitor(context: BrowserContext, baseURL: strin
   await context.addInitScript(() =>
     window.localStorage.setItem("texora-signup-seen", String(Date.now())),
   );
+  await skipMerchantOffer(context);
   await context.addCookies([
     {
       name: "tx_consent",

@@ -1,14 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { skipMerchantOffer } from "./support/helpers";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const desktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
 
 test.beforeEach(async ({ context, baseURL }) => {
-  // A returning visitor: the newsletter popup was already seen.
+  // A returning visitor: the newsletter popup and merchant offer were already seen.
   await context.addInitScript(() =>
     window.localStorage.setItem("texora-signup-seen", String(Date.now())),
   );
+  await skipMerchantOffer(context);
   // Skip the cookie banner; consent behaviour is covered in shell.spec.ts.
   await context.addCookies([
     {

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { skipMerchantOffer } from "./support/helpers";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -12,6 +13,11 @@ async function acceptCookies(page: Page) {
     .click();
   await expect(page.getByRole("region", { name: "Cookie consent" })).toBeHidden();
 }
+
+// First-time shoppers: the merchant offer is covered in merchant-promo.spec.ts.
+test.beforeEach(async ({ context }) => {
+  await skipMerchantOffer(context);
+});
 
 test.describe("global shell", () => {
   test("has no axe violations, including the consent banner", async ({ page }) => {

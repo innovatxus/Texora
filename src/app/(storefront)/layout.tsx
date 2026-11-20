@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { AccountSyncGate } from "@/components/account/AccountSyncGate";
 import { BagDrawer } from "@/components/bag/BagDrawer";
 import { ConsentBanner } from "@/components/marketing/ConsentBanner";
+import { EarlyRegistrationPromo } from "@/components/merchant/EarlyRegistrationPromo";
 import { SignupModal } from "@/components/marketing/SignupModal";
 import { AnnouncementBar } from "@/components/navigation/AnnouncementBar";
 import { Footer } from "@/components/navigation/Footer";
@@ -12,7 +13,10 @@ import { SearchOverlay } from "@/components/navigation/SearchOverlay";
 import { ANNOUNCEMENTS } from "@/config/announcements";
 import { StoreHydration } from "@/stores/StoreHydration";
 
-/** Shopping chrome: announcement bar, header, footer and the global overlays (search, bag, consent, signup). */
+/**
+ * Shopping chrome: announcement bar, header, footer and the global overlays
+ * (search, bag, consent, the merchant early-registration offer and signup).
+ */
 export default function StorefrontLayout({ children }: LayoutProps<"/">) {
   return (
     <>
@@ -28,6 +32,9 @@ export default function StorefrontLayout({ children }: LayoutProps<"/">) {
       <BagDrawer />
       <ConsentBanner />
       {/* Reads the pathname: under a Suspense boundary so routes with request-time params still prerender their shell. */}
+      <Suspense fallback={null}>
+        <EarlyRegistrationPromo />
+      </Suspense>
       <Suspense fallback={null}>
         <SignupModal />
       </Suspense>
