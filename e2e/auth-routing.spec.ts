@@ -1,14 +1,20 @@
 import { expect, test } from "@playwright/test";
 
-const PROTECTED = ["/account", "/account/orders", "/admin", "/admin/audit"] as const;
+/** Each area has its own sign-in page: shoppers, the Texora team (back office). */
+const PROTECTED = [
+  { path: "/account", signIn: "/auth/signin" },
+  { path: "/account/orders", signIn: "/auth/signin" },
+  { path: "/admin", signIn: "/admin/sign-in" },
+  { path: "/admin/audit", signIn: "/admin/sign-in" },
+] as const;
 
 test.describe("protected routes (signed out)", () => {
-  for (const path of PROTECTED) {
-    test(`${path} redirects to sign-in with a return path`, async ({ request }) => {
+  for (const { path, signIn } of PROTECTED) {
+    test(`${path} redirects to ${signIn} with a return path`, async ({ request }) => {
       const response = await request.get(`${path}?tab=1`, { maxRedirects: 0 });
       expect(response.status()).toBe(307);
       const location = new URL(response.headers()["location"] ?? "", "http://localhost");
-      expect(location.pathname).toBe("/auth/signin");
+      expect(location.pathname).toBe(signIn);
       expect(location.searchParams.get("next")).toBe(`${path}?tab=1`);
     });
   }
@@ -25,7 +31,7 @@ test("a forged session cookie is rejected and cleared", async ({ request, baseUR
     headers: { cookie: "__session=forged.token.value" },
   });
   expect(response.status()).toBe(307);
-  expect(new URL(response.headers()["location"] ?? "", baseURL).pathname).toBe("/auth/signin");
+  expect(new URL(response.headers()["location"] ?? "", baseURL).pathname).toBe("/admin/sign-in");
   expect(response.headers()["set-cookie"] ?? "").toMatch(/__session=;/);
 });
 
