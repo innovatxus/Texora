@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   experimental: {
     agentFeedback: true,
+    // `next upgrade --agent` policy and reminders: move to safe releases only.
+    agentUpgrade: "security",
     // Enables forbidden() / unauthorized() and their 403/401 pages.
     authInterrupts: true,
   },
