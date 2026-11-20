@@ -115,63 +115,21 @@
   }
 }
 
-/* Reduced motion: movement becomes a plain fade. */
+/*
+ * Reduced motion: movement becomes a plain fade. The animation variables are
+ * redefined (not the keyframes): Tailwind emits theme keyframes after this
+ * file's own rules, so redefined keyframes would lose; unlayered variables
+ * always win over the theme layer.
+ */
 @media (prefers-reduced-motion: reduce) {
-  @keyframes menu-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes drawer-in-right {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes drawer-out-right {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-  @keyframes drawer-in-left {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes drawer-out-left {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-  @keyframes sheet-in-top {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes sheet-out-top {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
+  :root {
+    --animate-menu-in: fade-in var(--transition-duration-fast) var(--ease-atelier) both;
+    --animate-drawer-in-right: fade-in var(--transition-duration-drawer) var(--ease-atelier) both;
+    --animate-drawer-out-right: fade-out var(--transition-duration-drawer) var(--ease-atelier) both;
+    --animate-drawer-in-left: fade-in var(--transition-duration-drawer) var(--ease-atelier) both;
+    --animate-drawer-out-left: fade-out var(--transition-duration-drawer) var(--ease-atelier) both;
+    --animate-sheet-in-top: fade-in var(--transition-duration-drawer) var(--ease-atelier) both;
+    --animate-sheet-out-top: fade-out var(--transition-duration-base) var(--ease-atelier) both;
   }
 }
 

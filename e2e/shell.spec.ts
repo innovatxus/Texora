@@ -45,6 +45,23 @@ test.describe("global shell", () => {
     await expect(page.getByRole("region", { name: "Cookie consent" })).toBeHidden();
   });
 
+  test("with reduced motion, overlays fade instead of moving", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await acceptCookies(page);
+    await page.getByRole("button", { name: "Search" }).first().click();
+    await expect(page.getByLabel("Search products")).toBeFocused();
+    const frames = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .flatMap((a) => (a.effect instanceof KeyframeEffect ? a.effect.getKeyframes() : []))
+        .map((frame) => ({ transform: frame.transform, opacity: frame.opacity })),
+    );
+    // The sheet still animates (a fade), but nothing moves.
+    expect(frames.some((frame) => frame.opacity !== undefined)).toBe(true);
+    expect(frames.filter((f) => f.transform !== undefined && f.transform !== "none")).toEqual([]);
+  });
+
   test("search shows live results and returns focus on close", async ({ page }) => {
     await page.goto("/");
     await acceptCookies(page);
@@ -53,7 +70,11 @@ test.describe("global shell", () => {
     const input = page.getByLabel("Search products");
     await expect(input).toBeFocused();
     await input.fill("linen");
-    await expect(page.getByRole("link", { name: /Linen Camp-Collar Shirt/ })).toBeVisible();
+    // The first search after the server starts builds the index from every live
+    // product (then cached for hours), which can pass 5s under parallel test load.
+    await expect(page.getByRole("link", { name: /Linen Camp-Collar Shirt/ })).toBeVisible({
+      timeout: 20_000,
+    });
     await expect(page.getByText(/See all \d+ results for “linen”/)).toBeVisible();
 
     await input.fill("qqqqzzzz");
