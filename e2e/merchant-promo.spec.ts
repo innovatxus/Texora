@@ -26,7 +26,7 @@ test.describe("merchant early-registration offer", () => {
     const dialog = page.getByRole("dialog", { name: TITLE });
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAccessibleDescription(
-      "The first 100 merchants to register on Texora earn rewards worth up to EGP 5,000.",
+      "The first 100 merchant shops approved on Texora earn up to EGP 5,000 in credit for future Texora services.",
     );
     await expect(dialog.getByRole("link", { name: "Register now" })).toHaveAttribute(
       "href",
@@ -60,6 +60,21 @@ test.describe("merchant early-registration offer", () => {
       .getByRole("link", { name: "Register now" })
       .click();
     await expect(page).toHaveURL((u) => u.pathname === "/merchant/register");
+  });
+
+  test("Offer terms opens the terms page instead of registration", async ({ page }) => {
+    await gotoReady(page, "/merchants");
+    await page
+      .getByRole("dialog", { name: TITLE })
+      .getByRole("link", { name: "Offer terms" })
+      .click();
+    await expect(page).toHaveURL((u) => u.pathname === "/help/merchants/early-registration-offer");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Early-registration offer" }),
+    ).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
   });
 
   test("shows only once per visit", async ({ page }) => {

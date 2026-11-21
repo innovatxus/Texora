@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { AccountSyncGate } from "@/components/account/AccountSyncGate";
 import { BagDrawer } from "@/components/bag/BagDrawer";
 import { ConsentBanner } from "@/components/marketing/ConsentBanner";
-import { EarlyRegistrationPromo } from "@/components/merchant/EarlyRegistrationPromo";
+import { EarlyRegistrationOffer } from "@/components/merchant/EarlyRegistrationOffer";
 import { SignupModal } from "@/components/marketing/SignupModal";
 import { AnnouncementBar } from "@/components/navigation/AnnouncementBar";
 import { Footer } from "@/components/navigation/Footer";
@@ -33,7 +33,7 @@ export default function StorefrontLayout({ children }: LayoutProps<"/">) {
       <ConsentBanner />
       {/* Reads the pathname: under a Suspense boundary so routes with request-time params still prerender their shell. */}
       <Suspense fallback={null}>
-        <EarlyRegistrationPromo />
+        <EarlyRegistrationOffer />
       </Suspense>
       <Suspense fallback={null}>
         <SignupModal />

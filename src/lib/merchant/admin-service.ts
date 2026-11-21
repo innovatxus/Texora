@@ -10,6 +10,7 @@ import { clientEnv } from "@/lib/env/client";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { logger } from "@/lib/observability/logger";
 import type { ShopStatus, TrustLevel } from "@/lib/validation/merchant";
+import { claimEarlyOfferPlace } from "./early-offer";
 import { syncShopProducts } from "./publishing/publish";
 import { getMerchant } from "./repositories/merchants";
 import { getShop } from "./repositories/shops";
@@ -41,7 +42,8 @@ const NOTE: Record<
  * A reviewer's decision on a shop. Approving or reinstating makes the shop
  * and its live products visible; suspending hides them within one
  * revalidation. Reasons are required for anything but approval and
- * reinstatement, and are shown to the merchant. Audited and emailed.
+ * reinstatement, and are shown to the merchant. Audited and emailed. A first
+ * approval also takes the shop's place in the early-registration offer.
  */
 export async function decideShop(
   reviewer: Reviewer,
@@ -90,6 +92,17 @@ export async function decideShop(
     before: { status: shop.status },
     after: { status: to, ...(cleaned.length ? { reasons: cleaned } : {}) },
   });
+
+  if (decision === "approve") {
+    // The first approved shops earn the early-registration offer. A failure
+    // here is logged for follow-up and never blocks the approval itself.
+    try {
+      const place = await claimEarlyOfferPlace(shop.id, now);
+      if (place !== null) logger.info("merchant.early_offer_place", { shopId: shop.id, place });
+    } catch (error) {
+      logger.error("merchant.early_offer_claim_failed", { shopId: shop.id, error });
+    }
+  }
 
   invalidate("shops", `shop:${shop.slug}`);
   if (decision === "approve" || decision === "suspend" || decision === "reinstate") {

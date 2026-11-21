@@ -9,6 +9,7 @@ import { DecisionForm, type DecisionOption } from "@/components/admin/DecisionFo
 import { formatDateTime } from "@/components/admin/status";
 import { AdminPageHeader, DetailList, Panel, StatusPill } from "@/components/admin/ui";
 import { ShopHeader } from "@/components/merchant/shop/ShopHeader";
+import { EARLY_REGISTRATION_OFFER } from "@/config/merchant";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { hasPermission } from "@/lib/auth/rbac";
 import { decideShopAction, setTrustLevelAction } from "@/lib/merchant/actions/admin";
@@ -91,6 +92,12 @@ async function ShopDetail({ params }: PageProps<"/admin/merchants/[shopId]">) {
                 ],
                 ["Returns", returnSummary(shop.returnPolicy)],
                 ["Processing", `${shop.shipping.processingTime} business days`],
+                [
+                  "Early-registration offer",
+                  shop.earlyOffer
+                    ? `Place ${shop.earlyOffer.place} of ${EARLY_REGISTRATION_OFFER.spots} · since ${formatDateTime(shop.earlyOffer.awardedAt)}`
+                    : "No place",
+                ],
                 [
                   "Locations",
                   locations

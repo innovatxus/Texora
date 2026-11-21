@@ -296,6 +296,8 @@ export const shopSchema = shopBasicsSchema.extend({
   counters: shopCountersSchema,
   submittedAt: timestampSchema.optional(),
   approvedAt: timestampSchema.optional(),
+  /** Place in the early-registration offer, taken on first approval (server only). */
+  earlyOffer: z.object({ place: z.number().int().min(1), awardedAt: timestampSchema }).optional(),
   closedAt: timestampSchema.optional(),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,

@@ -5,7 +5,8 @@
  * (settings), the return window (lib/returns/policy) and loyalty tiers.
  */
 import { brand } from "./brand";
-import { MERCHANT_FEES, MERCHANT_LIMITS } from "./merchant";
+import { formatMoney } from "@/lib/format/money";
+import { EARLY_REGISTRATION_OFFER, MERCHANT_FEES, MERCHANT_LIMITS } from "./merchant";
 
 export type HelpGroup = "help" | "about" | "legal" | "merchants";
 
@@ -525,6 +526,40 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         heading: "Suspension and closing",
         paragraphs: [
           "We may suspend a shop that breaks these terms; we'll tell you why and how to resolve it. You can close your shop at any time and reopen it within 30 days.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "merchants/early-registration-offer",
+    title: "Early-registration offer",
+    summary: `The first ${EARLY_REGISTRATION_OFFER.spots} shops approved on ${brand.name} earn up to ${formatMoney(EARLY_REGISTRATION_OFFER.maxReward)} in credit for future ${brand.name} services.`,
+    group: "merchants",
+    sections: [
+      {
+        heading: "The offer",
+        paragraphs: [
+          `The first ${EARLY_REGISTRATION_OFFER.spots} merchant shops approved on ${brand.name} each earn credit of up to ${formatMoney(EARLY_REGISTRATION_OFFER.maxReward)} for future ${brand.name} services.`,
+        ],
+      },
+      {
+        heading: "Who qualifies",
+        list: [
+          "Register a merchant account, set up your shop and submit it for review.",
+          `Places go to shops in the order ${brand.name} approves them, one place per shop, until all ${EARLY_REGISTRATION_OFFER.spots} are taken.`,
+          "Your shop must meet the merchant terms to be approved; registering alone doesn't reserve a place.",
+        ],
+      },
+      {
+        heading: "Your credit",
+        paragraphs: [
+          `When your shop is approved with a place, we confirm your credit amount and the ${brand.name} services it can be used for by email.`,
+        ],
+      },
+      {
+        heading: "When the offer ends",
+        paragraphs: [
+          `The offer closes once all ${EARLY_REGISTRATION_OFFER.spots} places are taken. These terms sit alongside the merchant terms.`,
         ],
       },
     ],

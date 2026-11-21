@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Modal } from "@/components/feedback/Modal";
-import { ButtonLink } from "@/components/primitives";
+import { ButtonLink, Link } from "@/components/primitives";
 import { brand } from "@/config/brand";
 import { EARLY_REGISTRATION_OFFER } from "@/config/merchant";
 import { useCookie } from "@/lib/browser/hooks";
@@ -13,6 +13,7 @@ import { formatMoney } from "@/lib/format/money";
 /** Remembered for the browser session, so the offer shows once per visit. */
 export const PROMO_SEEN_KEY = "texora-merchant-promo-seen";
 const REGISTER = "/merchant/register";
+export const OFFER_TERMS = "/help/merchants/early-registration-offer";
 /** Never interrupt purchase, sign-in or account flows. */
 const SUPPRESSED = ["/checkout", "/bag", "/auth", "/account", "/styleguide"];
 
@@ -36,7 +37,8 @@ function markSeen() {
  * Early-registration offer for prospective merchants (most visitors right
  * now): opens once per visit on whichever storefront page they land, after the
  * cookie choice and outside purchase, sign-in and account flows. "Register
- * now" and closing it (✕, Escape or the backdrop) both go to registration.
+ * now" and closing it (✕, Escape or the backdrop) both go to registration;
+ * the terms link just closes it. Rendered only while places remain.
  */
 export function EarlyRegistrationPromo() {
   const router = useRouter();
@@ -49,9 +51,7 @@ export function EarlyRegistrationPromo() {
   const { spots } = EARLY_REGISTRATION_OFFER;
 
   useEffect(() => {
-    if (!EARLY_REGISTRATION_OFFER.active || suppressed || !consentDecided || seenThisVisit()) {
-      return;
-    }
+    if (suppressed || !consentDecided || seenThisVisit()) return;
     markSeen();
     // Opened after mount: the storage check only exists in the browser.
     const frame = window.requestAnimationFrame(() => setOpen(true));
@@ -70,14 +70,18 @@ export function EarlyRegistrationPromo() {
         if (!next) router.push(REGISTER);
       }}
       title={`Register early, earn up to ${reward}`}
-      description={`The first ${spots} merchants to register on ${brand.name} earn rewards worth up to ${reward}.`}
+      description={`The first ${spots} merchant shops approved on ${brand.name} earn up to ${reward} in credit for future ${brand.name} services.`}
     >
       <div className="flex flex-col gap-4">
         <ButtonLink href={REGISTER} size="lg" fullWidth>
           Register now
         </ButtonLink>
         <p className="text-sm text-ink-subtle">
-          Limited to the first {spots} merchant registrations.
+          Limited to the first {spots} approved shops.{" "}
+          {/* Reading the terms only closes the offer; it stays on this visit's page. */}
+          <Link href={OFFER_TERMS} onClick={() => setOpen(false)}>
+            Offer terms
+          </Link>
         </p>
       </div>
     </Modal>
