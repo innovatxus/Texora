@@ -20,7 +20,8 @@ function masks(page: Page) {
   return [
     page.locator("time"),
     page.locator("[data-dynamic]"),
-    page.getByRole("region", { name: /announcement/i }),
+    // The announcement bar rotates its messages every few seconds.
+    page.getByRole("region", { name: "Promotions" }),
     // Seeded dates are relative to the day the suite runs.
     page.getByText(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}/),
   ];

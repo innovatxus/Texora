@@ -124,6 +124,7 @@ describe("catalog structure", () => {
       "bags",
       "accessories",
       "watches-jewellery",
+      "sweatshirts",
     ]);
   });
 

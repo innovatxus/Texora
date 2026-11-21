@@ -22,7 +22,8 @@ test.describe("merchant entry point", () => {
       "/help/merchants",
     );
     await footer.getByRole("link", { name: "Sell on Texora" }).click();
-    await expect(page).toHaveURL((u) => u.pathname === "/merchants");
+    // Leaving the media-heavy home page can pass 5s under parallel test load.
+    await expect(page).toHaveURL((u) => u.pathname === "/merchants", { timeout: 15_000 });
     await expect(page.getByRole("heading", { level: 1, name: "Sell on Texora" })).toBeVisible();
   });
 

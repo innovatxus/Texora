@@ -69,7 +69,8 @@ test("guest return by mail, with a QR label", async ({ page }, testInfo) => {
   await expect(page.getByText("Estimated refund")).toBeVisible();
   await page.getByRole("button", { name: "Confirm return" }).click();
 
-  await expect(page).toHaveURL(/\/returns\/.+\?t=/);
+  // Creating the return (transaction + QR label) can pass 5s under parallel test load.
+  await expect(page).toHaveURL(/\/returns\/.+\?t=/, { timeout: 15_000 });
   await expect(page.getByRole("heading", { level: 1, name: /^Return TX-\d+-R\d+$/ })).toBeVisible();
   await expect(page.getByRole("img", { name: /QR code for return/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Print code" })).toBeVisible();
