@@ -38,6 +38,9 @@ const localMedia = z.string().startsWith("/media/");
  * frame), loads only after the page has finished loading, and never plays for
  * visitors who prefer reduced motion or have data saving on. `backdrop` is the
  * video's own background colour, so the frame blends into the page seamlessly.
+ * `fallback` is the still shown whenever the video doesn't play (reduced
+ * motion, data saving, blocked autoplay or a failed load); without one, the
+ * brand end frame is used (`HERO_VIDEO_FALLBACK`).
  */
 export const heroVideoSchema = z.object({
   desktop: z.object({ webm: localMedia.optional(), mp4: localMedia }),
@@ -48,9 +51,16 @@ export const heroVideoSchema = z.object({
     width: z.number().int(),
     height: z.number().int(),
   }),
+  fallback: z.object({ webp: localMedia, jpg: localMedia }).optional(),
   backdrop: z.string().regex(/^#[0-9a-f]{6}$/i),
 });
 export type HeroVideo = z.infer<typeof heroVideoSchema>;
+
+/** The hero video's closing frame (logo and tagline): the default still when it can't play. */
+export const HERO_VIDEO_FALLBACK = {
+  webp: "/media/hero/texora-hero-endframe.webp",
+  jpg: "/media/hero/texora-hero-endframe.jpg",
+} as const;
 
 /** Hero banner: headline, copy, call to action and art-directed images. */
 export const heroBannerSchema = z.object({
