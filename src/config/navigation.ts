@@ -229,8 +229,12 @@ export interface SocialLink extends NavLink {
 
 /** Social media links in the footer. */
 export const SOCIAL_LINKS: readonly SocialLink[] = [
-  { network: "facebook", label: "Facebook", href: "https://www.facebook.com/" },
-  { network: "instagram", label: "Instagram", href: "https://www.instagram.com/" },
+  {
+    network: "facebook",
+    label: "Facebook",
+    href: "https://www.facebook.com/profile.php?id=61594293577453",
+  },
+  { network: "instagram", label: "Instagram", href: "https://www.instagram.com/texora_merchants/" },
   { network: "tiktok", label: "TikTok", href: "https://www.tiktok.com/" },
   // WhatsApp: https://wa.me/<number in international form, digits only>, e.g. https://wa.me/201012345678
   { network: "whatsapp", label: "WhatsApp", href: "https://wa.me/" },
