@@ -10,6 +10,13 @@ import { getStoreSettings } from "@/lib/data/admin-records";
 import { parseSnapshot } from "@/lib/data/firestore";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { applyLoyaltyChange } from "@/lib/loyalty/tiers";
+import type { RefundSplit } from "@/lib/email/templates/OrderUpdates";
+import {
+  emailOrderCancelled,
+  emailOrderDelivered,
+  emailOrderRefunded,
+  emailOrderShipped,
+} from "@/lib/orders/customer-updates";
 import { allocateRefund, checkRefund, statusAfterRefund } from "@/lib/orders/refund-policy";
 import { cardPaymentsEnabled, paymobProvider } from "@/lib/payments/provider";
 import { pointsFor } from "@/lib/pricing/rewards";
@@ -43,8 +50,10 @@ export async function refundOrder(
     refundId?: string;
     /** Paid as store credit (a gift card issued by the caller), not back to the payment. */
     storeCredit?: boolean;
+    /** Email the customer (default). Callers that send their own email turn it off. */
+    notify?: boolean;
   } = {},
-): Promise<{ refundId: string; manual: number }> {
+): Promise<{ refundId: string; manual: number; split: RefundSplit; emailed: boolean }> {
   const { db } = getFirebaseAdmin();
   const settings = await getStoreSettings();
   const limits = {
@@ -71,11 +80,11 @@ export async function refundOrder(
   }
 
   const now = new Date();
-  await db.runTransaction(async (tx) => {
+  const recorded = await db.runTransaction(async (tx) => {
     const ref = orders().doc(orderId);
     const fresh = parseSnapshot(orderSchema, await tx.get(ref));
     if (!fresh) throw new ActionError("not_found", "Order not found");
-    if (fresh.refunds.some((r) => r.id === refundId)) return; // Already recorded.
+    if (fresh.refunds.some((r) => r.id === refundId)) return null; // Already recorded.
     const recheck = checkRefund(fresh, amount, limits);
     if (!recheck.ok) throw new ActionError(recheck.code, recheck.message);
 
@@ -159,6 +168,7 @@ export async function refundOrder(
       },
       tx,
     );
+    return { status };
   });
   // Refunds happen in the back office, so the analytics event is server-side (no personal data).
   logger.info("analytics.refund", {
@@ -166,7 +176,17 @@ export async function refundOrder(
     currency: CURRENCY,
     value: amount / 100,
   });
-  return { refundId, manual: split.manual };
+  const refundSplit: RefundSplit = { ...split, storeCredit: options.storeCredit ? amount : 0 };
+  // A retry of a refund already recorded doesn't email twice.
+  const emailed =
+    recorded !== null && options.notify !== false
+      ? await emailOrderRefunded(order, {
+          amount,
+          split: refundSplit,
+          full: recorded.status === "refunded",
+        })
+      : false;
+  return { refundId, manual: split.manual, split: refundSplit, emailed };
 }
 
 const CANCELLABLE = new Set<Order["status"]>(["pending_payment", "placed", "processing"]);
@@ -175,7 +195,11 @@ const CANCELLABLE = new Set<Order["status"]>(["pending_payment", "placed", "proc
  * Cancels an order that hasn't shipped: refunds anything already collected,
  * puts the stock back (and drops unpaid reservations) and records why.
  */
-export async function cancelOrder(actor: Session, orderId: string, reason: string): Promise<void> {
+export async function cancelOrder(
+  actor: Session,
+  orderId: string,
+  reason: string,
+): Promise<{ emailed: boolean }> {
   const { db } = getFirebaseAdmin();
   const order = await loadOrder(orderId);
   if (!CANCELLABLE.has(order.status)) {
@@ -184,8 +208,14 @@ export async function cancelOrder(actor: Session, orderId: string, reason: strin
   const collected = order.payments
     .filter((p) => p.status === "captured")
     .reduce((sum, p) => sum + p.amount, 0);
+  let refund: { amount: number; split: RefundSplit } | null = null;
   if (collected > 0 && order.status !== "pending_payment") {
-    await refundOrder(actor, orderId, collected, `Cancelled: ${reason}`, { bypassLimit: true });
+    // One email for the cancellation, which includes the refund.
+    const refunded = await refundOrder(actor, orderId, collected, `Cancelled: ${reason}`, {
+      bypassLimit: true,
+      notify: false,
+    });
+    refund = { amount: collected, split: refunded.split };
   }
 
   const now = new Date();
@@ -228,6 +258,8 @@ export async function cancelOrder(actor: Session, orderId: string, reason: strin
     );
   });
   invalidate("inventory");
+  // The staff reason stays internal; the customer hears that it's cancelled and what's refunded.
+  return { emailed: await emailOrderCancelled(order, refund) };
 }
 
 const ADDRESS_EDITABLE = new Set<Order["status"]>(["pending_payment", "placed", "processing"]);
@@ -305,10 +337,10 @@ export async function addShipment(
   actor: Session,
   orderId: string,
   shipment: { carrier: string; trackingNumber: string; skus: string[] },
-): Promise<void> {
+): Promise<{ emailed: boolean }> {
   const { db } = getFirebaseAdmin();
   const now = new Date();
-  await db.runTransaction(async (tx) => {
+  const shipped = await db.runTransaction(async (tx) => {
     const ref = orders().doc(orderId);
     const order = parseSnapshot(orderSchema, await tx.get(ref));
     if (!order) throw new ActionError("not_found", "Order not found");
@@ -344,14 +376,25 @@ export async function addShipment(
       },
       tx,
     );
+    return { order, skus, complete: status === "shipped" };
   });
+  return {
+    emailed: await emailOrderShipped(
+      shipped.order,
+      { carrier: shipment.carrier, trackingNumber: shipment.trackingNumber, skus: shipped.skus },
+      shipped.complete,
+    ),
+  };
 }
 
 /** Fulfilment: every parcel has arrived. */
-export async function markDelivered(actor: Session, orderId: string): Promise<void> {
+export async function markDelivered(
+  actor: Session,
+  orderId: string,
+): Promise<{ emailed: boolean }> {
   const { db } = getFirebaseAdmin();
   const now = new Date();
-  await db.runTransaction(async (tx) => {
+  const order = await db.runTransaction(async (tx) => {
     const ref = orders().doc(orderId);
     const order = parseSnapshot(orderSchema, await tx.get(ref));
     if (!order) throw new ActionError("not_found", "Order not found");
@@ -381,7 +424,9 @@ export async function markDelivered(actor: Session, orderId: string): Promise<vo
       },
       tx,
     );
+    return order;
   });
+  return { emailed: await emailOrderDelivered(order) };
 }
 
 async function transition(

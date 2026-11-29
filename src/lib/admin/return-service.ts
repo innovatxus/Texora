@@ -7,6 +7,13 @@ import { parseSnapshot } from "@/lib/data/firestore";
 import { getOrder } from "@/lib/data/orders";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { issueStoreCredit } from "@/lib/giftcards/service";
+import { logger } from "@/lib/observability/logger";
+import {
+  emailReturnDeclined,
+  emailReturnReceived,
+  emailReturnRefunded,
+} from "@/lib/orders/customer-updates";
+import { sendReturnInstructions } from "@/lib/returns/request-return";
 import { returnSchema } from "@/lib/validation";
 import { refundOrder } from "./order-service";
 import { invalidate } from "./revalidate";
@@ -20,10 +27,10 @@ export async function decideReturn(
   returnId: string,
   decision: "approved" | "denied",
   note: string,
-): Promise<void> {
+): Promise<{ emailed: boolean }> {
   const { db } = getFirebaseAdmin();
   const now = new Date();
-  await db.runTransaction(async (tx) => {
+  const record = await db.runTransaction(async (tx) => {
     const ref = returns().doc(returnId);
     const record = parseSnapshot(returnSchema, await tx.get(ref));
     if (!record) throw new ActionError("not_found", "Return not found");
@@ -45,7 +52,22 @@ export async function decideReturn(
       },
       tx,
     );
+    return record;
   });
+  // Approved: the usual instructions with the QR code. Denied: why, in staff's words.
+  if (decision === "approved") {
+    return {
+      emailed: await sendReturnInstructions(returnId).then(
+        () => true,
+        (error: unknown) => {
+          logger.error("returns.email_failed", { returnId, error });
+          return false;
+        },
+      ),
+    };
+  }
+  const order = await getOrder(record.orderId);
+  return { emailed: await emailReturnDeclined(record, order?.lines ?? [], note) };
 }
 
 /**
@@ -56,10 +78,10 @@ export async function receiveReturn(
   actor: Session,
   returnId: string,
   input: { conditions: Record<string, "resellable" | "damaged">; location: string },
-): Promise<void> {
+): Promise<{ emailed: boolean }> {
   const { db } = getFirebaseAdmin();
   const now = new Date();
-  await db.runTransaction(async (tx) => {
+  const record = await db.runTransaction(async (tx) => {
     const ref = returns().doc(returnId);
     const record = parseSnapshot(returnSchema, await tx.get(ref));
     if (!record) throw new ActionError("not_found", "Return not found");
@@ -101,8 +123,11 @@ export async function receiveReturn(
       },
       tx,
     );
+    return record;
   });
   invalidate("inventory");
+  const order = await getOrder(record.orderId);
+  return { emailed: await emailReturnReceived(record, order?.lines ?? []) };
 }
 
 /**
@@ -114,7 +139,7 @@ export async function refundReturn(
   actor: Session,
   returnId: string,
   amount?: number,
-): Promise<{ amount: number; storeCreditLast4?: string }> {
+): Promise<{ amount: number; storeCreditLast4?: string; emailed: boolean }> {
   const record = parseSnapshot(returnSchema, await returns().doc(returnId).get());
   if (!record) throw new ActionError("not_found", "Return not found");
   if (!["received", "inspected"].includes(record.status)) {
@@ -124,9 +149,11 @@ export async function refundReturn(
   if (!order) throw new ActionError("not_found", "Order not found");
   const value = amount ?? record.refundEstimate;
 
-  await refundOrder(actor, order.id, value, `Return ${record.number}`, {
+  // The return's own email (or the store credit email) tells the customer, not the order's.
+  const refund = await refundOrder(actor, order.id, value, `Return ${record.number}`, {
     refundId: `return-${record.id}`,
     storeCredit: record.refundTo === "store_credit",
+    notify: false,
   });
   let storeCreditLast4: string | undefined;
   if (record.refundTo === "store_credit") {
@@ -155,5 +182,10 @@ export async function refundReturn(
     before: { status: record.status },
     after: { status: "refunded", amount: value, refundTo: record.refundTo },
   });
-  return { amount: value, ...(storeCreditLast4 ? { storeCreditLast4 } : {}) };
+  // Store credit arrives as its own email with the gift card code.
+  const emailed =
+    record.refundTo === "store_credit"
+      ? storeCreditLast4 !== undefined
+      : await emailReturnRefunded(record, value, refund.split);
+  return { amount: value, ...(storeCreditLast4 ? { storeCreditLast4 } : {}), emailed };
 }

@@ -46,8 +46,7 @@ export async function cancelOrderAction(input: unknown) {
     access: { permission: "orders.cancel" },
     handler: async ({ orderId, reason: why }, { session }) => {
       if (!session) throw new ActionError("unauthenticated", "Sign in again");
-      await cancelOrder(session, orderId, why);
-      return { cancelled: true };
+      return { cancelled: true, ...(await cancelOrder(session, orderId, why)) };
     },
   });
 }
@@ -124,8 +123,7 @@ export async function addShipmentAction(input: unknown) {
     access: { permission: "fulfillment.write" },
     handler: async ({ orderId, ...shipment }, { session }) => {
       if (!session) throw new ActionError("unauthenticated", "Sign in again");
-      await addShipment(session, orderId, shipment);
-      return { shipped: true };
+      return { shipped: true, ...(await addShipment(session, orderId, shipment)) };
     },
   });
 }
@@ -137,8 +135,7 @@ export async function markDeliveredAction(input: unknown) {
     access: { permission: "fulfillment.write" },
     handler: async ({ orderId }, { session }) => {
       if (!session) throw new ActionError("unauthenticated", "Sign in again");
-      await markDelivered(session, orderId);
-      return { delivered: true };
+      return { delivered: true, ...(await markDelivered(session, orderId)) };
     },
   });
 }
@@ -154,8 +151,7 @@ export async function decideReturnAction(input: unknown) {
     access: { permission: "returns.approve" },
     handler: async ({ returnId, decision, note }, { session }) => {
       if (!session) throw new ActionError("unauthenticated", "Sign in again");
-      await decideReturn(session, returnId, decision, note ?? "");
-      return { decision };
+      return { decision, ...(await decideReturn(session, returnId, decision, note ?? "")) };
     },
   });
 }
@@ -171,8 +167,7 @@ export async function receiveReturnAction(input: unknown) {
     access: { permission: "returns.receive" },
     handler: async ({ returnId, ...rest }, { session }) => {
       if (!session) throw new ActionError("unauthenticated", "Sign in again");
-      await receiveReturn(session, returnId, rest);
-      return { received: true };
+      return { received: true, ...(await receiveReturn(session, returnId, rest)) };
     },
   });
 }

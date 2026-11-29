@@ -153,6 +153,7 @@ async function ReturnDetail({ params }: PageProps<"/admin/returns/[id]">) {
                   action={decideReturnAction}
                   payload={{ returnId: record.id, decision: "approved" }}
                   variant="primary"
+                  done="Approved"
                 >
                   Approve
                 </ActionButton>
@@ -160,7 +161,8 @@ async function ReturnDetail({ params }: PageProps<"/admin/returns/[id]">) {
                   action={decideReturnAction}
                   payload={{ returnId: record.id, decision: "denied" }}
                   submitLabel="Deny"
-                  confirm="Deny this return?"
+                  done="Denied"
+                  confirm="Deny this return? The customer is emailed the reason you give."
                   fields={[{ name: "note", label: "Reason for the customer", type: "text" }]}
                 />
               </div>

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, type ButtonProps } from "@/components/primitives";
 import type { ActionResult } from "@/lib/actions/run-action";
+import { withEmailNotice } from "./email-notice";
 
 /**
  * Runs a Server Action with a fixed payload, then refreshes the page so
@@ -40,7 +41,7 @@ export function ActionButton<T>({
     startTransition(async () => {
       const result = await action(payload);
       if (result.ok) {
-        setStatus(done ? { ok: true, message: done } : null);
+        setStatus(done ? { ok: true, message: withEmailNotice(done, result.data) } : null);
         router.refresh();
       } else {
         setStatus({ ok: false, message: result.error.message });

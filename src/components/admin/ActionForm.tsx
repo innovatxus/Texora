@@ -5,6 +5,7 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 import { Button, type ButtonProps } from "@/components/primitives";
 import type { ActionResult } from "@/lib/actions/run-action";
 import { cn } from "@/lib/utils/cn";
+import { withEmailNotice } from "./email-notice";
 import { adminControl } from "./ui";
 
 export type ActionField =
@@ -92,7 +93,7 @@ export function ActionForm<T>({
       const result = await action(values);
       if (result.ok) {
         setErrors({});
-        setStatus({ ok: true, message: done });
+        setStatus({ ok: true, message: withEmailNotice(done, result.data) });
         if (resetOnSuccess) form.reset();
         router.refresh();
         return;

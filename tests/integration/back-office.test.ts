@@ -433,3 +433,126 @@ describe("users, settings and content", () => {
     expect((await site.getPage("home"))?.modules.length).toBe(page.modules.length + 1);
   });
 });
+
+describe("customer emails from the back office", () => {
+  async function outbox(kind: string, ref: string) {
+    const snap = await db
+      .collection("emailOutbox")
+      .where("kind", "==", kind)
+      .where("ref", "==", ref)
+      .get();
+    return snap.docs.map((d) => d.data() as { to: string; subject: string; text: string });
+  }
+
+  it("tells the customer when parcels ship and when the order arrives", async () => {
+    const id = await cloneOrder("seed-order-placed");
+    const order = await getOrder(id);
+    const [a, b] = order?.lines ?? [];
+    if (!order || !a || !b) throw new Error("expected two lines");
+    expect(
+      await orderService.addShipment(admin, id, {
+        carrier: "Bosta",
+        trackingNumber: "BS1",
+        skus: [a.sku],
+      }),
+    ).toEqual({ emailed: true });
+    await orderService.addShipment(admin, id, {
+      carrier: "Bosta",
+      trackingNumber: "BS2",
+      skus: [b.sku],
+    });
+    const shipped = await outbox("order_shipped", id);
+    expect(shipped.map((m) => m.subject).sort()).toEqual([
+      `Part of your Texora order ${order.number} is on its way`,
+      `Your Texora order ${order.number} is on its way`,
+    ]);
+    expect(shipped.every((m) => m.to === order.email)).toBe(true);
+    const full = shipped.find((m) => m.subject.startsWith("Your"));
+    expect(full?.text).toContain("BS2");
+    expect(full?.text).toContain(b.name);
+    // Pay on delivery: the amount to have ready.
+    expect(full?.text).toContain("To pay on delivery");
+
+    expect(await orderService.markDelivered(admin, id)).toEqual({ emailed: true });
+    const [delivered] = await outbox("order_delivered", id);
+    expect(delivered?.text).toContain("within 15 days");
+  });
+
+  it("explains a cancellation, with one email that includes the refund", async () => {
+    const unpaid = await cloneOrder("seed-order-placed");
+    await orderService.cancelOrder(admin, unpaid, "Out of stock in the warehouse");
+    const [notCharged] = await outbox("order_cancelled", unpaid);
+    expect(notCharged?.text).toContain("You haven't been charged for it.");
+    // The staff reason stays internal.
+    expect(notCharged?.text).not.toContain("warehouse");
+
+    const template = seed.orders.find((o) => o.id === "seed-order-placed");
+    if (!template) throw new Error("No seed order");
+    const paid = await cloneOrder("seed-order-placed", {
+      payments: [
+        { provider: "cod", ref: "it-cod-c", amount: template.totals.total, status: "captured" },
+      ],
+    });
+    await orderService.cancelOrder(admin, paid, "Customer asked");
+    const [refunded] = await outbox("order_cancelled", paid);
+    expect(refunded?.text).toContain("We've refunded");
+    expect(refunded?.text).toContain("Arranged by our team");
+    expect(await outbox("order_refunded", paid)).toHaveLength(0);
+  });
+
+  it("emails a refund once, even when the same refund is retried", async () => {
+    const id = await cloneOrder("seed-order-delivered");
+    const first = await orderService.refundOrder(admin, id, 5_000, "Goodwill", {
+      refundId: "it-r1",
+    });
+    expect(first.emailed).toBe(true);
+    const again = await orderService.refundOrder(admin, id, 5_000, "Goodwill", {
+      refundId: "it-r1",
+    });
+    expect(again.emailed).toBe(false);
+    const mail = await outbox("order_refunded", id);
+    expect(mail).toHaveLength(1);
+    // Plain-text versions print headings in capitals.
+    expect(mail[0]?.text).toMatch(/your refund is on its way/i);
+    expect(mail[0]?.text).not.toContain("Goodwill");
+  });
+
+  it("covers each step of a return: declined, approved, received and refunded", async () => {
+    const id = await cloneOrder("seed-order-delivered");
+    const order = await getOrder(id);
+    const line = order?.lines.find((l) => !l.finalSale);
+    if (!order || !line) throw new Error("no line");
+    const request = {
+      lines: [{ sku: line.sku, quantity: 1, reason: "changed_mind" as const }],
+      method: "mail" as const,
+      refundTo: "original" as const,
+    };
+
+    const declined = await requestReturn(order, request);
+    await db.collection("returns").doc(declined.returnId).update({ status: "requested" });
+    await returnService.decideReturn(admin, declined.returnId, "denied", "The tags were removed");
+    const [no] = await outbox("return_declined", declined.returnId);
+    expect(no?.text).toContain("The tags were removed");
+    expect(no?.text).toContain(line.name);
+
+    const accepted = await requestReturn(order, request);
+    await db.collection("returns").doc(accepted.returnId).update({ status: "requested" });
+    await returnService.decideReturn(admin, accepted.returnId, "approved", "");
+    // One instructions email on request, one more on approval.
+    expect(await outbox("return_instructions", accepted.returnId)).toHaveLength(2);
+
+    await returnService.receiveReturn(admin, accepted.returnId, {
+      conditions: {},
+      location: "online",
+    });
+    const [received] = await outbox("return_received", accepted.returnId);
+    expect(received?.text).toContain("to your original payment method");
+
+    const refunded = await returnService.refundReturn(admin, accepted.returnId);
+    expect(refunded.emailed).toBe(true);
+    const [money] = await outbox("return_refunded", accepted.returnId);
+    expect(money?.text).toContain("Arranged by our team");
+    // The return's email is the only one: no separate order refund email.
+    expect(await outbox("order_refunded", id)).toHaveLength(0);
+  });
+});

@@ -90,7 +90,11 @@ async function OrderDetail({ params }: PageProps<"/admin/orders/[id]">) {
               </ActionButton>
             )}
             {can("fulfillment.write") && order.status === "shipped" && (
-              <ActionButton action={markDeliveredAction} payload={{ orderId: order.id }}>
+              <ActionButton
+                action={markDeliveredAction}
+                payload={{ orderId: order.id }}
+                done="Marked delivered"
+              >
                 Mark delivered
               </ActionButton>
             )}

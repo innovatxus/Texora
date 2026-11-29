@@ -212,3 +212,44 @@ export function EmailButton({ href, children }: { href: string; children: ReactN
     </Section>
   );
 }
+
+/** One product line in an email: name, colour and size, quantity. */
+export interface EmailItem {
+  name: string;
+  detail: string;
+  quantity: number;
+}
+
+/** The items an email is about, between fine rules. */
+export function EmailItems({ items }: { items: readonly EmailItem[] }) {
+  return (
+    <Section style={{ margin: "8px 0 16px" }}>
+      <Hr style={{ borderColor: EMAIL_COLORS.line, margin: "0 0 8px" }} />
+      {items.map((item) => (
+        <Section key={item.name + item.detail} style={{ padding: "6px 0" }}>
+          <Text style={{ color: EMAIL_COLORS.ink, fontSize: 14, margin: 0 }}>{item.name}</Text>
+          <Text style={{ color: EMAIL_COLORS.subtle, fontSize: 13, margin: 0 }}>
+            {item.detail ? `${item.detail} · ` : ""}Qty {item.quantity}
+          </Text>
+        </Section>
+      ))}
+      <Hr style={{ borderColor: EMAIL_COLORS.line, margin: "8px 0 0" }} />
+    </Section>
+  );
+}
+
+/** Label and value rows (amounts, tracking), right-aligned values. */
+export function EmailFacts({ rows }: { rows: ReadonlyArray<readonly [string, string]> }) {
+  return (
+    <Section style={{ margin: "0 0 16px" }}>
+      {rows.map(([label, value]) => (
+        <Text
+          key={label}
+          style={{ color: EMAIL_COLORS.soft, fontSize: 14, lineHeight: "22px", margin: "0 0 4px" }}
+        >
+          <strong style={{ color: EMAIL_COLORS.ink }}>{label}:</strong> {value}
+        </Text>
+      ))}
+    </Section>
+  );
+}
