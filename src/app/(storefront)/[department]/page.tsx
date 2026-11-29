@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { TrackCategory } from "@/components/history/Track";
 import { ModuleRenderer } from "@/components/editorial/ModuleRenderer";
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import {
@@ -44,6 +45,7 @@ async function DepartmentContent({ params, searchParams }: PageProps<"/[departme
 
   return (
     <>
+      <TrackCategory id={department} label={label} />
       {page && <ModuleRenderer modules={page.modules} />}
       <section
         id="shop"

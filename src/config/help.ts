@@ -369,9 +369,19 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         heading: "Your choices",
         paragraphs: [
           `You can change cookie settings from the link in the footer and ask us for a copy of your data, or for it to be deleted, by emailing ${brand.support.email}. We never sell your personal information.`,
+          "Our cookie policy lists every cookie we use, what each one does and how long it lasts.",
         ],
       },
     ],
+  },
+  {
+    slug: "cookies",
+    title: "Cookie policy",
+    summary:
+      "Every cookie we use, what it does and how long it lasts, and how to change your choices.",
+    group: "legal",
+    // Generated from the storage registry (components/help/CookiePolicy).
+    sections: [],
   },
   {
     slug: "terms",

@@ -516,6 +516,17 @@ const CASES: Record<string, Case[]> = {
       expected: hasAccount,
     },
     {
+      name: "read own browsing history",
+      fixtures: ({ uid }) => [[`users/${uid}/history/recent`, { entries: [] }]],
+      attempt: ({ db, uid }) => getDoc(doc(db, "users", uid, "history", "recent")),
+      expected: never,
+    },
+    {
+      name: "write own browsing history",
+      attempt: ({ db, uid }) => setDoc(doc(db, "users", uid, "history", "recent"), { entries: [] }),
+      expected: never,
+    },
+    {
       name: "write own payment method",
       attempt: ({ db, uid, id }) =>
         setDoc(doc(db, "users", uid, "paymentMethods", id), { last4: "4242" }),
@@ -1011,6 +1022,35 @@ const CASES: Record<string, Case[]> = {
       name: "reset",
       fixtures: ({ id }) => [[`rateLimits/${id}`, { count: 5 }]],
       attempt: ({ db, id }) => setDoc(doc(db, "rateLimits", id), { count: 0 }),
+      expected: never,
+    },
+  ],
+
+  visitorHistory: [
+    {
+      name: "read",
+      fixtures: ({ id }) => [[`visitorHistory/${id}`, { entries: [] }]],
+      attempt: ({ db, id }) => getDoc(doc(db, "visitorHistory", id)),
+      expected: never,
+    },
+    {
+      name: "write",
+      attempt: ({ db, id }) => setDoc(doc(db, "visitorHistory", id), { entries: [] }),
+      expected: never,
+    },
+  ],
+
+  consentLog: [
+    {
+      name: "read",
+      fixtures: ({ id }) => [[`consentLog/${id}`, { consentId: "c", uid: null, analytics: true }]],
+      attempt: ({ db, id }) => getDoc(doc(db, "consentLog", id)),
+      expected: never,
+    },
+    {
+      name: "forge an entry",
+      attempt: ({ db, id }) =>
+        setDoc(doc(db, "consentLog", id), { consentId: "c", uid: null, analytics: true }),
       expected: never,
     },
   ],

@@ -9,28 +9,21 @@ import { Drawer } from "@/components/feedback/Drawer";
 import { CloseIcon, SearchIcon } from "@/components/icons";
 import { IconButton, Spinner } from "@/components/primitives";
 import { POPULAR_CATEGORIES, POPULAR_SEARCHES } from "@/config/navigation";
-import { useStorageItem } from "@/lib/browser/hooks";
-import { readStorage, writeStorage } from "@/lib/browser/storage";
+import { useStoredItem } from "@/lib/storage/hooks";
+import { removeRecentSearch, trackHistory } from "@/lib/history/client";
+import { searchHref, searchRefId } from "@/lib/history/entries";
+import { recentSearchesItem } from "@/lib/storage/items";
 import { suggest } from "@/lib/search/actions";
 import type { SearchResult } from "@/lib/search/match";
 import { useUiStore } from "@/stores/ui";
 
 const DEBOUNCE_MS = 150;
-const RECENT_KEY = "texora-recent-searches";
-const RECENT_LIMIT = 6;
+const RECENT_SHOWN = 6;
 
-function parseRecent(raw: string | null | undefined): string[] {
-  try {
-    const value: unknown = JSON.parse(raw ?? "[]");
-    return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
+/** Most recent first, de-duplicated; only kept with personalisation consent. */
 function rememberSearch(query: string): void {
-  const next = [query, ...parseRecent(readStorage("local", RECENT_KEY)).filter((q) => q !== query)];
-  writeStorage("local", RECENT_KEY, JSON.stringify(next.slice(0, RECENT_LIMIT)));
+  const refId = searchRefId(query);
+  if (refId) trackHistory({ type: "search", refId, label: query.trim().slice(0, 120) });
 }
 
 interface Resolved {
@@ -59,7 +52,7 @@ export function SearchOverlay() {
 
   const [query, setQuery] = useState("");
   const [resolved, setResolved] = useState<Resolved | null>(null);
-  const recent = parseRecent(useStorageItem("local", RECENT_KEY));
+  const recent = useStoredItem(recentSearchesItem)?.slice(0, RECENT_SHOWN) ?? [];
 
   const trimmed = query.trim();
 
@@ -142,7 +135,7 @@ export function SearchOverlay() {
             label="Close search"
             icon={<CloseIcon size={24} />}
             onClick={close}
-            className="-mr-2"
+            className="-me-2"
           />
         </form>
 
@@ -173,18 +166,32 @@ export function SearchOverlay() {
               )}
               {recent.length > 0 && !noResults && (
                 <Section title="Recent searches">
-                  <ul className="flex flex-col gap-2">
-                    {recent.map((q) => (
-                      <li key={q}>
-                        <button
-                          type="button"
-                          onClick={() => setQuery(q)}
-                          className="text-sm hover:underline"
-                        >
-                          {q}
-                        </button>
-                      </li>
-                    ))}
+                  <ul className="flex flex-col gap-1">
+                    {recent.map((entry) => {
+                      const label = entry.label ?? entry.refId;
+                      return (
+                        <li key={entry.refId} className="flex items-center justify-between gap-2">
+                          <NextLink
+                            href={searchHref(entry)}
+                            onClick={() => {
+                              rememberSearch(label);
+                              close();
+                            }}
+                            className="min-w-0 truncate text-sm hover:underline"
+                          >
+                            {label}
+                            {entry.params && <span className="text-ink-subtle"> · filtered</span>}
+                          </NextLink>
+                          <IconButton
+                            label={`Remove “${label}” from recent searches`}
+                            icon={<CloseIcon size={20} />}
+                            size="sm"
+                            onClick={() => removeRecentSearch(entry.refId)}
+                            className="text-ink-soft"
+                          />
+                        </li>
+                      );
+                    })}
                   </ul>
                 </Section>
               )}

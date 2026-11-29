@@ -2,31 +2,68 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Modal } from "@/components/feedback/Modal";
+import { DetailsAccordion } from "@/components/pdp/DetailsAccordion";
 import { Button, Checkbox, Link } from "@/components/primitives";
-import { useCookie } from "@/lib/browser/hooks";
-import { readCookie } from "@/lib/browser/storage";
+import { ALL_DENIED, ALL_GRANTED, OPEN_CONSENT_EVENT, type ConsentChoices } from "@/lib/consent";
+import { pickChoices, withPrivacySignal } from "@/lib/storage/consent-record";
+import { currentConsent, privacySignal } from "@/lib/storage/cookies.client";
+import { useConsent } from "@/lib/storage/hooks";
+import { saveConsent } from "@/lib/storage/save-consent";
+import { describeLifetime } from "@/lib/storage/lifetime";
 import {
-  CONSENT_COOKIE,
-  OPEN_CONSENT_EVENT,
-  parseConsent,
-  writeConsent,
-  type ConsentChoices,
-} from "@/lib/consent";
+  CATEGORY_INFO,
+  CONSENT_CATEGORIES,
+  entriesIn,
+  type ThirdParty,
+} from "@/lib/storage/registry";
+
+/** Where the full cookie list lives. */
+export const COOKIE_POLICY_PATH = "/help/cookies";
+
+function EntryList({ entries }: { entries: ReturnType<typeof entriesIn> }) {
+  if (entries.length === 0) {
+    return <p className="text-sm text-ink-soft">Nothing in this category is in use yet.</p>;
+  }
+  return (
+    <ul className="flex flex-col gap-4">
+      {entries.map((entry) => (
+        <li key={`${entry.kind}:${entry.name}`}>
+          <p className="font-mono text-xs text-ink">{entry.name}</p>
+          <p className="mt-1">{entry.purpose}</p>
+          <p className="mt-1 text-xs text-ink-subtle">
+            {entry.kind === "cookie" ? "Cookie" : "Stored in your browser"} · {entry.provider} ·{" "}
+            {describeLifetime(entry.maxAgeSeconds)}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /**
- * Cookie consent with category toggles. Nothing beyond necessary cookies runs
- * until the visitor decides; analytics loaders listen for the consent event.
+ * Cookie consent: a banner on the first visit, and a preferences centre that
+ * can be reopened from the footer at any time. Only necessary storage is used
+ * until the visitor chooses; "Reject all" is exactly as easy as "Accept all",
+ * nothing is pre-ticked, and turning a category off deletes what it stored.
+ * A Global Privacy Control signal keeps marketing off.
  */
-export function ConsentBanner() {
-  const raw = useCookie(CONSENT_COOKIE);
+export function ConsentBanner({
+  thirdParties = [],
+}: {
+  /** Connected third-party scripts, whose cookies are listed too. */
+  thirdParties?: readonly ThirdParty[];
+}) {
+  const { ready, record } = useConsent();
   // Unknown on the server: render nothing until the client knows.
-  const decided = raw === undefined || parseConsent(raw) !== null;
+  const decided = !ready || record !== null;
   const [customising, setCustomising] = useState(false);
-  const [choices, setChoices] = useState<ConsentChoices>({ analytics: false, marketing: false });
+  const [choices, setChoices] = useState<ConsentChoices>(ALL_DENIED);
+  const [gpc, setGpc] = useState(false);
 
   const openSettings = useCallback(() => {
-    const current = parseConsent(readCookie(CONSENT_COOKIE));
-    setChoices({ analytics: current?.analytics ?? false, marketing: current?.marketing ?? false });
+    const current = currentConsent();
+    setGpc(privacySignal());
+    setChoices(current ? pickChoices(current) : ALL_DENIED);
     setCustomising(true);
   }, []);
 
@@ -35,9 +72,9 @@ export function ConsentBanner() {
     return () => window.removeEventListener(OPEN_CONSENT_EVENT, openSettings);
   }, [openSettings]);
 
-  const save = (next: ConsentChoices) => {
-    writeConsent(next);
-    setChoices(next);
+  const save = (next: ConsentChoices, source: "banner" | "preferences") => {
+    const saved = saveConsent(next, source);
+    setChoices(pickChoices(saved));
     setCustomising(false);
   };
 
@@ -50,22 +87,24 @@ export function ConsentBanner() {
         >
           <div className="container-page flex flex-col gap-4 py-5 lg:flex-row lg:items-center lg:justify-between">
             <p className="max-w-3xl text-sm text-ink-soft">
-              We use necessary cookies to run the site and, with your permission, analytics and
-              marketing cookies to improve it and show you relevant offers.{" "}
-              <Link href="/help/privacy">Privacy policy</Link>
+              We use necessary cookies to run the site. With your permission we&apos;d also use
+              cookies to remember your settings, personalise what you see, measure how the site is
+              used and show you relevant offers. Nothing optional is used until you choose.{" "}
+              <Link href={COOKIE_POLICY_PATH}>Cookie policy</Link>
             </p>
-            <div className="flex flex-wrap gap-3">
-              <Button size="sm" variant="secondary" onClick={openSettings}>
-                Customise
-              </Button>
+            <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
               <Button
                 size="sm"
-                variant="secondary"
-                onClick={() => save({ analytics: false, marketing: false })}
+                variant="tertiary"
+                onClick={openSettings}
+                className="col-span-2 sm:order-first"
               >
-                Necessary only
+                Customise
               </Button>
-              <Button size="sm" onClick={() => save({ analytics: true, marketing: true })}>
+              <Button size="sm" onClick={() => save(ALL_DENIED, "banner")}>
+                Reject all
+              </Button>
+              <Button size="sm" onClick={() => save(ALL_GRANTED, "banner")}>
                 Accept all
               </Button>
             </div>
@@ -77,31 +116,59 @@ export function ConsentBanner() {
         open={customising}
         onOpenChange={setCustomising}
         title="Cookie settings"
-        description="Choose which optional cookies we may use. You can change this at any time from the footer."
+        description="Choose which optional cookies we may use. You can change this at any time from “Cookie settings” in the footer."
       >
-        <div className="flex flex-col gap-5">
-          <Checkbox
-            label="Necessary"
-            hint="Required for the bag, checkout and security. Always on."
-            checked
-            disabled
-            readOnly
-          />
-          <Checkbox
-            label="Analytics"
-            hint="Helps us understand how the site is used so we can improve it."
-            checked={choices.analytics}
-            onChange={(e) => setChoices((c) => ({ ...c, analytics: e.target.checked }))}
-          />
-          <Checkbox
-            label="Marketing"
-            hint="Lets us measure campaigns and show relevant offers elsewhere."
-            checked={choices.marketing}
-            onChange={(e) => setChoices((c) => ({ ...c, marketing: e.target.checked }))}
-          />
-          <div className="mt-2 flex flex-wrap gap-3">
-            <Button onClick={() => save(choices)}>Save choices</Button>
-            <Button variant="secondary" onClick={() => save({ analytics: true, marketing: true })}>
+        <div className="flex flex-col">
+          {CONSENT_CATEGORIES.map((category) => {
+            const necessary = category === "necessary";
+            const blocked = category === "marketing" && gpc;
+            const entries = entriesIn(category, thirdParties);
+            return (
+              <div key={category} className="pt-4">
+                <Checkbox
+                  label={CATEGORY_INFO[category].label}
+                  hint={
+                    blocked
+                      ? `${CATEGORY_INFO[category].description} Off because your browser sends a Global Privacy Control signal.`
+                      : CATEGORY_INFO[category].description
+                  }
+                  checked={necessary || (!blocked && choices[category])}
+                  disabled={necessary || blocked}
+                  readOnly={necessary || blocked}
+                  onChange={
+                    necessary || blocked
+                      ? undefined
+                      : (e) => setChoices((c) => ({ ...c, [category]: e.target.checked }))
+                  }
+                />
+                <DetailsAccordion
+                  defaultOpen={[]}
+                  sections={[
+                    {
+                      id: category,
+                      title: `What it includes (${entries.length})`,
+                      content: <EntryList entries={entries} />,
+                    },
+                  ]}
+                />
+              </div>
+            );
+          })}
+          <p className="mt-5 text-sm text-ink-soft">
+            Full details are in our{" "}
+            <Link href={COOKIE_POLICY_PATH} onClick={() => setCustomising(false)}>
+              cookie policy
+            </Link>
+            .
+          </p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Button onClick={() => save(withPrivacySignal(choices, gpc), "preferences")}>
+              Save my choices
+            </Button>
+            <Button variant="secondary" onClick={() => save(ALL_DENIED, "preferences")}>
+              Reject all
+            </Button>
+            <Button variant="secondary" onClick={() => save(ALL_GRANTED, "preferences")}>
               Accept all
             </Button>
           </div>

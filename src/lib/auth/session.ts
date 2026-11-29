@@ -1,15 +1,20 @@
 import "server-only";
-import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
+import {
+  deleteServerCookie,
+  readServerCookie,
+  writeServerCookie,
+} from "@/lib/storage/cookies.server";
+import { COOKIES } from "@/lib/storage/registry";
 import { isRole, type Role } from "./rbac";
 import { newProfile } from "./profile";
 
 import { SESSION_COOKIE } from "./session-cookie";
 
 export { SESSION_COOKIE };
-/** Session cookies last five days. */
-export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 5;
+/** Session cookies last five days (see the cookie registry). */
+export const SESSION_MAX_AGE_SECONDS = COOKIES.session.maxAgeSeconds;
 /** A session may only be minted from a sign-in this recent (Firebase guidance). */
 const MAX_SIGN_IN_AGE_SECONDS = 5 * 60;
 
@@ -59,7 +64,7 @@ export async function getSession({ checkRevoked = false } = {}): Promise<Session
   // A session is per request by definition. Marking it keeps prefetch and
   // prerender passes out of cookie verification, which reads the clock.
   await connection();
-  const value = (await cookies()).get(SESSION_COOKIE)?.value;
+  const value = await readServerCookie("session");
   if (!value) return null;
   return verifySessionCookie(value, { checkRevoked });
 }
@@ -112,22 +117,15 @@ export async function createSession(idToken: string): Promise<Session> {
     expiresIn: SESSION_MAX_AGE_SECONDS * 1000,
   });
 
-  (await cookies()).set(SESSION_COOKIE, cookie, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: SESSION_MAX_AGE_SECONDS,
-  });
+  await writeServerCookie("session", cookie);
 
   return sessionFromClaims(decoded);
 }
 
 /** Clears the cookie and, by default, revokes refresh tokens on every device. */
 export async function destroySession({ everywhere = false } = {}): Promise<void> {
-  const store = await cookies();
-  const value = store.get(SESSION_COOKIE)?.value;
-  store.delete(SESSION_COOKIE);
+  const value = await readServerCookie("session");
+  await deleteServerCookie("session");
   if (!value || !everywhere) return;
   const session = await verifySessionCookie(value, { checkRevoked: false });
   if (session) await getFirebaseAdmin().auth.revokeRefreshTokens(session.uid);

@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { HydrationMarker } from "@/components/HydrationMarker";
 import { brand } from "@/config/brand";
+import { TEXT_DIRECTION } from "@/config/locale";
+import { GOOGLE_TAG_ID } from "@/lib/analytics/google-tag";
+import { consentDefaultsScript } from "@/lib/analytics/consent-mode";
 import { clientEnv } from "@/lib/env/client";
 import { cn } from "@/lib/utils/cn";
 import { fontDisplay, fontSans } from "@/styles/fonts";
@@ -31,11 +35,24 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-/** Root HTML document: fonts, language and the hydration marker used by tests. */
+/**
+ * Root HTML document: fonts, language and the hydration marker used by tests.
+ * With a Google tag configured, Consent Mode's denied defaults are queued
+ * before any other script runs (no request is made until consent).
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={brand.locale} className={cn(fontSans.variable, fontDisplay.variable, "h-full")}>
+    <html
+      lang={brand.locale}
+      dir={TEXT_DIRECTION}
+      className={cn(fontSans.variable, fontDisplay.variable, "h-full")}
+    >
       <body className="flex min-h-full flex-col">
+        {GOOGLE_TAG_ID && (
+          <Script id="consent-mode-defaults" strategy="beforeInteractive">
+            {consentDefaultsScript()}
+          </Script>
+        )}
         {children}
         <HydrationMarker />
       </body>

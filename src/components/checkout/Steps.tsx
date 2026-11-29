@@ -26,9 +26,8 @@ import { getCheckoutOptions, submitOrder } from "@/lib/orders/actions";
 import { cn } from "@/lib/utils/cn";
 import { useBagStore } from "@/stores/bag";
 import { useCheckoutStore, type DeliveryChoice } from "@/stores/checkout";
-import { writeStorage } from "@/lib/browser/storage";
+import { paymentLinkItem } from "@/lib/storage/items";
 import { AddressForm } from "./AddressForm";
-import { CHECKOUT_URL_KEY } from "./PendingCardPayment";
 
 type CheckoutOptions = Extract<
   Awaited<ReturnType<typeof getCheckoutOptions>>,
@@ -581,7 +580,7 @@ export function ReviewStep() {
     if (payment.kind === "card") {
       // Card and wallet details are entered on Paymob's checkout, which returns to the
       // confirmation page. The link is kept for this tab so the shopper can retry from there.
-      writeStorage("session", CHECKOUT_URL_KEY(orderId), payment.checkoutUrl);
+      paymentLinkItem(orderId).write(payment.checkoutUrl);
       window.location.assign(payment.checkoutUrl);
       return;
     }

@@ -1,10 +1,26 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { persist } from "zustand/middleware";
+import { z } from "zod";
 import type { CheckoutAddress } from "@/lib/orders/checkout-schema";
+import { persistStorage } from "@/lib/storage/local";
 
 export type DeliveryChoice = { method: "standard" } | { method: "express" };
 export type PaymentChoice = "card" | "cod";
+
+/**
+ * What checkout keeps in this tab: choices only. The email and addresses stay
+ * in memory, never in storage page scripts can read, so a refresh asks for them again.
+ */
+const savedCheckoutSchema = z.object({
+  delivery: z.object({ method: z.enum(["standard", "express"]) }).nullable(),
+  billingSameAsShipping: z.boolean(),
+  paymentMethod: z.enum(["card", "cod"]).nullable(),
+  marketingOptIn: z.boolean(),
+  idempotencyKey: z.string().min(1).max(100),
+});
+type SavedCheckout = z.infer<typeof savedCheckoutSchema>;
+const SAVED_VERSION = 2;
 
 interface CheckoutState {
   email: string | null;
@@ -43,9 +59,15 @@ const initial = () => ({
   idempotencyKey: newKey(),
 });
 
-/** Checkout progress in sessionStorage: survives refresh, cleared when the tab closes. */
+/** The part of checkout that is saved: never the email or addresses. */
+function choicesOf(state: SavedCheckout): SavedCheckout {
+  const { delivery, billingSameAsShipping, paymentMethod, marketingOptIn, idempotencyKey } = state;
+  return { delivery, billingSameAsShipping, paymentMethod, marketingOptIn, idempotencyKey };
+}
+
+/** Checkout choices in sessionStorage: survive a refresh, cleared when the tab closes. */
 export const useCheckoutStore = create<CheckoutState>()(
-  persist(
+  persist<CheckoutState, [], [], SavedCheckout>(
     (set) => ({
       ...initial(),
       setContact: (email, marketingOptIn) => set({ email, marketingOptIn }),
@@ -56,9 +78,15 @@ export const useCheckoutStore = create<CheckoutState>()(
       reset: () => set(initial()),
     }),
     {
-      name: "texora-checkout",
-      version: 1,
-      storage: createJSONStorage(() => sessionStorage),
+      name: "tx_checkout",
+      version: SAVED_VERSION,
+      storage: persistStorage("checkout", savedCheckoutSchema, SAVED_VERSION),
+      partialize: choicesOf,
+      // Version 1 also held the email and addresses; parsing drops them and keeps the choices.
+      migrate: (persisted) => {
+        const parsed = savedCheckoutSchema.safeParse(persisted);
+        return parsed.success ? parsed.data : choicesOf(initial());
+      },
       skipHydration: true,
     },
   ),

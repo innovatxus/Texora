@@ -4,40 +4,31 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ProductImage } from "@/components/commerce/ProductImage";
 import { Modal } from "@/components/feedback/Modal";
-import { useCookie } from "@/lib/browser/hooks";
-import { CONSENT_COOKIE, parseConsent } from "@/lib/consent";
+import { OPEN_CONSENT_EVENT, parseConsent } from "@/lib/consent";
+import { useClientCookie } from "@/lib/storage/hooks";
+import { signupSeenItem } from "@/lib/storage/items";
 import { NewsletterForm } from "./NewsletterForm";
 
-const SEEN_KEY = "texora-signup-seen";
 const FREQUENCY_DAYS = 14;
 const DELAY_MS = 20_000;
 const SCROLL_DEPTH = 0.5;
 /** Never interrupt purchase, sign-in or account flows. */
 const SUPPRESSED = ["/checkout", "/bag", "/auth", "/account", "/admin", "/styleguide"];
 
+/** Remembered with functional consent; otherwise for this page view only. */
 function recentlySeen(): boolean {
-  try {
-    const seen = Number(window.localStorage.getItem(SEEN_KEY) ?? 0);
-    return Date.now() - seen < FREQUENCY_DAYS * 24 * 60 * 60 * 1000;
-  } catch {
-    return true;
-  }
+  const seen = signupSeenItem.read() ?? 0;
+  return Date.now() - seen < FREQUENCY_DAYS * 24 * 60 * 60 * 1000;
 }
 
-function markSeen() {
-  try {
-    window.localStorage.setItem(SEEN_KEY, String(Date.now()));
-  } catch {
-    // Without storage the modal is simply shown at most once per page view.
-  }
-}
+const markSeen = () => signupSeenItem.write(Date.now());
 
 /** Delayed email signup: after 20s or half-page scroll, once per 14 days, after consent. */
 export function SignupModal() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   // The modal waits until the visitor has answered the cookie banner.
-  const consentDecided = parseConsent(useCookie(CONSENT_COOKIE)) !== null;
+  const consentDecided = parseConsent(useClientCookie("consent")) !== null;
 
   const suppressed = SUPPRESSED.some((prefix) => pathname.startsWith(prefix));
 
@@ -56,10 +47,17 @@ export function SignupModal() {
       const depth = (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight;
       if (depth >= SCROLL_DEPTH) show();
     };
+    // Someone managing their cookie settings isn't asked to sign up on this page.
+    const standDown = () => {
+      shown = true;
+      setOpen(false);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener(OPEN_CONSENT_EVENT, standDown);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener(OPEN_CONSENT_EVENT, standDown);
     };
   }, [suppressed, consentDecided]);
 

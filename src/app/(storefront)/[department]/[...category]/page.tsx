@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductImage } from "@/components/commerce/ProductImage";
+import { TrackCategory } from "@/components/history/Track";
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import {
   ListingPageSkeleton,
@@ -64,6 +65,7 @@ async function CategoryContent({ params, searchParams }: PageProps<"/[department
         </div>
       )}
       <div className="container-page pt-8 pb-24">
+        <TrackCategory id={path.join("/")} label={`${departmentLabel} · ${category.name}`} />
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },

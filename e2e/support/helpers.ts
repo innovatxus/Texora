@@ -1,4 +1,5 @@
 import type { BrowserContext, Page } from "@playwright/test";
+import { consentCookie, KEYS, stored } from "./storage";
 
 /** Navigate and wait until React has hydrated, so clicks reach event handlers. */
 export async function gotoReady(page: Page, path: string) {
@@ -12,9 +13,10 @@ export async function gotoReady(page: Page, path: string) {
  * doesn't cover pages under test (the offer itself: merchant-promo.spec.ts).
  */
 export async function skipMerchantOffer(context: BrowserContext) {
-  await context.addInitScript(() =>
-    window.sessionStorage.setItem("texora-merchant-promo-seen", String(Date.now())),
-  );
+  await context.addInitScript(([key, value]) => window.sessionStorage.setItem(key, value), [
+    KEYS.merchantPromoSeen,
+    stored(Date.now(), 2),
+  ] as const);
 }
 
 /**
@@ -25,17 +27,10 @@ export async function skipMerchantOffer(context: BrowserContext) {
 export async function asReturningVisitor(context: BrowserContext, baseURL: string | undefined) {
   const octet = () => Math.floor(Math.random() * 254) + 1;
   await context.setExtraHTTPHeaders({ "x-forwarded-for": `203.0.${octet()}.${octet()}` });
-  await context.addInitScript(() =>
-    window.localStorage.setItem("texora-signup-seen", String(Date.now())),
-  );
+  await context.addInitScript(([key, value]) => window.localStorage.setItem(key, value), [
+    KEYS.signupSeen,
+    stored(Date.now(), 2),
+  ] as const);
   await skipMerchantOffer(context);
-  await context.addCookies([
-    {
-      name: "tx_consent",
-      value: encodeURIComponent(
-        JSON.stringify({ version: 1, analytics: false, marketing: false, decidedAt: Date.now() }),
-      ),
-      url: baseURL ?? "http://localhost:3900",
-    },
-  ]);
+  await context.addCookies([consentCookie(baseURL)]);
 }

@@ -1,6 +1,5 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { z } from "zod";
 import { ActionError, runAction } from "@/lib/actions/run-action";
 import type { Session } from "@/lib/auth/session";
@@ -12,7 +11,7 @@ import {
   shopContactInputSchema,
   shopSlugSchema,
 } from "@/lib/validation/merchant";
-import { ACTIVE_SHOP_COOKIE } from "../context";
+import { writeServerCookie } from "@/lib/storage/cookies.server";
 import { getOwnedShop, isShopSlugAvailable } from "../repositories/shops";
 import {
   archiveLocation,
@@ -163,13 +162,7 @@ export async function selectShopAction(input: unknown) {
     handler: async ({ shopId }, { session }) => {
       const actor = actorOf(session);
       await getOwnedShop(actor.vendorId, shopId);
-      (await cookies()).set(ACTIVE_SHOP_COOKIE, shopId, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-        path: "/merchant",
-        maxAge: 60 * 60 * 24 * 365,
-      });
+      await writeServerCookie("activeShop", shopId);
       return { shopId };
     },
   });

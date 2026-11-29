@@ -4,12 +4,12 @@ import NextLink from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "@/components/icons";
 import type { Announcement } from "@/config/announcements";
-import { useNow, useStorageItem } from "@/lib/browser/hooks";
-import { writeStorage } from "@/lib/browser/storage";
+import { useNow } from "@/lib/browser/hooks";
+import { useStoredItem } from "@/lib/storage/hooks";
+import { announcementsDismissedItem } from "@/lib/storage/items";
 import { cn } from "@/lib/utils/cn";
 
 const ROTATE_MS = 6000;
-const DISMISS_KEY = "texora-announcements-dismissed";
 
 function formatRemaining(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -25,7 +25,7 @@ function formatRemaining(ms: number): string {
  */
 export function AnnouncementBar({ announcements }: { announcements: readonly Announcement[] }) {
   const now = useNow(30_000);
-  const dismissed = useStorageItem("session", DISMISS_KEY) === "1";
+  const dismissed = useStoredItem(announcementsDismissedItem) === "1";
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [userNavigated, setUserNavigated] = useState(false);
@@ -101,7 +101,7 @@ export function AnnouncementBar({ announcements }: { announcements: readonly Ann
       <button
         type="button"
         aria-label="Dismiss promotions"
-        onClick={() => writeStorage("session", DISMISS_KEY, "1")}
+        onClick={() => announcementsDismissedItem.write("1")}
         className={cn(
           "absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center",
         )}

@@ -2,16 +2,16 @@
 
 import { type ReactNode } from "react";
 import { Select } from "@/components/primitives";
-import { useStorageItem } from "@/lib/browser/hooks";
-import { writeStorage } from "@/lib/browser/storage";
+import { useStoredItem } from "@/lib/storage/hooks";
+import {
+  GRID_DESKTOP_OPTIONS as DESKTOP_OPTIONS,
+  GRID_MOBILE_OPTIONS as MOBILE_OPTIONS,
+  gridDesktopItem,
+  gridMobileItem,
+} from "@/lib/storage/items";
 import { SORTS, type ListingFilters, type SortKey } from "@/lib/catalog/listing";
 import { cn } from "@/lib/utils/cn";
 import { useListingNavigation } from "./useListingNavigation";
-
-const DESKTOP_KEY = "texora-grid-desktop";
-const MOBILE_KEY = "texora-grid-mobile";
-const DESKTOP_OPTIONS = ["2", "3", "4"] as const;
-const MOBILE_OPTIONS = ["1", "2"] as const;
 
 /** Sort order selector for product listings. */
 export function SortMenu({
@@ -50,11 +50,9 @@ export function SortMenu({
 }
 
 function useDensity() {
-  const desktop = useStorageItem("local", DESKTOP_KEY) ?? "4";
-  const mobile = useStorageItem("local", MOBILE_KEY) ?? "2";
   return {
-    desktop: (DESKTOP_OPTIONS as readonly string[]).includes(desktop) ? desktop : "4",
-    mobile: (MOBILE_OPTIONS as readonly string[]).includes(mobile) ? mobile : "2",
+    desktop: useStoredItem(gridDesktopItem) ?? "4",
+    mobile: useStoredItem(gridMobileItem) ?? "2",
   };
 }
 
@@ -74,7 +72,7 @@ export function DensityToggle() {
           key={`m${n}`}
           type="button"
           aria-pressed={mobile === n}
-          onClick={() => writeStorage("local", MOBILE_KEY, n)}
+          onClick={() => gridMobileItem.write(n)}
           className={button(mobile === n, "lg:hidden")}
         >
           {n}
@@ -85,7 +83,7 @@ export function DensityToggle() {
           key={`d${n}`}
           type="button"
           aria-pressed={desktop === n}
-          onClick={() => writeStorage("local", DESKTOP_KEY, n)}
+          onClick={() => gridDesktopItem.write(n)}
           className={button(desktop === n, "hidden lg:flex")}
         >
           {n}

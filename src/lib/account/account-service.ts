@@ -7,6 +7,7 @@ import { IdentityError, signInWithPassword } from "@/lib/auth/identity";
 import type { Session } from "@/lib/auth/session";
 import { parseSnapshot } from "@/lib/data/firestore";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
+import { getHistory } from "@/lib/history/service";
 import type { AddressInput } from "@/lib/validation/account";
 import { cartSchema, type Cart } from "@/lib/validation/commerce";
 import {
@@ -258,9 +259,10 @@ export async function changePassword(
 /** Everything we hold about the customer, as one JSON document (data export). */
 export async function exportAccountData(uid: string): Promise<Record<string, unknown>> {
   const user = await requireUser(uid);
-  const [addressList, wishlistItems, returns, ledger, orders] = await Promise.all([
+  const [addressList, wishlistItems, history, returns, ledger, orders] = await Promise.all([
     listAddresses(uid),
     listWishlist(uid),
+    getHistory({ kind: "account", uid }),
     listReturnsForUser(uid),
     userRef(uid).collection("loyaltyLedger").orderBy("at", "desc").limit(500).get(),
     db()
@@ -275,6 +277,10 @@ export async function exportAccountData(uid: string): Promise<Record<string, unk
     profile: user,
     addresses: addressList,
     wishlist: wishlistItems,
+    browsingHistory: history.map((entry) => ({
+      ...entry,
+      viewedAt: new Date(entry.viewedAt).toISOString(),
+    })),
     orders: orders.docs.map((d) => {
       const data = d.data();
       // Payment provider references stay internal.
@@ -288,7 +294,7 @@ export async function exportAccountData(uid: string): Promise<Record<string, unk
 
 /**
  * Deletes the account after checking the password: the sign-in, profile,
- * addresses, wishlist, saved bag and rewards history go. Orders and returns
+ * addresses, wishlist, browsing history, saved bag and rewards history go. Orders and returns
  * are kept (tax and consumer law) but no longer linked to a profile.
  */
 export async function deleteAccount(session: Session, password: string): Promise<void> {
@@ -302,7 +308,7 @@ export async function deleteAccount(session: Session, password: string): Promise
   }
   const { auth } = getFirebaseAdmin();
   const firestore = db();
-  for (const sub of ["addresses", "wishlist", "paymentMethods", "loyaltyLedger"]) {
+  for (const sub of ["addresses", "wishlist", "history", "paymentMethods", "loyaltyLedger"]) {
     const docs = await userRef(session.uid).collection(sub).listDocuments();
     for (let i = 0; i < docs.length; i += 400) {
       const batch = firestore.batch();

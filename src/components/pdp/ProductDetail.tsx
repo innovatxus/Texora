@@ -20,11 +20,11 @@ import {
   type PdpVariant,
 } from "@/lib/catalog/variant-selection";
 import { useHydrated } from "@/lib/browser/hooks";
+import { useTrackView } from "@/lib/history/hooks";
 import { cn } from "@/lib/utils/cn";
 import { dollars, track } from "@/lib/analytics/events";
 import { useBagStore } from "@/stores/bag";
 import { usePreferencesStore } from "@/stores/preferences";
-import { useRecentlyViewedStore } from "@/stores/recentlyViewed";
 import { useUiStore } from "@/stores/ui";
 import { BackInStockForm } from "./BackInStockForm";
 import { PriceDropAlert } from "./PriceDropAlert";
@@ -104,7 +104,6 @@ export function ProductDetail({
 
   const addToBag = useBagStore((s) => s.add);
   const showAdded = useUiStore((s) => s.showAdded);
-  const record = useRecentlyViewedStore((s) => s.record);
 
   const colorView = product.colors.find((c) => c.code === color) ?? product.colors[0];
   const options = sizeOptions(variants, color, fit);
@@ -124,7 +123,7 @@ export function ProductDetail({
   );
   const fitSummary = fitLabel(product.fitScore);
 
-  // Remember the visit for "recently viewed", and count it (not for merchant previews).
+  // Count the view (not for merchant previews).
   useEffect(() => {
     if (!preview) {
       track({
@@ -142,19 +141,28 @@ export function ProductDetail({
         },
       });
     }
-    const image = product.colors[0]?.images[0]?.url;
-    if (!image) return;
-    record({
-      productId: product.id,
-      slug: product.slug,
-      name: product.name,
-      image,
-      price: product.priceRange.min,
-      ...(product.priceRange.compareAtMin
-        ? { compareAtPrice: product.priceRange.compareAtMin }
-        : {}),
-    });
-  }, [product, record, preview]);
+  }, [product, preview]);
+
+  // Remember the visit for "recently viewed" (with consent; not for merchant previews).
+  const image = product.colors[0]?.images[0]?.url;
+  useTrackView(
+    preview || !image
+      ? null
+      : {
+          type: "product",
+          id: product.id,
+          item: {
+            productId: product.id,
+            slug: product.slug,
+            name: product.name,
+            image,
+            price: product.priceRange.min,
+            ...(product.priceRange.compareAtMin
+              ? { compareAtPrice: product.priceRange.compareAtMin }
+              : {}),
+          },
+        },
+  );
 
   // Sticky mobile bar appears when the main button scrolls out of view.
   useEffect(() => {

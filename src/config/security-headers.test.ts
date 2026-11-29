@@ -25,6 +25,16 @@ describe("security headers", () => {
     expect(csp).not.toContain("upgrade-insecure-requests");
   });
 
+  it("allows Google Tag Manager's hosts only when a container is configured", () => {
+    expect(contentSecurityPolicy(base)).not.toContain("google-analytics");
+    expect(contentSecurityPolicy(base)).not.toContain("googletagmanager");
+    const csp = contentSecurityPolicy({ ...base, googleTag: true });
+    expect(csp).toMatch(/script-src [^;]*https:\/\/\*\.googletagmanager\.com/);
+    expect(csp).toMatch(/connect-src [^;]*https:\/\/\*\.google-analytics\.com/);
+    expect(csp).toMatch(/img-src [^;]*https:\/\/\*\.google-analytics\.com/);
+    expect(csp).toContain("frame-src 'none'");
+  });
+
   it("adds HSTS on HTTPS and noindex on staging", () => {
     expect(header("Strict-Transport-Security")).toMatch(/max-age=\d+/);
     expect(header("Strict-Transport-Security", { ...base, https: false })).toBeUndefined();

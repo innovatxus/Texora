@@ -192,6 +192,11 @@ service cloud.firestore {
         allow create, update, delete: if isUser(uid) && can('wishlist.sync');
       }
 
+      // Browsing history for personalisation: kept and shown by the server only.
+      match /history/{docId} {
+        allow get, list, create, update, delete: if false;
+      }
+
       // Provider tokens are attached and detached by the server only.
       match /paymentMethods/{methodId} {
         allow get, list: if isUser(uid) && can('payment_methods.manage');
@@ -322,6 +327,16 @@ service cloud.firestore {
     }
 
     match /rateLimits/{limitId} {
+      allow get, list, create, update, delete: if false;
+    }
+
+    // Anonymous browsing history, keyed by a random visitor id: server only.
+    match /visitorHistory/{visitorId} {
+      allow get, list, create, update, delete: if false;
+    }
+
+    // Proof of cookie consent, written by the server only (no IP addresses).
+    match /consentLog/{entryId} {
       allow get, list, create, update, delete: if false;
     }
 

@@ -67,16 +67,17 @@ async function withBag(page: Page, lines: Array<{ sku: string; productId: string
     if (window.sessionStorage.getItem("e2e-bag-seeded")) return;
     window.sessionStorage.setItem("e2e-bag-seeded", "1");
     window.localStorage.setItem(
-      "texora-bag",
+      "tx_bag",
       JSON.stringify({
-        state: {
+        v: 2,
+        at: Date.now(),
+        d: {
           lines: bagLines.map((l) => ({ ...l, quantity: 1, addedAt: Date.now() })),
           savedForLater: [],
           promoCodes: [],
           giftCardCode: null,
           rewardsValue: 0,
         },
-        version: 2,
       }),
     );
   }, lines);

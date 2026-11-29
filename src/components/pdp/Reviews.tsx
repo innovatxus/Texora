@@ -7,15 +7,14 @@ import { Rating } from "@/components/commerce/Rating";
 import { Modal } from "@/components/feedback/Modal";
 import { CheckIcon } from "@/components/icons";
 import { Button, Chip, Input, Select } from "@/components/primitives";
-import { useStorageItem } from "@/lib/browser/hooks";
-import { readStorage, writeStorage } from "@/lib/browser/storage";
+import { useStoredItem } from "@/lib/storage/hooks";
+import { HELPFUL_VOTES_LIMIT, helpfulVotesItem } from "@/lib/storage/items";
 import type { ReviewView } from "@/lib/catalog/pdp";
 import { submitReview, voteHelpful } from "@/lib/catalog/pdp-actions";
 import { fitLabel, type ReviewSummary } from "@/lib/catalog/variant-selection";
 import { cn } from "@/lib/utils/cn";
 
 const PAGE = 5;
-const VOTES_KEY = "texora-helpful-votes";
 const SORTS = {
   newest: "Newest",
   helpful: "Most helpful",
@@ -32,14 +31,7 @@ const dateFormat = new Intl.DateTimeFormat(LOCALE, {
   year: "numeric",
 });
 
-function parseVotes(raw: string | null | undefined): string[] {
-  try {
-    const value: unknown = JSON.parse(raw ?? "[]");
-    return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
-  } catch {
-    return [];
-  }
-}
+const NO_VOTES: string[] = [];
 
 function FitMeter({ fit }: { fit: number }) {
   const position = ((fit + 1) / 2) * 100;
@@ -268,7 +260,7 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
   const [shown, setShown] = useState(PAGE);
   const [writing, setWriting] = useState(false);
   const [helpful, setHelpful] = useState<Record<string, number>>({});
-  const voted = parseVotes(useStorageItem("local", VOTES_KEY));
+  const voted = useStoredItem(helpfulVotesItem) ?? NO_VOTES;
 
   const filtered = reviews
     .filter((r) => ratingFilter === null || r.rating === ratingFilter)
@@ -284,10 +276,8 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
   const vote = async (reviewId: string, current: number) => {
     if (voted.includes(reviewId)) return;
     setHelpful((h) => ({ ...h, [reviewId]: current + 1 }));
-    writeStorage(
-      "local",
-      VOTES_KEY,
-      JSON.stringify([...parseVotes(readStorage("local", VOTES_KEY)), reviewId]),
+    helpfulVotesItem.write(
+      [...(helpfulVotesItem.read() ?? []), reviewId].slice(-HELPFUL_VOTES_LIMIT),
     );
     const result = await voteHelpful({ reviewId });
     if (!result.ok) setHelpful((h) => ({ ...h, [reviewId]: current }));

@@ -24,16 +24,17 @@ async function withBag(
     if (window.sessionStorage.getItem("e2e-bag-seeded")) return;
     window.sessionStorage.setItem("e2e-bag-seeded", "1");
     window.localStorage.setItem(
-      "texora-bag",
+      "tx_bag",
       JSON.stringify({
-        state: {
+        v: 2,
+        at: Date.now(),
+        d: {
           lines: bagLines.map((l) => ({ ...l, addedAt: Date.now() })),
           savedForLater: [],
           promoCodes: [],
           giftCardCode: null,
           rewardsValue: 0,
         },
-        version: 2,
       }),
     );
   }, lines);
@@ -116,9 +117,15 @@ test("guest checkout with a promo code, paying on delivery", async ({ page }) =>
 
   await expect(page).toHaveURL(/\/checkout\/review$/);
   await expect(page.getByText("ada@example.com")).toBeVisible();
+  // The tab keeps only the choices: no email or address readable by page scripts.
+  const saved = (await page.evaluate(() => window.sessionStorage.getItem("tx_checkout"))) ?? "";
+  expect(saved).toContain('"paymentMethod":"cod"');
+  expect(saved).not.toContain("ada@example.com");
+  expect(saved).not.toContain("Zamalek");
   await page.getByRole("button", { name: "Place order" }).click();
 
-  await expect(page).toHaveURL(/\/order-confirmation\/[^?]+\?t=/);
+  // Placing the order runs a transaction and queues the confirmation email: slow under a full run.
+  await expect(page).toHaveURL(/\/order-confirmation\/[^?]+\?t=/, { timeout: 30_000 });
   await expect(page.getByRole("heading", { level: 1, name: "Thank you, Ada" })).toBeVisible();
   await expect(page.getByText(/Your order number is TX-\d{6}/)).toBeVisible();
   await expect(page.getByText("Discounts")).toBeVisible();
@@ -167,26 +174,14 @@ test.describe("accessibility", () => {
     test(`${path} has no axe violations`, async ({ page }) => {
       await withBag(page, [line(6)]);
       if (path === "/checkout/shipping") {
-        await page.addInitScript(() =>
-          window.sessionStorage.setItem(
-            "texora-checkout",
-            JSON.stringify({
-              state: {
-                email: "a@example.com",
-                shippingAddress: null,
-                delivery: null,
-                billingSameAsShipping: true,
-                billingAddress: null,
-                paymentMethod: null,
-                marketingOptIn: false,
-                idempotencyKey: "chk-axe-0000000000000",
-              },
-              version: 1,
-            }),
-          ),
-        );
+        // The email is never saved, so reach shipping through the contact step.
+        await gotoReady(page, "/checkout");
+        await page.getByRole("textbox", { name: "Email", exact: true }).fill("a@example.com");
+        await page.getByRole("button", { name: "Continue to shipping" }).click();
+        await expect(page).toHaveURL(/\/checkout\/shipping$/);
+      } else {
+        await gotoReady(page, path);
       }
-      await gotoReady(page, path);
       // Stripe keeps background requests open, so "networkidle" isn't reliable here.
       await page.waitForLoadState("load");
       const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();

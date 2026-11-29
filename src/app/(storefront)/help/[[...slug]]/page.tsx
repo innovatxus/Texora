@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { ContactForm } from "@/components/help/ContactForm";
+import { CookiePolicy } from "@/components/help/CookiePolicy";
 import { HelpNav } from "@/components/help/HelpNav";
 import { HelpSearch } from "@/components/help/HelpSearch";
 import { ReturnIcon, StoreIcon, TruckIcon } from "@/components/icons";
@@ -192,6 +193,7 @@ function FaqPage() {
 
 function TopicBody({ topic }: { topic: HelpTopic }) {
   if (topic.slug === "faq") return <FaqPage />;
+  if (topic.slug === "cookies") return <CookiePolicy />;
   if (topic.slug === "contact") {
     return (
       <>
@@ -236,7 +238,7 @@ function TopicBody({ topic }: { topic: HelpTopic }) {
             </p>
           ))}
           {section.list && (
-            <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-ink-soft">
+            <ul className="mt-3 flex list-disc flex-col gap-2 ps-5 text-ink-soft">
               {section.list.map((item) => (
                 <li key={item}>{item}</li>
               ))}

@@ -1,6 +1,19 @@
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
-import type { FitFamily, SizeType } from "@/lib/validation/common";
+import { persist } from "zustand/middleware";
+import { z } from "zod";
+import { persistStorage } from "@/lib/storage/local";
+import {
+  fitFamilySchema,
+  sizeTypeSchema,
+  type FitFamily,
+  type SizeType,
+} from "@/lib/validation/common";
+
+const savedPreferencesSchema = z.object({
+  fitFamily: fitFamilySchema.nullable(),
+  savedSizes: z.partialRecord(sizeTypeSchema, z.string().max(32)),
+});
+type SavedPreferences = z.infer<typeof savedPreferencesSchema>;
 
 interface PreferencesState {
   fitFamily: FitFamily | null;
@@ -18,7 +31,7 @@ interface PreferencesState {
  * save); cleared on sign-out.
  */
 export const usePreferencesStore = create<PreferencesState>()(
-  persist(
+  persist<PreferencesState, [], [], SavedPreferences>(
     (set) => ({
       fitFamily: null,
       savedSizes: {},
@@ -26,9 +39,10 @@ export const usePreferencesStore = create<PreferencesState>()(
       clear: () => set({ fitFamily: null, savedSizes: {} }),
     }),
     {
-      name: "texora-preferences",
+      name: "tx_preferences",
       version: 1,
-      storage: createJSONStorage(() => localStorage),
+      storage: persistStorage("preferences", savedPreferencesSchema, 1),
+      partialize: ({ fitFamily, savedSizes }) => ({ fitFamily, savedSizes }),
       skipHydration: true,
     },
   ),

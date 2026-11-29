@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ModuleRenderer } from "@/components/editorial/ModuleRenderer";
+import { ContinueBrowsing } from "@/components/history/ContinueBrowsing";
 import { ButtonLink } from "@/components/primitives";
 import { brand } from "@/config/brand";
 import { getLivePage } from "@/lib/cms/pages";
@@ -35,5 +36,16 @@ export default async function HomePage() {
       />
     );
   }
-  return <ModuleRenderer modules={page.modules} />;
+  // Personalised, so it renders in the browser: placed before the first
+  // product row, below the fold, where appearing can't move what's on screen.
+  const firstRow = page.modules.findIndex((m) => m.type === "productCarousel");
+  return (
+    <ModuleRenderer
+      modules={page.modules}
+      slot={{
+        index: firstRow === -1 ? page.modules.length : firstRow,
+        content: <ContinueBrowsing />,
+      }}
+    />
+  );
 }

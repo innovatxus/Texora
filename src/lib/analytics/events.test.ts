@@ -1,8 +1,8 @@
-import { serializeConsent } from "@/lib/consent";
+import { ALL_DENIED, serializeConsent } from "@/lib/consent";
 import { analyticsAllowed, dollars, track, trackOnce } from "./events";
 
 const consent = (analytics: boolean) =>
-  `tx_consent=${serializeConsent({ analytics, marketing: false })}`;
+  `tx_consent=${serializeConsent({ ...ALL_DENIED, analytics })}`;
 
 const event = {
   name: "add_to_cart" as const,

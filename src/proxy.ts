@@ -3,7 +3,24 @@ import { ACCESS_DENIED_PATH, decideAccess, signInPathFor } from "@/lib/auth/acce
 import { requiredPermissionForPath } from "@/lib/auth/rbac";
 import type { Session } from "@/lib/auth/session";
 import { SESSION_COOKIE } from "@/lib/auth/session-cookie";
+import { cookieOptions, expireCookie } from "@/lib/storage/cookies.server";
+import { COOKIES } from "@/lib/storage/registry";
+import { visitorIdChange } from "@/lib/storage/visitor-id";
 import { isKnownPath } from "@/config/routes";
+
+/**
+ * Adds or removes the anonymous visitor id to match personalisation consent.
+ * Cookies only: no database call, so every request stays fast.
+ */
+function withVisitorId(request: NextRequest, response: NextResponse): NextResponse {
+  const change = visitorIdChange(request.cookies);
+  if (change?.type === "set") {
+    response.cookies.set(COOKIES.visitorId.name, change.value, cookieOptions("visitorId"));
+  } else if (change?.type === "clear") {
+    expireCookie(response.cookies, "visitorId");
+  }
+  return response;
+}
 
 /**
  * Route access: the first of three enforcement points (proxy → Server Actions
@@ -11,6 +28,10 @@ import { isKnownPath } from "@/config/routes";
  * and protected page re-checks authorisation itself.
  */
 export async function proxy(request: NextRequest) {
+  return withVisitorId(request, await routeAccess(request));
+}
+
+async function routeAccess(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl;
 
   const permission = requiredPermissionForPath(pathname);
@@ -43,7 +64,7 @@ export async function proxy(request: NextRequest) {
     const url = new URL(signInPathFor(pathname), request.url);
     url.searchParams.set("next", decision.next);
     const response = NextResponse.redirect(url);
-    if (cookie && !session) response.cookies.delete(SESSION_COOKIE);
+    if (cookie && !session) expireCookie(response.cookies, "session");
     return response;
   }
 

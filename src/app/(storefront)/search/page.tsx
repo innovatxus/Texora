@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ErrorState } from "@/components/feedback/ErrorState";
+import { TrackSearch } from "@/components/history/Track";
 import { Link } from "@/components/primitives";
 import { ListingSkeleton, ProductListing } from "@/components/plp/ProductListing";
 import { POPULAR_CATEGORIES } from "@/config/navigation";
+import { searchFilterParams } from "@/lib/history/entries";
 
 /** Search results are not indexed. */
 export const metadata: Metadata = {
@@ -39,8 +41,14 @@ async function SearchResults({
     );
   }
 
+  const filters = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    for (const v of Array.isArray(value) ? value : value ? [value] : []) filters.append(key, v);
+  }
+
   return (
     <div className="container-page pt-10 pb-24">
+      <TrackSearch query={query} filters={searchFilterParams(filters)} />
       <p className="text-label text-ink-subtle">Search results</p>
       <h1 className="mt-3 mb-8 font-display text-5xl">“{query}”</h1>
       <ProductListing scope={{ query }} searchParams={Promise.resolve(params)} basePath="/search" />

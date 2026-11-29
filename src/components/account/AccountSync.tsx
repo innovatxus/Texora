@@ -9,33 +9,32 @@ import {
   syncWishlistAction,
 } from "@/lib/account/actions/account";
 import { mergeBagLines } from "@/lib/account/merge";
+import { getHistoryAction, mergeHistoryAction } from "@/lib/history/actions";
+import {
+  clearLocalHistory,
+  historyVersion,
+  localHistory,
+  personalisationAllowed,
+  showAccountHistory,
+} from "@/lib/history/client";
+import { syncedAccountItem } from "@/lib/storage/items";
 import { useBagStore } from "@/stores/bag";
+import { useRecentlyViewedStore } from "@/stores/recentlyViewed";
 import { useWishlistStore } from "@/stores/wishlist";
 
 /** Which account this device last synced with; cleared when nobody is signed in. */
-const SYNCED_KEY = "texora-synced-uid";
-
-function syncedUid(): string | null {
-  try {
-    return localStorage.getItem(SYNCED_KEY);
-  } catch {
-    return null;
-  }
-}
+const syncedUid = () => syncedAccountItem.read();
 
 function setSyncedUid(uid: string | null): void {
-  try {
-    if (uid) localStorage.setItem(SYNCED_KEY, uid);
-    else localStorage.removeItem(SYNCED_KEY);
-  } catch {
-    // Storage blocked: syncing still works, it just merges again next time.
-  }
+  // With storage blocked, syncing still works; it just merges again next time.
+  if (uid) syncedAccountItem.write(uid);
+  else syncedAccountItem.remove();
 }
 
 /** Waits for persisted stores to load from localStorage. */
 async function hydrated(): Promise<void> {
   await Promise.all(
-    [useBagStore, useWishlistStore].map(
+    [useBagStore, useWishlistStore, useRecentlyViewedStore].map(
       (store) =>
         new Promise<void>((resolve) => {
           if (store.persist.hasHydrated()) resolve();
@@ -51,13 +50,16 @@ async function hydrated(): Promise<void> {
 }
 
 /**
- * Cross-device bag and wishlist for signed-in shoppers (spec 7.6, 7.8). On
- * sign-in the device's guest items are merged into the account; after that
- * the account's copy is loaded on each visit and every change is saved.
+ * Cross-device bag, wishlist and browsing history for signed-in shoppers
+ * (spec 7.6, 7.8). On sign-in the device's guest items are merged into the
+ * account; after that the account's copy is loaded on each visit and every
+ * change is saved.
  */
 export function AccountSync({ uid }: { uid: string | null }) {
   useEffect(() => {
     if (!uid) {
+      // Signed out (or the session ended): the account's history leaves this browser.
+      if (syncedUid()) clearLocalHistory();
       setSyncedUid(null);
       return;
     }
@@ -77,6 +79,17 @@ export function AccountSync({ uid }: { uid: string | null }) {
         : await getWishlistAction({});
       if (!active) return;
       if (wish.ok) useWishlistStore.setState({ items: wish.data.items });
+
+      // History (with personalisation consent): the first time, this browser's
+      // history joins the account's; after that the account's copy is shown.
+      if (personalisationAllowed()) {
+        const version = historyVersion();
+        const history = firstTime
+          ? await mergeHistoryAction({ entries: localHistory() })
+          : await getHistoryAction({});
+        if (!active) return;
+        if (history.ok && history.data) showAccountHistory(version, history.data);
+      }
 
       // Bag: the larger quantity of each line wins, so nothing is lost or doubled.
       const saved = await getSavedBagAction({});

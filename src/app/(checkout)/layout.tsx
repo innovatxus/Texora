@@ -3,6 +3,8 @@ import NextLink from "next/link";
 import { Logo, SkipLink } from "@/components/navigation/Logo";
 import { brand } from "@/config/brand";
 import { StoreHydration } from "@/stores/StoreHydration";
+import { GoogleTag } from "@/components/analytics/GoogleTag";
+import { GOOGLE_TAG_ID } from "@/lib/analytics/google-tag";
 
 /** Checkout pages are never indexed. */
 export const metadata: Metadata = {
@@ -37,6 +39,8 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
           .
         </p>
       </footer>
+      {/* Loads only after analytics or marketing consent (and only when configured). */}
+      {GOOGLE_TAG_ID && <GoogleTag containerId={GOOGLE_TAG_ID} />}
       <StoreHydration />
     </>
   );

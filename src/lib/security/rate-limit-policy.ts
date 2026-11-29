@@ -28,6 +28,10 @@ export const RATE_LIMITS = {
   giftCardBalance: { limit: 10, windowSeconds: 15 * 60 },
   /** Newsletter sign-ups per IP. */
   signup: { limit: 10, windowSeconds: 60 * 60 },
+  /** Anonymous browsing histories started per IP (each visitor id gets one). */
+  visitorHistory: { limit: 60, windowSeconds: 60 * 60 },
+  /** Cookie choices recorded in the consent log per account. */
+  consent: { limit: 30, windowSeconds: 60 * 60 },
   /** Back-in-stock and price-drop alerts per IP. */
   alerts: { limit: 20, windowSeconds: 60 * 60 },
   /** Reviews written per account. */

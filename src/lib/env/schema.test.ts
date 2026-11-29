@@ -13,6 +13,14 @@ const validClient = {
 const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64");
 
 describe("clientEnvSchema", () => {
+  it("accepts a Google Tag Manager container id, and treats blank as none", () => {
+    const env = (id: string) =>
+      parseEnv(clientEnvSchema, { ...validClient, NEXT_PUBLIC_GTM_ID: id }, "client");
+    expect(env("GTM-AB12CD3").NEXT_PUBLIC_GTM_ID).toBe("GTM-AB12CD3");
+    expect(env("").NEXT_PUBLIC_GTM_ID).toBeUndefined();
+    expect(() => env("G-AB12CD3")).toThrow(/NEXT_PUBLIC_GTM_ID/);
+  });
+
   it("applies emulator defaults", () => {
     const env = parseEnv(clientEnvSchema, validClient, "client");
     expect(env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS).toBe(false);

@@ -235,17 +235,22 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
     href: "https://www.facebook.com/profile.php?id=61594293577453",
   },
   { network: "instagram", label: "Instagram", href: "https://www.instagram.com/texora_merchants/" },
-  { network: "tiktok", label: "TikTok", href: "https://www.tiktok.com/" },
+  { network: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@texora.global2" },
   // WhatsApp: https://wa.me/<number in international form, digits only>, e.g. https://wa.me/201012345678
   { network: "whatsapp", label: "WhatsApp", href: "https://wa.me/" },
   { network: "telegram", label: "Telegram", href: "https://t.me/" },
-  { network: "youtube", label: "YouTube", href: "https://www.youtube.com/" },
-  { network: "pinterest", label: "Pinterest", href: "https://www.pinterest.com/" },
+  {
+    network: "youtube",
+    label: "YouTube",
+    href: "https://studio.youtube.com/channel/UCBf9GZ4K53q-LpUC1mPrN6g/videos/short?filter=%5B%5D&sort=%7B%22columnType%22%3A%22date%22%2C%22sortOrder%22%3A%22DESCENDING%22%7D",
+  },
+  { network: "pinterest", label: "Pinterest", href: "https://pin.it/4UJyHXwCI" },
 ];
 
 /** Legal links in the footer, including the cookie settings control. */
 export const LEGAL_LINKS: readonly NavLink[] = [
   { label: "Privacy policy", href: "/help/privacy" },
+  { label: "Cookie policy", href: "/help/cookies" },
   { label: "Terms of use", href: "/help/terms" },
   { label: "Accessibility", href: "/help/accessibility" },
   { label: "Cookie settings", href: "#cookie-settings" },

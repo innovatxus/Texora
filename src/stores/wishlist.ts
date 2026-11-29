@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { persist } from "zustand/middleware";
+import { z } from "zod";
+import { persistStorage } from "@/lib/storage/local";
 
 export interface WishlistEntry {
   productId: string;
@@ -9,6 +11,20 @@ export interface WishlistEntry {
   priceAtAdd: number;
   addedAt: number;
 }
+
+const savedWishlistSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        productId: z.string().min(1).max(128),
+        color: z.string().max(64).optional(),
+        priceAtAdd: z.number().nonnegative(),
+        addedAt: z.number(),
+      }),
+    )
+    .max(500),
+});
+type SavedWishlist = z.infer<typeof savedWishlistSchema>;
 
 interface WishlistState {
   items: WishlistEntry[];
@@ -21,7 +37,7 @@ interface WishlistState {
  * list (AccountSync merges on sign-in and saves each change).
  */
 export const useWishlistStore = create<WishlistState>()(
-  persist(
+  persist<WishlistState, [], [], SavedWishlist>(
     (set, get) => ({
       items: [],
       toggle: (entry) => {
@@ -37,9 +53,10 @@ export const useWishlistStore = create<WishlistState>()(
         set((state) => ({ items: state.items.filter((i) => i.productId !== productId) })),
     }),
     {
-      name: "texora-wishlist",
+      name: "tx_wishlist",
       version: 1,
-      storage: createJSONStorage(() => localStorage),
+      storage: persistStorage("wishlist", savedWishlistSchema, 1),
+      partialize: ({ items }) => ({ items }),
       skipHydration: true,
     },
   ),

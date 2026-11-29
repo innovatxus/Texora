@@ -3,11 +3,9 @@
 import { useState } from "react";
 import { Button } from "@/components/primitives";
 import { PaymentMarks } from "@/components/commerce/PaymentMarks";
-import { useStorageItem } from "@/lib/browser/hooks";
+import { useStoredItem } from "@/lib/storage/hooks";
+import { paymentLinkItem } from "@/lib/storage/items";
 import { formatMoney } from "@/lib/format/money";
-
-/** sessionStorage key holding a payment's Paymob checkout link, for this tab only. */
-export const CHECKOUT_URL_KEY = (id: string) => `texora-pay-${id}`;
 
 /** Only Paymob's own checkout is ever opened from the stored link. */
 const isPaymobCheckout = (value: string) => {
@@ -25,7 +23,7 @@ const isPaymobCheckout = (value: string) => {
  * the shopper here; the page updates once Paymob confirms the payment.
  */
 export function PendingCardPayment({ orderId, amount }: { orderId: string; amount: number }) {
-  const checkoutUrl = useStorageItem("session", CHECKOUT_URL_KEY(orderId));
+  const checkoutUrl = useStoredItem(paymentLinkItem(orderId));
   const [leaving, setLeaving] = useState(false);
   if (checkoutUrl === undefined) return null;
   if (!checkoutUrl || !isPaymobCheckout(checkoutUrl)) {

@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { gotoReady } from "./support/helpers";
+import { consentCookie } from "./support/storage";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const TITLE = "Register early, earn up to EGP 5,000";
@@ -9,15 +10,7 @@ const TITLE = "Register early, earn up to EGP 5,000";
 test.beforeEach(async ({ context, baseURL }) => {
   const octet = () => Math.floor(Math.random() * 254) + 1;
   await context.setExtraHTTPHeaders({ "x-forwarded-for": `203.0.${octet()}.${octet()}` });
-  await context.addCookies([
-    {
-      name: "tx_consent",
-      value: encodeURIComponent(
-        JSON.stringify({ version: 1, analytics: false, marketing: false, decidedAt: Date.now() }),
-      ),
-      url: baseURL ?? "http://localhost:3900",
-    },
-  ]);
+  await context.addCookies([consentCookie(baseURL)]);
 });
 
 test.describe("merchant early-registration offer", () => {

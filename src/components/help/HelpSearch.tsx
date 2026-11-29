@@ -26,9 +26,9 @@ export function HelpSearch() {
           placeholder="Search for answers, e.g. refund, delivery, gift card"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          inputClassName="pl-12"
+          inputClassName="ps-12"
         />
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-soft" />
+        <SearchIcon className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-soft" />
       </div>
       <p aria-live="polite" className="sr-only">
         {searching ? `${results.length} answers found` : ""}

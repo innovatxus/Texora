@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { skipMerchantOffer } from "./support/helpers";
+import { REGISTRY } from "../src/lib/storage/registry";
+import { gotoReady, skipMerchantOffer } from "./support/helpers";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -43,6 +44,199 @@ test.describe("global shell", () => {
     expect(decodeURIComponent(consent?.value ?? "")).toContain('"analytics":true');
     await page.reload();
     await expect(page.getByRole("region", { name: "Cookie consent" })).toBeHidden();
+  });
+
+  test("Reject all keeps only necessary storage, and withdrawing consent deletes data", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/");
+    const banner = page.getByRole("region", { name: "Cookie consent" });
+    await banner.getByRole("button", { name: "Reject all" }).click();
+    await expect(banner).toBeHidden();
+    const record = async () =>
+      JSON.parse(
+        decodeURIComponent(
+          (await page.context().cookies()).find((c) => c.name === "tx_consent")?.value ?? "null",
+        ),
+      );
+    expect(await record()).toMatchObject({ v: 2, necessary: true, personalization: false });
+
+    // Without functional consent the newsletter popup can't remember being seen, so
+    // scrolling half the page shows it once this visit: close it before going on.
+    const popup = page.getByRole("dialog", { name: "15% off your first order" });
+    // Scrolls again until it shows: the popup may still be loading under a busy run.
+    await expect(async () => {
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+        window.scrollTo(0, document.documentElement.scrollHeight);
+      });
+      await expect(popup).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
+    await popup.getByRole("button", { name: "Close" }).click();
+    await expect(popup).toBeHidden();
+
+    // Opt in to personalisation from the footer, search, then withdraw again.
+    const settings = page.getByRole("dialog", { name: "Cookie settings" });
+    await page.getByRole("button", { name: "Cookie settings" }).click();
+    await expect(settings).toBeVisible();
+    await settings.getByRole("checkbox", { name: "Personalisation" }).check();
+    await settings.getByRole("button", { name: "Save my choices" }).click();
+    await expect(settings).toBeHidden();
+    expect(await record()).toMatchObject({ personalization: true });
+    await page.getByRole("button", { name: "Search" }).first().click();
+    await expect(page.getByLabel("Search products")).toBeFocused();
+    await page.getByLabel("Search products").fill("linen");
+    await page.keyboard.press("Enter");
+    // The search is remembered as it's submitted; the results page itself can be
+    // slow to render first under parallel test load (see the search test below).
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem("tx_recent_searches")))
+      .toContain("linen");
+    await expect(page).toHaveURL(/\/search\?q=linen/, { timeout: 20_000 });
+    await page.waitForSelector("html[data-hydrated]", { state: "attached" });
+    await page.getByRole("button", { name: "Cookie settings" }).click();
+    await expect(settings).toBeVisible();
+    await settings.getByRole("checkbox", { name: "Personalisation" }).uncheck();
+    await settings.getByRole("button", { name: "Save my choices" }).click();
+    await expect(settings).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem("tx_recent_searches"))).toBeNull();
+  });
+
+  test("a Global Privacy Control signal keeps marketing off", async ({ page }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(Navigator.prototype, "globalPrivacyControl", { get: () => true }),
+    );
+    await page.goto("/");
+    await page
+      .getByRole("region", { name: "Cookie consent" })
+      .getByRole("button", { name: "Accept all" })
+      .click();
+    const consent = (await page.context().cookies()).find((c) => c.name === "tx_consent");
+    expect(JSON.parse(decodeURIComponent(consent?.value ?? "null"))).toMatchObject({
+      analytics: true,
+      marketing: false,
+    });
+  });
+
+  test("no third-party request is made before consent, or after Reject all", async ({
+    page,
+    baseURL,
+  }) => {
+    const site = new URL(baseURL ?? "http://localhost:3000").host;
+    // The test emulators run locally; everything else must be this site.
+    const local = /^(127\.0\.0\.1|localhost)(:\d+)?$/;
+    const thirdParty: string[] = [];
+    page.on("request", (request) => {
+      const { host, protocol } = new URL(request.url());
+      if (protocol.startsWith("http") && host !== site && !local.test(host)) {
+        thirdParty.push(request.url());
+      }
+    });
+    await gotoReady(page, "/");
+    await gotoReady(page, "/women");
+    await page
+      .getByRole("region", { name: "Cookie consent" })
+      .getByRole("button", { name: "Reject all" })
+      .click();
+    await gotoReady(page, "/men");
+    expect(thirdParty).toEqual([]);
+  });
+
+  test("the anonymous visitor id exists only while personalisation is allowed", async ({
+    page,
+    context,
+  }) => {
+    const visitorId = async () =>
+      (await context.cookies()).find((c) => c.name === "tx_vid") ?? null;
+    await gotoReady(page, "/");
+    expect(await visitorId()).toBeNull();
+
+    await page
+      .getByRole("region", { name: "Cookie consent" })
+      .getByRole("button", { name: "Reject all" })
+      .click();
+    await gotoReady(page, "/women");
+    expect(await visitorId()).toBeNull();
+
+    await page.evaluate(() => window.dispatchEvent(new Event("texora:open-consent")));
+    const settings = page.getByRole("dialog", { name: "Cookie settings" });
+    await settings.getByRole("button", { name: "Accept all" }).click();
+    await gotoReady(page, "/men");
+    const cookie = await visitorId();
+    expect(cookie?.value).toMatch(/^[0-9a-f-]{36}$/);
+    expect(cookie?.httpOnly).toBe(true);
+    expect(cookie?.sameSite).toBe("Lax");
+
+    // The same id on later requests.
+    await gotoReady(page, "/");
+    expect((await visitorId())?.value).toBe(cookie?.value);
+
+    await page.evaluate(() => window.dispatchEvent(new Event("texora:open-consent")));
+    await settings.getByRole("button", { name: "Reject all" }).click();
+    await expect.poll(visitorId).toBeNull();
+  });
+
+  test("the cookie settings dialog has no axe violations", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .getByRole("region", { name: "Cookie consent" })
+      .getByRole("button", { name: "Customise" })
+      .click();
+    await expect(page.getByRole("dialog", { name: "Cookie settings" })).toBeVisible();
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test("the cookie policy is linked from the banner, the settings and the footer", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/");
+    const banner = page.getByRole("region", { name: "Cookie consent" });
+    await expect(banner.getByRole("link", { name: "Cookie policy" })).toHaveAttribute(
+      "href",
+      "/help/cookies",
+    );
+    await expect(
+      page.getByRole("contentinfo").getByRole("link", { name: "Cookie policy" }),
+    ).toHaveAttribute("href", "/help/cookies");
+    await banner.getByRole("button", { name: "Customise" }).click();
+    const settings = page.getByRole("dialog", { name: "Cookie settings" });
+    await settings.getByRole("link", { name: "cookie policy" }).click();
+    // The dialog closes as the link is followed; the first load can be slow while other workers run.
+    await expect(settings).toBeHidden();
+    await expect(page).toHaveURL(/\/help\/cookies$/, { timeout: 20_000 });
+    await expect(page.getByRole("heading", { level: 1, name: "Cookie policy" })).toBeVisible();
+  });
+
+  test("the cookie policy lists every cookie and opens the settings", async ({ page }) => {
+    await gotoReady(page, "/help/cookies");
+    const list = page.getByRole("region", { name: "What we use" });
+    for (const entry of REGISTRY) {
+      const name = "family" in entry && entry.family ? `${entry.name}*` : entry.name;
+      await expect(list.getByText(name, { exact: true })).toBeVisible();
+    }
+    for (const category of [
+      "Necessary",
+      "Functional",
+      "Personalisation",
+      "Analytics",
+      "Marketing",
+    ]) {
+      await expect(list.getByRole("heading", { level: 3, name: category })).toBeVisible();
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    await page.getByRole("button", { name: "Reject all" }).click();
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(results.violations).toEqual([]);
+
+    await page
+      .getByRole("region", { name: "Your choices" })
+      .getByRole("button", { name: "Cookie settings" })
+      .click();
+    await expect(page.getByRole("dialog", { name: "Cookie settings" })).toBeVisible();
   });
 
   test("with reduced motion, overlays fade instead of moving", async ({ page }) => {

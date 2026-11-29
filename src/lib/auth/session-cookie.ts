@@ -1,2 +1,4 @@
 /** `__session` is the one cookie name Firebase Hosting forwards to the server. */
-export const SESSION_COOKIE = "__session";
+import { COOKIES } from "@/lib/storage/registry";
+
+export const SESSION_COOKIE = COOKIES.session.name;

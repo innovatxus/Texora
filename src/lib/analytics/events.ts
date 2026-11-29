@@ -5,7 +5,9 @@
  * analytics cookies; money is sent in whole currency units (pounds), as GA4 expects.
  */
 import type { CURRENCY } from "@/config/locale";
-import { CONSENT_COOKIE, parseConsent } from "@/lib/consent";
+import { isGranted, readConsentCookie } from "@/lib/consent";
+import { currentConsent } from "@/lib/storage/cookies.client";
+import { trackedEventItem } from "@/lib/storage/items";
 
 export interface AnalyticsItem {
   item_id: string;
@@ -50,12 +52,9 @@ declare global {
 }
 
 /** Whether the shopper has accepted analytics cookies (false on the server). */
-export function analyticsAllowed(cookie = typeof document === "undefined" ? "" : document.cookie) {
-  const value = cookie
-    .split(/;\s*/)
-    .find((part) => part.startsWith(`${CONSENT_COOKIE}=`))
-    ?.slice(CONSENT_COOKIE.length + 1);
-  return parseConsent(value)?.analytics === true;
+export function analyticsAllowed(cookieHeader?: string): boolean {
+  const consent = cookieHeader === undefined ? currentConsent() : readConsentCookie(cookieHeader);
+  return isGranted(consent, "analytics");
 }
 
 /**
@@ -73,13 +72,9 @@ export function track(event: AnalyticsEvent): boolean {
 
 /** Records an event once per key in this tab (e.g. a purchase on a reloaded confirmation page). */
 export function trackOnce(key: string, event: AnalyticsEvent): boolean {
-  try {
-    const storageKey = `texora-tracked-${key}`;
-    if (sessionStorage.getItem(storageKey)) return false;
-    const recorded = track(event);
-    if (recorded) sessionStorage.setItem(storageKey, "1");
-    return recorded;
-  } catch {
-    return track(event);
-  }
+  const item = trackedEventItem(key);
+  if (item.read()) return false;
+  const recorded = track(event);
+  if (recorded) item.write("1");
+  return recorded;
 }

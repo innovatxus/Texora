@@ -5,6 +5,10 @@ import { z } from "zod";
  * tested and shared between the client and server entry points.
  */
 
+/** Optional settings where an empty `KEY=` line means "not set". */
+const blankIsUnset = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+
 /** Public environment variables (safe in the browser bundle). */
 export const clientEnvSchema = z
   .object({
@@ -17,6 +21,14 @@ export const clientEnvSchema = z
     /** Automated tests only (tests/emulator.env), and only with a demo- project. */
     NEXT_PUBLIC_USE_FIREBASE_EMULATORS: z.stringbool().default(false),
     NEXT_PUBLIC_FIREBASE_EMULATOR_HOST: z.string().min(1).default("127.0.0.1"),
+    /**
+     * Google Tag Manager container (GA4 and ads tags live inside it). Unset:
+     * no Google script is ever loaded. Set: it loads only after the visitor
+     * allows analytics or marketing, with Consent Mode v2.
+     */
+    NEXT_PUBLIC_GTM_ID: blankIsUnset(
+      z.string().regex(/^GTM-[A-Z0-9]{4,12}$/, "Expected GTM-XXXXXXX"),
+    ),
   })
   .refine(
     (env) =>
@@ -37,10 +49,6 @@ const serviceAccountSchema = z.object({
 });
 
 export type ServiceAccount = z.infer<typeof serviceAccountSchema>;
-
-/** Optional settings where an empty `KEY=` line means "not set". */
-const blankIsUnset = <T extends z.ZodType>(schema: T) =>
-  z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
 
 /** Server-only environment variables; some are required in production. */
 export const serverEnvSchema = z

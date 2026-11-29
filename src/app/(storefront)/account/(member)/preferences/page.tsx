@@ -4,16 +4,21 @@ import {
   DetailsForm,
   SizePreferencesForm,
 } from "@/components/account/PreferencesForms";
+import { HistorySettings } from "@/components/account/HistorySettings";
 import { getAccountUser } from "@/lib/account/account-service";
 import { getSession } from "@/lib/auth/session";
+import { getHistory, toClientHistory } from "@/lib/history/service";
 
 export const metadata: Metadata = { title: "Sizes & preferences" };
 
-/** Details, saved sizes (pre-selected on product pages) and communication choices. */
+/** Details, saved sizes (pre-selected on product pages), communication choices and history. */
 export default async function Page() {
   const session = await getSession();
   if (!session) return null;
-  const user = await getAccountUser(session.uid);
+  const [user, history] = await Promise.all([
+    getAccountUser(session.uid),
+    getHistory({ kind: "account", uid: session.uid }).then(toClientHistory),
+  ]);
   if (!user) return null;
 
   return (
@@ -47,6 +52,12 @@ export default async function Page() {
           marketingEmail={user.preferences.marketingEmail}
           marketingSms={user.preferences.marketingSms}
         />
+      </section>
+      <section aria-labelledby="data-history" className="flex flex-col gap-4">
+        <h2 id="data-history" className="text-label">
+          Your data &amp; history
+        </h2>
+        <HistorySettings history={history} />
       </section>
     </div>
   );

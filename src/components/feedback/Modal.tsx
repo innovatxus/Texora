@@ -14,6 +14,8 @@ export interface ModalProps {
   children: ReactNode;
   /** Optional media column shown beside the content from md up. */
   aside?: ReactNode;
+  /** "lg": a wider editorial layout with a larger title; its aside also shows as a band on phones. */
+  size?: "md" | "lg";
   className?: string;
 }
 
@@ -25,8 +27,10 @@ export function Modal({
   description,
   children,
   aside,
+  size = "md",
   className,
 }: ModalProps) {
+  const large = size === "lg";
   const returnFocus = useRef<HTMLElement | null>(null);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -37,6 +41,8 @@ export function Modal({
             "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto bg-surface shadow-overlay",
             "data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in",
             aside && "max-w-3xl md:grid-cols-2",
+            large && "max-w-2xl",
+            large && aside && "max-w-5xl md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]",
             className,
           )}
           onOpenAutoFocus={() => {
@@ -51,14 +57,22 @@ export function Modal({
           }}
           {...(description ? {} : { "aria-describedby": undefined })}
         >
-          {aside && <div className="hidden md:block">{aside}</div>}
-          <div className="relative p-6 md:p-10">
+          {aside && <div className={large ? "block" : "hidden md:block"}>{aside}</div>}
+          <div className={cn("relative p-6 md:p-10", large && "md:self-center lg:p-14")}>
             <Dialog.Close asChild>
-              <IconButton label="Close" icon={<CloseIcon />} className="absolute top-2 right-2" />
+              <IconButton label="Close" icon={<CloseIcon />} className="absolute end-2 top-2" />
             </Dialog.Close>
-            <Dialog.Title className="pr-8 font-display text-3xl">{title}</Dialog.Title>
+            <Dialog.Title
+              className={cn("pe-8 font-display text-3xl", large && "md:text-4xl lg:text-5xl")}
+            >
+              {title}
+            </Dialog.Title>
             {description && (
-              <Dialog.Description className="mt-3 text-ink-soft">{description}</Dialog.Description>
+              <Dialog.Description
+                className={cn("mt-3 text-ink-soft", large && "md:mt-4 md:text-lg")}
+              >
+                {description}
+              </Dialog.Description>
             )}
             <div className="mt-6">{children}</div>
           </div>

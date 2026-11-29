@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { persist } from "zustand/middleware";
+import { z } from "zod";
+import { persistStorage } from "@/lib/storage/local";
 
 export interface BagLine {
   sku: string;
@@ -35,13 +37,37 @@ interface BagState {
 
 const capped = (n: number) => Math.min(MAX_LINE_QUANTITY, n);
 
+const lineSchema = z.object({
+  sku: z.string().min(1).max(128),
+  productId: z.string().min(1).max(128),
+  quantity: z.number().int().min(1).max(MAX_LINE_QUANTITY),
+  addedAt: z.number(),
+});
+/** What the bag keeps on the device. */
+const savedBagSchema = z.object({
+  lines: z.array(lineSchema).max(100),
+  savedForLater: z.array(lineSchema).max(100),
+  promoCodes: z.array(z.string().max(64)).max(5),
+  giftCardCode: z.string().max(64).nullable(),
+  rewardsValue: z.number().nonnegative(),
+});
+type SavedBag = z.infer<typeof savedBagSchema>;
+const BAG_VERSION = 2;
+const EMPTY_BAG: SavedBag = {
+  lines: [],
+  savedForLater: [],
+  promoCodes: [],
+  giftCardCode: null,
+  rewardsValue: 0,
+};
+
 /**
  * Guest bag, persisted in localStorage. Prices and stock are never trusted
  * from here: the server re-prices every line (lib/bag/price-bag.ts).
  * Hydrated after mount (see StoreHydration) to avoid SSR mismatches.
  */
 export const useBagStore = create<BagState>()(
-  persist(
+  persist<BagState, [], [], SavedBag>(
     (set) => ({
       lines: [],
       savedForLater: [],
@@ -127,21 +153,25 @@ export const useBagStore = create<BagState>()(
       clear: () => set({ lines: [], promoCodes: [], giftCardCode: null, rewardsValue: 0 }),
     }),
     {
-      name: "texora-bag",
-      version: 2,
-      storage: createJSONStorage(() => localStorage),
+      name: "tx_bag",
+      version: BAG_VERSION,
+      storage: persistStorage("bag", savedBagSchema, BAG_VERSION),
+      partialize: ({ lines, savedForLater, promoCodes, giftCardCode, rewardsValue }) => ({
+        lines,
+        savedForLater,
+        promoCodes,
+        giftCardCode,
+        rewardsValue,
+      }),
       skipHydration: true,
       migrate: (persisted, version) => {
-        const state = (persisted ?? {}) as Partial<BagState>;
-        if (version < 2)
-          return {
-            ...state,
-            savedForLater: [],
-            promoCodes: [],
-            giftCardCode: null,
-            rewardsValue: 0,
-          };
-        return state;
+        const state = persisted && typeof persisted === "object" ? persisted : {};
+        const upgraded =
+          version < 2
+            ? { ...state, savedForLater: [], promoCodes: [], giftCardCode: null, rewardsValue: 0 }
+            : state;
+        const parsed = savedBagSchema.safeParse(upgraded);
+        return parsed.success ? parsed.data : EMPTY_BAG;
       },
     },
   ),

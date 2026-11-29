@@ -12,6 +12,8 @@ import { MobileNav } from "@/components/navigation/MobileNav";
 import { SearchOverlay } from "@/components/navigation/SearchOverlay";
 import { ANNOUNCEMENTS } from "@/config/announcements";
 import { StoreHydration } from "@/stores/StoreHydration";
+import { GoogleTag } from "@/components/analytics/GoogleTag";
+import { CONNECTED_THIRD_PARTIES, GOOGLE_TAG_ID } from "@/lib/analytics/google-tag";
 
 /**
  * Shopping chrome: announcement bar, header, footer and the global overlays
@@ -30,7 +32,7 @@ export default function StorefrontLayout({ children }: LayoutProps<"/">) {
       <MobileNav />
       <SearchOverlay />
       <BagDrawer />
-      <ConsentBanner />
+      <ConsentBanner thirdParties={CONNECTED_THIRD_PARTIES} />
       {/* Reads the pathname: under a Suspense boundary so routes with request-time params still prerender their shell. */}
       <Suspense fallback={null}>
         <EarlyRegistrationOffer />
@@ -42,6 +44,8 @@ export default function StorefrontLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={null}>
         <AccountSyncGate />
       </Suspense>
+      {/* Loads only after analytics or marketing consent (and only when configured). */}
+      {GOOGLE_TAG_ID && <GoogleTag containerId={GOOGLE_TAG_ID} />}
       <StoreHydration />
     </>
   );

@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
       https: (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https://"),
       emulators: process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true",
       staging: process.env.STAGING === "true",
+      googleTag: Boolean(process.env.NEXT_PUBLIC_GTM_ID),
     });
     // Storefront photography and hero video: cached for a day by browsers and the
     // CDN, then refreshed in the background (file names aren't hashed, so not immutable).

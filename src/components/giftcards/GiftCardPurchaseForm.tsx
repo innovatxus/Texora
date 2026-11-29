@@ -1,10 +1,9 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { CHECKOUT_URL_KEY } from "@/components/checkout/PendingCardPayment";
 import { Button, Input, Radio, RadioGroup, Textarea } from "@/components/primitives";
 import { brand } from "@/config/brand";
-import { writeStorage } from "@/lib/browser/storage";
+import { paymentLinkItem } from "@/lib/storage/items";
 import { formatMoney } from "@/lib/format/money";
 import { startGiftCardPurchase } from "@/lib/giftcards/actions";
 import { addDays, businessDate, GIFT_CARD_PRESETS } from "@/lib/giftcards/codes";
@@ -68,7 +67,7 @@ export function GiftCardPurchaseForm({ available }: { available: boolean }) {
       idempotencyKey: idempotencyKey.current,
     });
     if (result.ok) {
-      writeStorage("session", CHECKOUT_URL_KEY(result.data.purchaseId), result.data.checkoutUrl);
+      paymentLinkItem(result.data.purchaseId).write(result.data.checkoutUrl);
       window.location.assign(result.data.checkoutUrl);
       return;
     }

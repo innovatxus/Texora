@@ -9,6 +9,8 @@ export const COUNTRY = "EG";
 export const CURRENCY = "EGP";
 /** Number and date formatting: English as used in Egypt (Western digits). */
 export const LOCALE = "en-EG";
+/** Text direction of the site language, set on <html> by the server so nothing flips after load. */
+export const TEXT_DIRECTION: "ltr" | "rtl" = "ltr";
 export const TIME_ZONE = "Africa/Cairo";
 
 /** Egyptian VAT, added at checkout on goods and delivery. */
