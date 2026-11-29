@@ -164,6 +164,23 @@ test.describe("merchant portal hardening", () => {
     ).not.toBeChecked();
   });
 
+  test("a new merchant is asked for business documents within six weeks", async ({
+    page,
+  }, testInfo) => {
+    await merchantWithShop(page, testInfo);
+    await gotoReady(page, "/merchant");
+    const bar = page.getByRole("region", { name: "Business verification" });
+    await expect(bar).toContainText("Business verification required.");
+    await expect(bar).toContainText("company registration (LLC) documents");
+    await expect(bar).toContainText("tax registration number");
+    await expect(bar).toContainText("(42 days left)");
+    await expect(bar).toContainText("payouts of your sales proceeds will be paused");
+    await expect(bar.getByRole("link", { name: "admin@texora.io" })).toHaveAttribute(
+      "href",
+      /^mailto:admin@texora\.io\?subject=Business%20documents%20for%20%40/,
+    );
+  });
+
   test("portal screens match their baselines @visual", async ({
     page,
     browser,
@@ -180,6 +197,10 @@ test.describe("merchant portal hardening", () => {
         target.locator('input:not([type="checkbox"]):not([type="radio"]), textarea'),
         target.getByText(/@example\.com/),
       ];
+      // The business documents bar counts down daily; its own test checks it.
+      await target.addStyleTag({
+        content: '[aria-label="Business verification"] { display: none !important; }',
+      });
       await expect(target).toHaveScreenshot(`${name}.png`, { mask, fullPage: false });
     };
 

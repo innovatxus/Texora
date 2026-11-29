@@ -101,7 +101,7 @@ export const serverEnvSchema = z
     PAYMOB_API_BASE: z.url().default("https://accept.paymob.com"),
     /** Transactional email via Resend; without it, mail goes to the Firestore outbox (dev only). */
     RESEND_API_KEY: z.string().startsWith("re_").optional(),
-    EMAIL_FROM: z.string().min(3).default("Texora <orders@texora.test>"),
+    EMAIL_FROM: z.string().min(3).default("Texora <admin@texora.io>"),
     /**
      * A test deployment of a production build: search engines are told not to
      * index anything, and without RESEND_API_KEY emails go to the Firestore

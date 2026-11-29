@@ -12,7 +12,7 @@ export const brand = {
   themeColor: "#faf8f5",
   support: {
     phone: "+20 2 2735 0141",
-    email: "care@texora.example",
+    email: "admin@texora.io",
     hours: "Saturday to Thursday 10am–10pm (Cairo time)",
   },
 } as const;

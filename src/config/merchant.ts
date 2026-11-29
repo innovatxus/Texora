@@ -48,8 +48,14 @@ export const MERCHANT_LIMITS = {
   tmpMediaMaxAgeHours: 24,
 } as const;
 
-/** Where new shop submissions and merchant questions go. */
-export const MERCHANT_TEAM_EMAIL = "merchants@texora.example";
+/**
+ * Business verification: every merchant sends their company registration
+ * (LLC) documents and tax registration number within this many days of signing up.
+ */
+export const BUSINESS_DOCUMENTS_DEADLINE_DAYS = 42;
+
+/** Where new shop submissions, merchant questions and business documents go. */
+export const MERCHANT_TEAM_EMAIL = "admin@texora.io";
 
 /** File types accepted per upload kind (checked again from the file's bytes on the server). */
 export const MEDIA_TYPES = {

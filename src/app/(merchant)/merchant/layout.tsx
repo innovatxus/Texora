@@ -3,12 +3,14 @@ import NextLink from "next/link";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/admin/SignOutButton";
 import { ResendVerificationButton } from "@/components/merchant/auth/VerifyEmail";
+import { BusinessDocumentsBar } from "@/components/merchant/layout/BusinessDocumentsBar";
 import { BottomTabBar, SidebarNav } from "@/components/merchant/layout/MerchantNav";
 import { ShopSwitcher } from "@/components/merchant/layout/ShopSwitcher";
 import { SkipLink } from "@/components/navigation/Logo";
 import { Skeleton } from "@/components/primitives";
 import { brand } from "@/config/brand";
 import { MERCHANT_NAV } from "@/config/merchant-nav";
+import { businessDocumentsNotice } from "@/lib/merchant/business-documents";
 import { getMerchantContext } from "@/lib/merchant/context";
 
 /** The merchant portal is private: never indexed. */
@@ -20,6 +22,8 @@ export const metadata: Metadata = {
 async function Shell({ children }: { children: React.ReactNode }) {
   // The proxy gates /merchant; this re-checks the live session and loads the account.
   const { merchant, shops, shop } = await getMerchantContext();
+  // After the session read, so the deadline is worked out per request.
+  const documents = businessDocumentsNotice(merchant, new Date());
 
   return (
     <div className="flex min-h-screen flex-1 flex-col pb-16 lg:flex-row lg:pb-0">
@@ -78,6 +82,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
             <ResendVerificationButton />
           </div>
         )}
+        {documents && <BusinessDocumentsBar notice={documents} username={merchant.username} />}
         <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none sm:px-6">
           {children}
         </main>

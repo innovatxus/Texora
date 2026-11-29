@@ -125,6 +125,11 @@ export const merchantSchema = z.object({
   trustLevel: z.enum(TRUST_LEVELS),
   shopIds: z.array(idSchema).max(S.maxPerMerchant),
   usernameChangedAt: timestampSchema.optional(),
+  /**
+   * When staff received and checked the company registration (LLC) documents
+   * and tax number (set by staff; hides the business documents notice).
+   */
+  documentsReceivedAt: timestampSchema.optional(),
   /** Optional emails; shop status emails are always sent. */
   notifications: z
     .object({ newOrders: z.boolean(), productReviews: z.boolean() })
