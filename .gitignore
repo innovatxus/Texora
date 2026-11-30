@@ -59,5 +59,8 @@ storage-debug.log
 # generated placeholder imagery (npm run placeholders)
 /public/media/placeholders
 
+# merchants' original product photos: uploaded to Firebase Storage, never shipped with the site
+/public/media/rbm
+
 # rendered email samples (npm run email:samples)
 /.email-previews/
