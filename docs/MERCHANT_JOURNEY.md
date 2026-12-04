@@ -302,7 +302,7 @@ Empty state for a new shop: the fields start blank, with the name field focused.
     - Price errors: "Enter a price" · "Compare-at must be higher than the price".
     - When options change: "Added 6 variants. Kept prices and stock for 30 existing variants."
 - **Media (per colour).**
-  - Drop zone text: "Add 1–12 photos of {colour}. At least 1600 px on the long edge, up to 15 MB."
+  - Drop zone text: "Add 1–12 photos of {colour}. 3:4 portrait works best, up to 15 MB." Any pixel size is accepted. A photo that can't be used stays in its card with the reason and a Remove button.
   - The first image is "Main", the second is "Hover".
   - Alt text is required. A suggestion is prefilled and flagged until confirmed: "Check this description — confirm or edit it".
   - **Copy images from…** lists other colours.

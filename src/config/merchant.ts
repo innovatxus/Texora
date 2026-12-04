@@ -27,7 +27,8 @@ export const MERCHANT_LIMITS = {
   },
   logo: { minWidth: 512, minHeight: 512, maxBytes: 5 * MB },
   banner: { minWidth: 2400, minHeight: 800, aspect: 3, maxBytes: 10 * MB },
-  productImage: { minLongEdge: 1600, aspect: 3 / 4, maxBytes: 15 * MB, maxPerColor: 12 },
+  /** No minimum size: merchants' photos are used as they are (big ones are scaled down). */
+  productImage: { aspect: 3 / 4, maxBytes: 15 * MB, maxPerColor: 12 },
   productVideo: { maxSeconds: 30, maxBytes: 100 * MB },
   product: {
     nameMax: 120,

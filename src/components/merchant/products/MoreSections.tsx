@@ -1,18 +1,17 @@
 "use client";
 
-import { useState } from "react";
 import { Input, Select, Textarea } from "@/components/primitives";
 import { CARE_GROUPS, toggleCareLine } from "@/config/care";
-import { MERCHANT_LIMITS, PROCESSING_TIMES } from "@/config/merchant";
+import { PROCESSING_TIMES } from "@/config/merchant";
 import { suggestProductSlug, suggestSeoDescription, suggestSeoTitle } from "@/lib/merchant/editor";
 import { PRODUCT_STATUS_LABELS } from "@/lib/catalog/product-status";
-import { AiSeoFill, AiSuggest } from "./AiSuggest";
+import { AiKeywords, AiSeoFill, AiSuggest } from "./AiSuggest";
 import type { SectionProps } from "./types";
 
 const numberOrNull = (value: string) =>
   value.trim() === "" ? null : Math.max(0, Number(value) || 0);
 
-/** Fit notes, model info, care lines and the size guide (platform or the merchant's own table). */
+/** Fit notes, care lines and the size guide (platform or the merchant's own table). */
 export function DetailsSection({ data, update }: SectionProps) {
   const d = data.details;
   const set = (patch: Partial<typeof d>) =>
@@ -41,14 +40,6 @@ export function DetailsSection({ data, update }: SectionProps) {
         value={d.fitNotes}
         data={data}
         onUse={(fitNotes) => set({ fitNotes })}
-      />
-      <Input
-        id="field-model"
-        label="Model info"
-        maxLength={200}
-        hint="For example, “Model is 5′10″ and wears size S.”"
-        value={d.modelInfo}
-        onChange={(e) => set({ modelInfo: e.target.value })}
       />
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-medium">Care</legend>
@@ -252,22 +243,10 @@ export function ShippingSection({ data, update, context }: SectionProps) {
   );
 }
 
-/** Status and schedule, address, SEO title and description (generated, with counters) and keywords. */
+/** Status and schedule, address, SEO title and description (generated, with counters) and AI-written keywords. */
 export function SeoSection({ data, update, context, errors }: SectionProps) {
-  const [keyword, setKeyword] = useState("");
   const titleSuggestion = suggestSeoTitle(data.name || "Product", context.shop.name);
   const descriptionSuggestion = suggestSeoDescription(data.description);
-  const addKeyword = () => {
-    const value = keyword.trim().toLowerCase();
-    if (
-      value &&
-      !data.searchKeywords.includes(value) &&
-      data.searchKeywords.length < MERCHANT_LIMITS.product.keywordsMax
-    ) {
-      update((c) => ({ searchKeywords: [...c.searchKeywords, value] }));
-    }
-    setKeyword("");
-  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -344,38 +323,7 @@ export function SeoSection({ data, update, context, errors }: SectionProps) {
           Use suggestion
         </button>
       </div>
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-sm font-medium">Search keywords</legend>
-        <ul className="flex flex-wrap gap-2">
-          {data.searchKeywords.map((k) => (
-            <li key={k}>
-              <button
-                type="button"
-                onClick={() =>
-                  update((c) => ({ searchKeywords: c.searchKeywords.filter((x) => x !== k) }))
-                }
-                className="min-h-11 border border-line bg-surface px-3 text-sm"
-              >
-                {k} <span aria-hidden="true">×</span>
-                <span className="sr-only">, remove</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <Input
-          label="Add a keyword"
-          hint="Press Enter to add."
-          maxLength={60}
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              addKeyword();
-            }
-          }}
-        />
-      </fieldset>
+      <AiKeywords productId={context.productId} data={data} update={update} />
     </div>
   );
 }

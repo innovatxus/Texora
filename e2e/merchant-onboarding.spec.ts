@@ -98,7 +98,7 @@ test.describe("shop onboarding", () => {
     });
 
     // Step 5
-    await expect(page.getByRole("region", { name: "Still to do" })).toHaveCount(0);
+    await expect(page.getByRole("complementary", { name: "Ready to submit" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: `Maison ${username}` })).toBeVisible();
     await page.waitForSelector("html[data-hydrated]", { state: "attached" });
     await page.getByRole("button", { name: "Submit for review" }).click();
@@ -115,11 +115,21 @@ test.describe("shop onboarding", () => {
     await gotoReady(page, "/merchant/onboarding/basics");
     await fillBasics(page, `Atelier ${username}`);
     await gotoReady(page, "/merchant/onboarding/review");
-    const todo = page.getByRole("region", { name: "Still to do" });
-    for (const item of ["Verify your email", "Add a logo", "Add a ship-from location"]) {
-      await expect(todo.getByRole("link", { name: item })).toBeVisible();
+    // The checklist beside the review names each missing item with a link to fix it.
+    const checklist = page.getByRole("complementary", { name: "4 things missing" });
+    await expect(checklist.getByText("1 of 5 done")).toBeVisible();
+    for (const action of [
+      "Verify your email",
+      "Upload a logo",
+      "Finish contact & policies",
+      "Add a location",
+    ]) {
+      await expect(checklist.getByRole("link", { name: action })).toBeVisible();
     }
-    await expect(page.getByRole("button", { name: "Submit for review" })).toBeDisabled();
+    await expect(checklist.getByRole("button", { name: "Submit for review" })).toBeDisabled();
+    await expect(
+      checklist.getByText(/You can submit once you've done this: verify your email/),
+    ).toBeVisible();
   });
 
   test("step 1 explains what's missing", async ({ page }, testInfo) => {

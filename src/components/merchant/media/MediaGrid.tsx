@@ -40,6 +40,8 @@ export interface PendingImage {
   fileName: string;
   /** 0–1 while uploading; undefined while it's being processed. */
   progress?: number | undefined;
+  /** Why it couldn't be used; the card shows it with a way to remove the photo. */
+  error?: string | undefined;
 }
 
 /**
@@ -54,6 +56,7 @@ export function MediaGrid({
   label,
   pending = [],
   pickerId,
+  onDismiss,
 }: {
   images: readonly GridImage[];
   onReorder: (next: GridImage[]) => void;
@@ -63,6 +66,8 @@ export function MediaGrid({
   pending?: readonly PendingImage[];
   /** The uploader's file input: empty cards open it. Without it, empty cards aren't shown. */
   pickerId?: string;
+  /** Removes a photo that couldn't be uploaded. */
+  onDismiss?: (id: string) => void;
 }) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -155,26 +160,49 @@ export function MediaGrid({
           </li>
         ))}
         {pending.map((item) => (
-          <li key={item.id} className="flex flex-col gap-2 border border-line bg-surface p-2">
+          <li
+            key={item.id}
+            className={cn(
+              "flex flex-col gap-2 border bg-surface p-2",
+              item.error ? "border-sale" : "border-line",
+            )}
+          >
             <div className="relative aspect-[3/4] overflow-hidden bg-surface-muted">
               {item.previewUrl && (
                 // A local blob preview: next/image can't optimise object URLs.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={item.previewUrl}
-                  alt={`${item.fileName}, uploading`}
-                  className="size-full object-cover opacity-70"
+                  alt={`${item.fileName}, ${item.error ? "not uploaded" : "uploading"}`}
+                  className={cn("size-full object-cover", item.error ? "opacity-40" : "opacity-70")}
                 />
               )}
-              <span className="absolute inset-x-0 bottom-0 bg-ink/80 px-2 py-1 text-xs text-surface">
-                {item.progress === undefined
-                  ? "Processing…"
-                  : `Uploading ${Math.round(item.progress * 100)}%`}
+              <span
+                className={cn(
+                  "absolute inset-x-0 bottom-0 px-2 py-1 text-xs text-surface",
+                  item.error ? "bg-sale" : "bg-ink/80",
+                )}
+              >
+                {item.error
+                  ? item.error
+                  : item.progress === undefined
+                    ? "Processing…"
+                    : `Uploading ${Math.round(item.progress * 100)}%`}
               </span>
             </div>
-            <p className="min-h-11 content-center truncate text-xs text-ink-soft">
-              {item.fileName}
-            </p>
+            {item.error && onDismiss ? (
+              <button
+                type="button"
+                onClick={() => onDismiss(item.id)}
+                className="min-h-11 border border-ink-subtle text-xs"
+              >
+                Remove<span className="sr-only"> {item.fileName}</span>
+              </button>
+            ) : (
+              <p className="min-h-11 content-center truncate text-xs text-ink-soft">
+                {item.fileName}
+              </p>
+            )}
           </li>
         ))}
         {empty.map((slot) => (

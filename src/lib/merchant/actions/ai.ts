@@ -4,6 +4,8 @@ import { z } from "zod";
 import { ActionError, runAction } from "@/lib/actions/run-action";
 import { AI_TEXT_FIELDS, type AiTextField } from "@/lib/ai/product-text";
 import { suggestProductSeo, suggestProductText } from "@/lib/ai/suggest";
+import { refreshDraftKeywords } from "../product-keywords";
+import { getOwnedDraftRecord } from "../product-service";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 
 const facts = z.object({
@@ -41,6 +43,25 @@ export async function suggestProductTextAction(input: unknown) {
     handler: async ({ field, current, facts: product }, { session }) => {
       await allowAi(session?.vendorId);
       return { suggestions: await suggestProductText(field, current, product) };
+    },
+  });
+}
+
+/**
+ * Rewrites a product's search keywords with AI from its saved details and
+ * photos, stores them, and returns them. Keywords are only ever set this way.
+ */
+export async function refreshProductKeywordsAction(input: unknown) {
+  return runAction(input, {
+    schema: z.object({ productId: z.string().min(1).max(128), data: z.unknown() }),
+    access: { permission: "vendor.catalog.write" },
+    handler: async ({ productId, data }, { session }) => {
+      const vendorId = session?.vendorId;
+      if (!session || !vendorId)
+        throw new ActionError("forbidden", "You don't have a merchant account");
+      await allowAi(vendorId);
+      const draft = await getOwnedDraftRecord({ session, vendorId }, productId);
+      return { keywords: await refreshDraftKeywords(draft, data) };
     },
   });
 }

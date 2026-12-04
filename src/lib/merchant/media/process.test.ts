@@ -82,9 +82,11 @@ describe("processUpload: images", () => {
     expect(await reason(processUpload("logo", await image(300, 300, "png")))).toBe(
       "Your logo is 300×300 px — use at least 512×512 px.",
     );
-    expect(await reason(processUpload("productImage", await image(1000, 1200)))).toBe(
-      "That photo is 1000×1200 px — use at least 1600 px on the long edge.",
-    );
+  });
+
+  it("accepts product photos of any size", async () => {
+    const result = await processUpload("productImage", await image(600, 800));
+    expect(result.type).toBe("image");
   });
 
   it("refuses oversized files before decoding them", async () => {

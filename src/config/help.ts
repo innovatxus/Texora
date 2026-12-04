@@ -478,7 +478,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       {
         heading: "Photos",
         list: [
-          `1 to ${MERCHANT_LIMITS.productImage.maxPerColor} photos per colour, at least ${MERCHANT_LIMITS.productImage.minLongEdge} px on the long edge, in a 3:4 portrait crop.`,
+          `1 to ${MERCHANT_LIMITS.productImage.maxPerColor} photos per colour, in a 3:4 portrait crop. Any size works; sharp, well-lit photos look best.`,
           "The first photo is the main image and the second shows on hover.",
           "Every photo needs a short description (alt text) for shoppers using screen readers.",
         ],

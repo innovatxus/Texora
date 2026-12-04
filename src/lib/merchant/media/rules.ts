@@ -79,12 +79,7 @@ export function dimensionProblem(
         ? `${label} is ${width}×${height} px — use at least ${minWidth}×${minHeight} px.`
         : null;
     }
-    case "productImage": {
-      const { minLongEdge } = MERCHANT_LIMITS.productImage;
-      return Math.max(width, height) < minLongEdge
-        ? `${label} is ${width}×${height} px — use at least ${minLongEdge} px on the long edge.`
-        : null;
-    }
+    case "productImage":
     case "productVideo":
       return null;
   }

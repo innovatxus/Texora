@@ -1,13 +1,16 @@
 import "server-only";
 import { ActionError } from "@/lib/actions/run-action";
 import {
+  buildKeywordMessages,
   buildMessages,
   buildSeoMessages,
+  parseKeywords,
   parseSeo,
   parseSuggestions,
   type AiTextField,
   type ProductFacts,
   type SeoSuggestion,
+  type VisionMessage,
 } from "./product-text";
 
 /** Override with CHATGPT_MODEL; a small, fast model is plenty for short copy. */
@@ -17,7 +20,10 @@ const DEFAULT_MODEL = "gpt-4o-mini";
  * One JSON chat request to OpenAI with CHATGPT_API_KEY. The key stays on the
  * server; merchants only see the suggestions.
  */
-async function chatJson(messages: ReturnType<typeof buildMessages>): Promise<string> {
+async function chatJson(
+  messages: ReturnType<typeof buildMessages> | VisionMessage[],
+  timeoutMs = 25_000,
+): Promise<string> {
   const key = process.env.CHATGPT_API_KEY;
   if (!key) throw new ActionError("conflict", "AI suggestions aren't set up yet.");
   let response: Response;
@@ -32,7 +38,7 @@ async function chatJson(messages: ReturnType<typeof buildMessages>): Promise<str
         temperature: 0.7,
         max_tokens: 800,
       }),
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
     throw new ActionError("conflict", "The AI didn't answer in time. Try again.");
@@ -59,6 +65,17 @@ export async function suggestProductText(
   const suggestions = parseSuggestions(field, await chatJson(buildMessages(field, current, facts)));
   if (suggestions.length === 0) throw new ActionError("conflict", NOTHING_GOOD);
   return suggestions;
+}
+
+/** Search keywords from the product facts and photos (data URLs). */
+export async function generateProductKeywords(
+  facts: ProductFacts,
+  photos: readonly string[],
+  timeoutMs?: number,
+): Promise<string[]> {
+  const keywords = parseKeywords(await chatJson(buildKeywordMessages(facts, photos), timeoutMs));
+  if (keywords.length === 0) throw new ActionError("conflict", NOTHING_GOOD);
+  return keywords;
 }
 
 /** A search title, description and keywords for the product. */

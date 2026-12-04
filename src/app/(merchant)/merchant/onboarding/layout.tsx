@@ -8,7 +8,11 @@ export default async function OnboardingLayout({ children }: LayoutProps<"/merch
     <div className="flex max-w-4xl flex-col gap-8">
       <div className="flex flex-col gap-4">
         <h1 className="font-display text-4xl">Set up your shop</h1>
-        <Stepper completed={shop?.completedSteps ?? []} hasShop={shop !== null} />
+        {/* Branding isn't done until there's a logo: it's required to submit. */}
+        <Stepper
+          completed={(shop?.completedSteps ?? []).filter((s) => s !== "branding" || shop?.logo)}
+          hasShop={shop !== null}
+        />
       </div>
       {children}
     </div>

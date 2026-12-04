@@ -100,10 +100,8 @@ describe("dimensionProblem", () => {
     expect(dimensionProblem("banner", 2400, 700, "image/jpeg")).toBe(
       "Your banner is 2400×700 px — use at least 2400×800 px.",
     );
-    expect(dimensionProblem("productImage", 1200, 1500, "image/jpeg")).toBe(
-      "That photo is 1200×1500 px — use at least 1600 px on the long edge.",
-    );
-    expect(dimensionProblem("productImage", 1200, 1600, "image/jpeg")).toBeNull();
+    // Product photos have no minimum size.
+    expect(dimensionProblem("productImage", 600, 800, "image/jpeg")).toBeNull();
   });
 });
 

@@ -24,6 +24,7 @@ import {
   type ShopCounters,
 } from "@/lib/validation/merchant";
 import { counterDelta } from "../product-service";
+import { refreshDraftKeywordsQuietly } from "../product-keywords";
 import { onlineStock } from "../variants/matrix";
 import { listLocations, shipFromLocations } from "../repositories/locations";
 import { getMerchant } from "../repositories/merchants";
@@ -257,6 +258,9 @@ export async function submitProduct(
   }
   const problems = await draftPublishProblems(draft);
   if (problems.length > 0) throw new PublishBlockedError(problems);
+
+  // Fresh AI keywords from the final details and photos, stored before anything is published.
+  await refreshDraftKeywordsQuietly(draft);
 
   const data = productDraftDataSchema.parse(draft.data);
   if (merchant.trustLevel === "trusted") {

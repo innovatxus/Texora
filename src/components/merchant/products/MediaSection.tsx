@@ -65,6 +65,7 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
   }, [codes, context.productId, update]);
 
   const uploads = useUploadStore((s) => s.items);
+  const removeUpload = useUploadStore((s) => s.remove);
 
   const patchColor = (code: string, patch: (c: DraftColor) => Partial<DraftColor>) =>
     update((current) => ({
@@ -86,13 +87,18 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
             (u) =>
               u.ownerKey === ownerKey &&
               u.kind === "productImage" &&
-              (u.status === "checking" || u.status === "uploading" || u.status === "processing"),
+              (u.status === "checking" ||
+                u.status === "uploading" ||
+                u.status === "processing" ||
+                u.status === "error"),
           )
           .map((u) => ({
             id: u.id,
             previewUrl: u.previewUrl,
             fileName: u.fileName,
             progress: u.status === "processing" ? undefined : u.progress,
+            error:
+              u.status === "error" ? (u.error ?? "This photo couldn't be uploaded.") : undefined,
           }));
         return (
           <section
@@ -118,6 +124,7 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
               label={`${color.name} photos`}
               images={color.images}
               pending={pending}
+              onDismiss={removeUpload}
               {...(color.images.length < L.maxPerColor ? { pickerId } : {})}
               onReorder={(next) =>
                 patchColor(color.code, () => ({
@@ -212,7 +219,7 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
                 ownerKey={ownerKey}
                 inputId={pickerId}
                 multiple
-                instructions={`Add 1–${L.maxPerColor} photos of ${color.name || "this colour"}. At least ${L.minLongEdge} px on the long edge, 3:4 portrait works best, up to 15 MB.`}
+                instructions={`Add 1–${L.maxPerColor} photos of ${color.name || "this colour"}. 3:4 portrait works best, up to 15 MB.`}
               />
             )}
             <UploadQueue ownerKey={ownerKey} />

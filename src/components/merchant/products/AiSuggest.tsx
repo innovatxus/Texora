@@ -1,25 +1,130 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MERCHANT_LIMITS } from "@/config/merchant";
-import { Spinner } from "@/components/primitives";
-import type { AiTextField, ProductFacts } from "@/lib/ai/product-text";
-import { suggestProductSeoAction, suggestProductTextAction } from "@/lib/merchant/actions/ai";
+import { buttonVariants, Spinner } from "@/components/primitives";
+import { factsFromDraft, type AiTextField, type ProductFacts } from "@/lib/ai/product-text";
+import { cn } from "@/lib/utils/cn";
+import {
+  refreshProductKeywordsAction,
+  suggestProductSeoAction,
+  suggestProductTextAction,
+} from "@/lib/merchant/actions/ai";
 import type { ProductDraftData } from "@/lib/validation/merchant";
 import type { DraftUpdate } from "./types";
 
+/** The AI actions as small outlined buttons, so they read as something to press. */
+const AI_BUTTON = cn(
+  buttonVariants({ variant: "secondary", size: "sm" }),
+  "min-h-11 self-start disabled:cursor-wait",
+);
+
 /** What the AI is told about the product: only what the merchant has entered. */
-export function productFacts(data: ProductDraftData): ProductFacts {
-  return {
-    name: data.name,
-    description: data.description,
-    categoryKey: data.categoryKey,
-    attributes: data.attributes,
-    composition: data.composition,
-    colours: data.colors.map((c) => c.name).filter(Boolean),
-    highlights: data.highlights,
-    fitNotes: data.details.fitNotes,
+export const productFacts: (data: ProductDraftData) => ProductFacts = factsFromDraft;
+
+/**
+ * Search keywords: always written by AI from the saved product details and
+ * photos, never typed. They're written once when the section comes into view
+ * (if there are none yet), on request, and again every time the product is
+ * submitted.
+ */
+export function AiKeywords({
+  productId,
+  data,
+  update,
+}: {
+  productId: string;
+  data: ProductDraftData;
+  update: DraftUpdate;
+}) {
+  const box = useRef<HTMLDivElement | null>(null);
+  const tried = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const latest = useRef(data);
+  useEffect(() => {
+    latest.current = data;
+  }, [data]);
+  const keywords = data.searchKeywords;
+  const ready = data.name.trim().length > 0 || data.colors.some((c) => c.images.length > 0);
+
+  const refresh = async () => {
+    setPending(true);
+    setError(null);
+    // The latest editor state, so photos added a moment ago count before autosave stores them.
+    const result = await refreshProductKeywordsAction({ productId, data: latest.current });
+    setPending(false);
+    if (!result.ok) {
+      setError(result.error.message);
+      return;
+    }
+    update({ searchKeywords: result.data.keywords });
   };
+
+  const empty = keywords.length === 0;
+  useEffect(() => {
+    const node = box.current;
+    if (!node || tried.current || !ready || !empty) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting) || tried.current) return;
+      tried.current = true;
+      observer.disconnect();
+      void refresh();
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+    // refresh only needs the product id, which doesn't change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, empty]);
+
+  return (
+    <section
+      ref={box}
+      aria-labelledby="keywords-title"
+      className="flex flex-col gap-3 border border-line bg-brand-tint p-4"
+    >
+      <h3 id="keywords-title" className="text-sm font-medium">
+        Search keywords
+      </h3>
+      <p className="text-sm text-ink-soft">
+        Texora&apos;s AI writes these from your product details and photos, and updates them each
+        time you submit, so shoppers find your product by what it really is.
+      </p>
+      {keywords.length > 0 ? (
+        <ul className="flex flex-wrap gap-2" aria-label="Keywords">
+          {keywords.map((k) => (
+            <li key={k} className="border border-line bg-surface px-3 py-1.5 text-sm">
+              {k}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-ink-soft">
+          {ready
+            ? pending
+              ? "Writing keywords…"
+              : "No keywords yet."
+            : "Add a product name or photo and AI will write them."}
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={pending || !ready}
+        aria-busy={pending || undefined}
+        onClick={() => void refresh()}
+        className={AI_BUTTON}
+      >
+        {pending ? <Spinner /> : <span aria-hidden="true">✦</span>}
+        {pending
+          ? "Writing…"
+          : keywords.length
+            ? "Refresh keywords with AI"
+            : "Write keywords with AI"}
+      </button>
+      <div aria-live="polite" className="text-sm">
+        {error && <p className="text-sale">{error}</p>}
+      </div>
+    </section>
+  );
 }
 
 /**
@@ -68,7 +173,8 @@ export function AiSuggest({
         type="button"
         onClick={() => void ask()}
         disabled={pending}
-        className="flex min-h-11 items-center gap-2 self-start text-sm font-medium text-brand underline underline-offset-4 disabled:text-ink-subtle"
+        aria-busy={pending || undefined}
+        className={AI_BUTTON}
       >
         {pending ? <Spinner /> : <span aria-hidden="true">✦</span>}
         {value.trim() ? "Correct with AI" : "Suggest with AI"}
@@ -150,10 +256,6 @@ export function AiSeoFill({ data, update }: { data: ProductDraftData; update: Dr
             ? seo.description
             : current.seo.description,
       },
-      searchKeywords: [...new Set([...current.searchKeywords, ...seo.keywords])].slice(
-        0,
-        MERCHANT_LIMITS.product.keywordsMax,
-      ),
     }));
     setMessage("Filled with AI from your product details. Check and edit them as you like.");
   };
@@ -180,14 +282,15 @@ export function AiSeoFill({ data, update }: { data: ProductDraftData; update: Dr
       <p className="text-sm font-medium">Search details</p>
       <p className="text-sm text-ink-soft">
         {ready
-          ? "AI writes the search title, description and keywords from your product details."
+          ? "AI writes the search title and description from your product details."
           : "Add a product name and AI will write these for you."}
       </p>
       <button
         type="button"
         disabled={pending || !ready}
+        aria-busy={pending || undefined}
         onClick={() => void fill(true)}
-        className="flex min-h-11 items-center gap-2 self-start text-sm font-medium text-brand underline underline-offset-4 disabled:text-ink-subtle"
+        className={AI_BUTTON}
       >
         {pending ? <Spinner /> : <span aria-hidden="true">✦</span>}
         {pending ? "Writing…" : "Fill search details with AI"}

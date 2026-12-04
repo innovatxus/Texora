@@ -108,8 +108,9 @@ export async function saveDraft(
   rawData: unknown,
   now = new Date(),
 ): Promise<{ version: number; summary: DraftSummary }> {
-  const data = parseData(rawData);
   const current = await getOwnedDraftRecord(actor, productId);
+  // Search keywords are written only by the AI (product-keywords.ts), so the editor can't change them.
+  const data = { ...parseData(rawData), searchKeywords: current.parsed.searchKeywords };
   const shop = await editableShop(actor, current.shopId);
   if (current.status === "archived") {
     throw new ActionError("conflict", "This product is archived. Restore it to make changes.");
