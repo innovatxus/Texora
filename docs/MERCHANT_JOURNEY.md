@@ -182,7 +182,7 @@ Empty state for a new shop: the fields start blank, with the name field focused.
   - Public email: defaults to the account email.
   - Phone: country selector plus number, stored as E.164. Error: "Enter a phone number like 212 555 0123".
   - Website: "Enter a full address starting with https://".
-  - Instagram / TikTok / Facebook: "Enter your handle without the @".
+  - No social handles are asked for (Instagram, TikTok and Facebook fields were removed); handles saved earlier are kept untouched.
 - **Return policy.** Fixed: every shop uses Texora's policy ("15-day returns, unworn with tags"), shown as a statement, not a choice. Shops saved with their own policy before this rule read and save as Texora's.
 - **Shipping.**
   - Ships from: a select of the shop's ship-from locations. With none yet: "Add a ship-from location in the next step".

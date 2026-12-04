@@ -43,9 +43,6 @@ const FIELD_IDS: Record<string, string> = {
   "contact.email": "contact-email",
   "contact.phone": "contact-phone",
   "contact.website": "contact-website",
-  "social.instagram": "contact-instagram",
-  "social.tiktok": "contact-tiktok",
-  "social.facebook": "contact-facebook",
   "shipping.shipsFromLocationId": "contact-ships-from",
 };
 
@@ -66,9 +63,6 @@ export function ContactForm({
     country: phone.country,
     national: phone.national,
     website: shop.contact.website ?? "",
-    instagram: shop.social.instagram ?? "",
-    tiktok: shop.social.tiktok ?? "",
-    facebook: shop.social.facebook ?? "",
     shipsFrom: shop.shipping.shipsFromLocationId ?? "",
     processingTime: shop.shipping.processingTime,
   });
@@ -95,7 +89,12 @@ export function ContactForm({
         phone: national ? `+${values.country}${national}` : "",
         website: values.website.trim(),
       },
-      social: { instagram: values.instagram, tiktok: values.tiktok, facebook: values.facebook },
+      // Social handles are no longer asked for; any already saved are kept as they are.
+      social: {
+        instagram: shop.social.instagram ?? "",
+        tiktok: shop.social.tiktok ?? "",
+        facebook: shop.social.facebook ?? "",
+      },
       returnPolicy,
       shipping: { shipsFromLocationId: values.shipsFrom, processingTime: values.processingTime },
     });
@@ -167,20 +166,6 @@ export function ContactForm({
           onChange={(e) => set("website", e.target.value)}
           error={errors["contact.website"]}
         />
-        <div className="grid gap-4 sm:grid-cols-3">
-          {(["instagram", "tiktok", "facebook"] as const).map((network) => (
-            <Input
-              key={network}
-              id={`contact-${network}`}
-              label={`${network === "tiktok" ? "TikTok" : network[0]?.toUpperCase() + network.slice(1)} (optional)`}
-              hint="Your handle without the @"
-              autoCapitalize="none"
-              value={values[network]}
-              onChange={(e) => set(network, e.target.value)}
-              error={errors[`social.${network}`]}
-            />
-          ))}
-        </div>
       </section>
 
       <section aria-labelledby="returns-title" className="flex flex-col gap-3">

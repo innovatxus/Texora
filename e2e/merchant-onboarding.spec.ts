@@ -76,7 +76,7 @@ test.describe("shop onboarding", () => {
     await page.waitForSelector("html[data-hydrated]", { state: "attached" });
 
     // Step 3
-    await page.getByRole("textbox", { name: "Instagram (optional)" }).fill("@maison.rue");
+    await expect(page.getByRole("textbox", { name: /Instagram|TikTok|Facebook/ })).toHaveCount(0);
     await page.getByText("3–5 business days").click();
     await page.getByRole("button", { name: "Save and continue" }).click();
     await expect(page).toHaveURL((u) => u.pathname === "/merchant/onboarding/locations", {
