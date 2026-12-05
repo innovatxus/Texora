@@ -5,9 +5,14 @@ import {
   EmailHeading,
   EmailItems,
   EmailLayout,
+  EmailNotice,
+  EmailProgress,
+  EmailSignoff,
   EmailText,
   type EmailItem,
 } from "./Layout";
+
+const ORDER_STAGES = ["Confirmed", "Shipped", "Delivered"] as const;
 
 /** Where a refund goes, in minor units: as worked out by the refund policy. */
 export interface RefundSplit {
@@ -20,8 +25,8 @@ export interface RefundSplit {
   storeCredit: number;
 }
 
-/** Rows and follow-up lines that explain where refunded money goes. */
-function RefundDetails({ split }: { split: RefundSplit }) {
+/** A panel of where refunded money goes, the total, and what happens next. */
+function RefundDetails({ split, amount }: { split: RefundSplit; amount: number }) {
   const rows: Array<readonly [string, string]> = [];
   if (split.card > 0) rows.push(["Back to your card", formatMoney(split.card)]);
   if (split.giftCard > 0) rows.push(["Back on your gift card", formatMoney(split.giftCard)]);
@@ -30,20 +35,20 @@ function RefundDetails({ split }: { split: RefundSplit }) {
   if (split.manual > 0) rows.push(["Arranged by our team", formatMoney(split.manual)]);
   return (
     <>
-      <EmailFacts rows={rows} />
+      <EmailFacts rows={rows} total={["Refund total", formatMoney(amount)]} />
       {split.card > 0 && (
-        <EmailText>
+        <EmailText small>
           Card refunds usually appear within 5 to 10 business days, depending on your bank.
         </EmailText>
       )}
       {split.storeCredit > 0 && (
-        <EmailText>Your store credit code is in a separate email.</EmailText>
+        <EmailText small>Your store credit code is in a separate email.</EmailText>
       )}
       {split.manual > 0 && (
-        <EmailText>
+        <EmailNotice title="We'll be in touch">
           As you paid on delivery, our customer care team will contact you to arrange how you would
           like to receive this amount.
-        </EmailText>
+        </EmailNotice>
       )}
     </>
   );
@@ -69,30 +74,36 @@ export function OrderShippedEmail(props: {
       brandName={brandName}
       preview={
         complete
-          ? `Your order ${orderNumber} is on its way`
-          : `Part of your order ${orderNumber} is on its way`
+          ? `Order ${orderNumber} is on its way with ${props.carrier}.`
+          : `Part of order ${orderNumber} is on its way with ${props.carrier}.`
       }
     >
-      <EmailHeading>
+      <EmailHeading eyebrow={`Order ${orderNumber}`}>
         {complete ? "Your order is on its way" : "Part of your order is on its way"}
       </EmailHeading>
       <EmailText>
         Good news, {firstName}.{" "}
         {complete
-          ? `Order ${orderNumber} has left our warehouse.`
-          : `Some items from order ${orderNumber} have left our warehouse; we'll email you again when the rest are on their way.`}
+          ? "Your order has left our warehouse and is with the courier."
+          : "Some of your items have left our warehouse. We'll email you again when the rest are on their way."}
       </EmailText>
+      <EmailProgress stages={ORDER_STAGES} current={1} />
       <EmailFacts
         rows={[
           ["Carrier", props.carrier],
           ["Tracking number", props.trackingNumber],
-          ...(props.dueOnDelivery > 0
-            ? ([["To pay on delivery", formatMoney(props.dueOnDelivery)]] as const)
-            : []),
         ]}
       />
+      {props.dueOnDelivery > 0 && (
+        <EmailNotice
+          tone="warning"
+          title={`To pay on delivery: ${formatMoney(props.dueOnDelivery)}`}
+        >
+          Please have this amount ready for the courier when your parcel arrives.
+        </EmailNotice>
+      )}
       <EmailButton href={props.orderUrl}>Track your order</EmailButton>
-      <EmailItems items={props.items} />
+      <EmailItems title={complete ? "In your parcel" : "In this parcel"} items={props.items} />
     </EmailLayout>
   );
 }
@@ -107,16 +118,21 @@ export function OrderDeliveredEmail(props: {
 }) {
   const { brandName, firstName, orderNumber, returnWindowDays } = props;
   return (
-    <EmailLayout brandName={brandName} preview={`Your order ${orderNumber} has been delivered`}>
-      <EmailHeading>Your order has arrived</EmailHeading>
+    <EmailLayout
+      brandName={brandName}
+      preview={`Order ${orderNumber} has been delivered. We hope you love it.`}
+    >
+      <EmailHeading eyebrow={`Order ${orderNumber}`}>Your order has arrived</EmailHeading>
       <EmailText>
-        Order <strong>{orderNumber}</strong> has been delivered. We hope you love it, {firstName}.
+        We hope you love it, {firstName}. Everything in your order has been delivered.
       </EmailText>
-      <EmailText>
-        If something isn&apos;t right, you can return unworn items with their tags within{" "}
-        {returnWindowDays} days, free of charge, from your order page.
-      </EmailText>
+      <EmailProgress stages={ORDER_STAGES} current={2} />
       <EmailButton href={props.orderUrl}>View your order</EmailButton>
+      <EmailNotice title={`Free returns within ${returnWindowDays} days`}>
+        If something isn&apos;t right, return unworn items with their tags from your order page.
+        We&apos;ll collect them from your door, free of charge.
+      </EmailNotice>
+      <EmailSignoff brandName={brandName} />
     </EmailLayout>
   );
 }
@@ -134,19 +150,20 @@ export function OrderCancelledEmail(props: {
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`Your order ${orderNumber} has been cancelled`}
+      preview={`Order ${orderNumber} has been cancelled${refund ? ` and ${formatMoney(refund.amount)} refunded` : ""}.`}
       footer="Questions about this cancellation? Reply to this email and our customer care team will help."
     >
-      <EmailHeading>Your order has been cancelled</EmailHeading>
+      <EmailHeading eyebrow={`Order ${orderNumber}`}>Your order has been cancelled</EmailHeading>
       <EmailText>
-        {firstName}, order <strong>{orderNumber}</strong> has been cancelled and won&apos;t be
-        delivered.{" "}
+        {firstName}, your order has been cancelled and won&apos;t be delivered.{" "}
         {refund
-          ? `We've refunded ${formatMoney(refund.amount)}.`
+          ? `We've refunded ${formatMoney(refund.amount)}; here's where it's going.`
           : "You haven't been charged for it."}
       </EmailText>
-      {refund && <RefundDetails split={refund.split} />}
-      <EmailButton href={props.orderUrl}>View your order</EmailButton>
+      {refund && <RefundDetails split={refund.split} amount={refund.amount} />}
+      <EmailButton href={props.orderUrl} variant="secondary">
+        View your order
+      </EmailButton>
     </EmailLayout>
   );
 }
@@ -166,16 +183,18 @@ export function OrderRefundedEmail(props: {
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`A refund of ${formatMoney(amount)} for order ${orderNumber}`}
+      preview={`We've refunded ${formatMoney(amount)} for order ${orderNumber}.`}
       footer="Questions about this refund? Reply to this email and our customer care team will help."
     >
-      <EmailHeading>Your refund is on its way</EmailHeading>
+      <EmailHeading eyebrow={`Order ${orderNumber}`}>Your refund is on its way</EmailHeading>
       <EmailText>
         {firstName}, we&apos;ve refunded <strong>{formatMoney(amount)}</strong>{" "}
-        {props.full ? "for" : "towards"} order <strong>{orderNumber}</strong>.
+        {props.full ? "for your whole order" : "towards your order"}.
       </EmailText>
-      <RefundDetails split={props.split} />
-      <EmailButton href={props.orderUrl}>View your order</EmailButton>
+      <RefundDetails split={props.split} amount={amount} />
+      <EmailButton href={props.orderUrl} variant="secondary">
+        View your order
+      </EmailButton>
     </EmailLayout>
   );
 }

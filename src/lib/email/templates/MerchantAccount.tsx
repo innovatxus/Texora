@@ -1,4 +1,12 @@
-import { EmailButton, EmailHeading, EmailLayout, EmailText } from "./Layout";
+import {
+  EmailButton,
+  EmailHeading,
+  EmailLayout,
+  EmailLinkFallback,
+  EmailNotice,
+  EmailSteps,
+  EmailText,
+} from "./Layout";
 
 /** Sent at registration and on resend: verify the merchant's email address. */
 export function MerchantVerifyEmail({
@@ -11,16 +19,34 @@ export function MerchantVerifyEmail({
   link: string;
 }) {
   return (
-    <EmailLayout brandName={brandName} preview={`Verify your email to open your ${brandName} shop`}>
-      <EmailHeading>Verify your email, {username}</EmailHeading>
+    <EmailLayout
+      audience="merchant"
+      brandName={brandName}
+      preview={`Verify your email to open your ${brandName} shop.`}
+      footer="Didn't create a merchant account? You can ignore this email."
+    >
+      <EmailHeading eyebrow="Welcome to the marketplace">
+        Verify your email, {username}
+      </EmailHeading>
       <EmailText>
-        Thanks for registering as a {brandName} merchant. Verify your email so you can submit your
-        shop for review and publish products. You can keep building your shop in the meantime.
+        Thanks for registering as a {brandName} merchant. Confirm this is your email address so you
+        can submit your shop for review and publish products.
       </EmailText>
-      <EmailButton href={link}>Verify email</EmailButton>
-      <EmailText>
-        If you didn&apos;t create a merchant account, you can ignore this email.
-      </EmailText>
+      <EmailButton href={link}>Verify my email</EmailButton>
+      <EmailLinkFallback href={link} />
+      <EmailSteps
+        steps={[
+          { title: "Verify your email", body: "One click, with the button above." },
+          {
+            title: "Set up your shop",
+            body: "Your name, logo, policies and where you ship from. You can start before verifying.",
+          },
+          {
+            title: "Submit for review",
+            body: "We usually reply within 1 business day, then your shop goes live.",
+          },
+        ]}
+      />
     </EmailLayout>
   );
 }
@@ -34,15 +60,22 @@ export function MerchantPasswordResetEmail({
   link: string;
 }) {
   return (
-    <EmailLayout brandName={brandName} preview={`Reset your ${brandName} merchant password`}>
-      <EmailHeading>Reset your password</EmailHeading>
+    <EmailLayout
+      audience="merchant"
+      brandName={brandName}
+      preview={`Reset your ${brandName} merchant password. The link works for one hour.`}
+    >
+      <EmailHeading eyebrow="Account security">Reset your password</EmailHeading>
       <EmailText>
-        Choose a new password for your {brandName} merchant account. The link expires in one hour.
+        We received a request to reset the password for your {brandName} merchant account. The link
+        works for one hour and only once.
       </EmailText>
       <EmailButton href={link}>Choose a new password</EmailButton>
-      <EmailText>
-        If you didn&apos;t ask for this, you can ignore this email; your password won&apos;t change.
-      </EmailText>
+      <EmailLinkFallback href={link} />
+      <EmailNotice tone="warning" title="Didn't ask for this?">
+        You can ignore this email; your password won&apos;t change. If you keep getting these, reply
+        and let us know.
+      </EmailNotice>
     </EmailLayout>
   );
 }

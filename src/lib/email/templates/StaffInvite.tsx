@@ -1,4 +1,12 @@
-import { EmailButton, EmailHeading, EmailLayout, EmailText } from "./Layout";
+import {
+  EmailButton,
+  EmailFacts,
+  EmailHeading,
+  EmailLayout,
+  EmailLinkFallback,
+  EmailNotice,
+  EmailText,
+} from "./Layout";
 
 /** Back office invitation with a set-password link. */
 export function StaffInviteEmail({
@@ -14,15 +22,22 @@ export function StaffInviteEmail({
 }) {
   return (
     <EmailLayout
+      audience="staff"
       brandName={brandName}
-      preview={`You've been invited to the ${brandName} back office`}
+      preview={`You've been invited to the ${brandName} back office as ${role}.`}
     >
-      <EmailHeading>Welcome, {name}</EmailHeading>
+      <EmailHeading eyebrow="Team invitation">Welcome to the team, {name}</EmailHeading>
       <EmailText>
-        You&apos;ve been given {role} access to the {brandName} back office. Set a password to sign
-        in. The link expires in one hour; ask your admin for a new invitation if it does.
+        You&apos;ve been given access to the {brandName} back office. Set a password to sign in for
+        the first time.
       </EmailText>
+      <EmailFacts rows={[["Your role", role]]} />
       <EmailButton href={link}>Set your password</EmailButton>
+      <EmailLinkFallback href={link} />
+      <EmailNotice tone="warning" title="This link expires in one hour">
+        If it does, ask your admin to send a new invitation. Don&apos;t forward this email: the link
+        sets the password for your account.
+      </EmailNotice>
     </EmailLayout>
   );
 }

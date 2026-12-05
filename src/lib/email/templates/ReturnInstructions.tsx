@@ -1,6 +1,18 @@
-import { Column, Hr, Img, Row, Text } from "@react-email/components";
+import { Img, Section, Text } from "@react-email/components";
 import { formatMoney } from "@/lib/format/money";
-import { EMAIL_COLORS, EmailButton, EmailHeading, EmailLayout, EmailText } from "./Layout";
+import {
+  EMAIL_COLORS,
+  EmailButton,
+  EmailFacts,
+  EmailHeading,
+  EmailItems,
+  EmailLayout,
+  EmailProgress,
+  EmailSteps,
+  EmailText,
+} from "./Layout";
+
+export const RETURN_STAGES = ["Approved", "Received", "Refunded"] as const;
 
 export interface ReturnInstructionsProps {
   brandName: string;
@@ -17,38 +29,96 @@ export interface ReturnInstructionsProps {
   deadline: string;
 }
 
-/** Return approved email: how to send the items, the QR code and the expected refund. */
+/** Return approved email: the steps, the QR code, the items and the expected refund. */
 export function ReturnInstructionsEmail(props: ReturnInstructionsProps) {
   const { brandName, returnNumber, orderNumber, returnUrl, method, storeName, qrImageUrl } = props;
+  const mail = method === "mail";
   return (
-    <EmailLayout brandName={brandName} preview={`Your return ${returnNumber} is ready`}>
-      <EmailHeading>Your return is ready</EmailHeading>
+    <EmailLayout
+      brandName={brandName}
+      preview={`Return ${returnNumber} is approved. Please send the items by ${props.deadline}.`}
+      footer="Questions about your return? Reply to this email and our customer care team will help."
+    >
+      <EmailHeading eyebrow={`Return ${returnNumber} · Order ${orderNumber}`}>
+        Your return is ready
+      </EmailHeading>
       <EmailText>
-        Return <strong>{returnNumber}</strong> for order {orderNumber} is approved.{" "}
-        {method === "mail"
-          ? "Pack the items securely. A courier will collect the parcel from your address: show them the code on your return page."
-          : `Bring the items to ${storeName ?? "any of our stores"} and show this QR code at the till.`}{" "}
-        Please send them by {props.deadline}.
+        We&apos;ve approved your return. Here&apos;s what to do next; please send the items by{" "}
+        <strong style={{ color: EMAIL_COLORS.ink }}>{props.deadline}</strong>.
       </EmailText>
-      <Img src={qrImageUrl} width="160" height="160" alt={`QR code for return ${returnNumber}`} />
+      <EmailProgress stages={RETURN_STAGES} current={0} />
+      <EmailSteps
+        steps={
+          mail
+            ? [
+                {
+                  title: "Pack the items",
+                  body: "Unworn, with their tags, in the original packaging if you still have it.",
+                },
+                {
+                  title: "Hand them to the courier",
+                  body: "A courier will collect the parcel from your address. Show them the code below.",
+                },
+                {
+                  title: "Get your refund",
+                  body: "We check the items and refund you within 5 business days of receiving them.",
+                },
+              ]
+            : [
+                {
+                  title: "Bring the items",
+                  body: `To ${storeName ?? "any of our stores"}, unworn and with their tags.`,
+                },
+                {
+                  title: "Show this code at the till",
+                  body: "The team will scan it and take the items.",
+                },
+                {
+                  title: "Get your refund",
+                  body: "Within 5 business days of the return reaching us.",
+                },
+              ]
+        }
+      />
+      <Section
+        style={{
+          border: `1px solid ${EMAIL_COLORS.line}`,
+          margin: "4px 0 8px",
+          padding: "20px",
+          textAlign: "center",
+        }}
+      >
+        <Img
+          src={qrImageUrl}
+          width="160"
+          height="160"
+          alt={`QR code for return ${returnNumber}`}
+          style={{ display: "block", margin: "0 auto" }}
+        />
+        <Text
+          style={{
+            color: EMAIL_COLORS.subtle,
+            fontSize: 12,
+            letterSpacing: "0.14em",
+            lineHeight: "18px",
+            margin: "12px 0 0",
+            textTransform: "uppercase",
+          }}
+        >
+          Return {returnNumber}
+        </Text>
+      </Section>
       <EmailButton href={returnUrl}>View your return</EmailButton>
-      <Hr style={{ borderColor: EMAIL_COLORS.line }} />
-      {props.lines.map((line) => (
-        <Row key={line.name + line.detail} style={{ padding: "6px 0" }}>
-          <Column>
-            <Text style={{ fontSize: 14, margin: 0 }}>{line.name}</Text>
-            <Text style={{ color: EMAIL_COLORS.subtle, fontSize: 13, margin: 0 }}>
-              {line.detail} · Qty {line.quantity}
-            </Text>
-          </Column>
-        </Row>
-      ))}
-      <Hr style={{ borderColor: EMAIL_COLORS.line }} />
-      <EmailText>
-        Expected refund: <strong>{formatMoney(props.refundEstimate)}</strong>{" "}
-        {props.refundTo === "store_credit" ? "as store credit" : "to your original payment method"},
-        within 5 business days of the return reaching us.
-      </EmailText>
+      <EmailItems title="Items to return" items={props.lines} />
+      <EmailFacts
+        rows={[
+          [
+            "Refunded to",
+            props.refundTo === "store_credit" ? "Store credit" : "Your original payment method",
+          ],
+        ]}
+        total={["Expected refund", formatMoney(props.refundEstimate)]}
+      />
     </EmailLayout>
   );
 }

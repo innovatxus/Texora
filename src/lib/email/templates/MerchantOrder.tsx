@@ -1,4 +1,12 @@
-import { EmailButton, EmailHeading, EmailLayout, EmailText } from "./Layout";
+import {
+  EmailButton,
+  EmailFacts,
+  EmailHeading,
+  EmailItems,
+  EmailLayout,
+  EmailProgress,
+  EmailText,
+} from "./Layout";
 
 /** To a merchant when an order with their items is placed (their lines only). */
 export function MerchantNewOrderEmail({
@@ -12,15 +20,21 @@ export function MerchantNewOrderEmail({
   lines: ReadonlyArray<{ name: string; detail: string }>;
   link: string;
 }) {
+  const count = lines.length;
   return (
-    <EmailLayout brandName={brandName} preview={`New order ${orderNumber}`}>
-      <EmailHeading>New order {orderNumber}</EmailHeading>
-      <EmailText>Ship these items within your processing time:</EmailText>
-      {lines.map((line) => (
-        <EmailText key={`${line.name}-${line.detail}`}>
-          • {line.name} — {line.detail}
-        </EmailText>
-      ))}
+    <EmailLayout
+      audience="merchant"
+      brandName={brandName}
+      preview={`New order ${orderNumber}: ${count} ${count === 1 ? "item" : "items"} to ship.`}
+    >
+      <EmailHeading eyebrow="New order">You&apos;ve made a sale</EmailHeading>
+      <EmailText>
+        Order <strong>{orderNumber}</strong> includes {count === 1 ? "an item" : `${count} items`}{" "}
+        from your shop. Pack and ship within your processing time, then add the tracking number in
+        the portal.
+      </EmailText>
+      {/* `detail` already holds colour, size and quantity. */}
+      <EmailItems title="To ship" items={lines} />
       <EmailButton href={link}>View and ship the order</EmailButton>
     </EmailLayout>
   );
@@ -41,12 +55,21 @@ export function MerchantShippedEmail({
   link: string;
 }) {
   return (
-    <EmailLayout brandName={brandName} preview={`Part of your order ${orderNumber} has shipped`}>
-      <EmailHeading>Part of your order is on the way</EmailHeading>
+    <EmailLayout
+      brandName={brandName}
+      preview={`Part of order ${orderNumber} is on its way with ${carrier}.`}
+    >
+      <EmailHeading eyebrow={`Order ${orderNumber}`}>Part of your order is on its way</EmailHeading>
       <EmailText>
-        Part of your order {orderNumber} has shipped with {carrier}. Tracking number:{" "}
-        {trackingNumber}.
+        Some of your items have shipped. We&apos;ll email you again as the rest of your order moves.
       </EmailText>
+      <EmailProgress stages={["Confirmed", "Shipped", "Delivered"]} current={1} />
+      <EmailFacts
+        rows={[
+          ["Carrier", carrier],
+          ["Tracking number", trackingNumber],
+        ]}
+      />
       <EmailButton href={link}>Track your order</EmailButton>
     </EmailLayout>
   );

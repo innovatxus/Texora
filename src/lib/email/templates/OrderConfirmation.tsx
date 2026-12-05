@@ -1,7 +1,17 @@
-import { TAX_LABEL } from "@/lib/pricing/tax";
-import { Column, Hr, Row, Text } from "@react-email/components";
+import { Column, Row, Section, Text } from "@react-email/components";
 import { formatMoney } from "@/lib/format/money";
-import { EMAIL_COLORS, EmailButton, EmailHeading, EmailLayout, EmailText } from "./Layout";
+import { TAX_LABEL } from "@/lib/pricing/tax";
+import {
+  EMAIL_COLORS,
+  EmailButton,
+  EmailFacts,
+  EmailHeading,
+  EmailItems,
+  EmailLayout,
+  EmailProgress,
+  EmailSignoff,
+  EmailText,
+} from "./Layout";
 
 export interface OrderConfirmationProps {
   brandName: string;
@@ -22,70 +32,77 @@ export interface OrderConfirmationProps {
   paymentNote: string;
 }
 
-const { ink: INK, soft: SOFT, subtle: SUBTLE, line: LINE } = EMAIL_COLORS;
-
-/** Order confirmation email: items, totals, delivery and payment, with a link to the order. */
-export function OrderConfirmationEmail(props: OrderConfirmationProps) {
-  const { brandName, orderNumber, firstName, orderUrl, lines, totals, delivery, paymentNote } =
-    props;
-  const row = (label: string, value: string, strong = false) => (
-    <Row>
-      <Column
+/** Two side-by-side details (delivery, payment) that stack on narrow screens. */
+function InfoBlock({ label, value }: { label: string; value: string }) {
+  return (
+    <>
+      <Text
         style={{
-          color: strong ? INK : SOFT,
-          fontSize: 14,
-          fontWeight: strong ? 600 : 400,
-          padding: "4px 0",
+          color: EMAIL_COLORS.subtle,
+          fontSize: 11,
+          fontWeight: 600,
+          letterSpacing: "0.18em",
+          lineHeight: "16px",
+          margin: "0 0 6px",
+          textTransform: "uppercase",
         }}
       >
         {label}
-      </Column>
-      <Column align="right" style={{ color: INK, fontSize: 14, fontWeight: strong ? 600 : 400 }}>
+      </Text>
+      <Text style={{ color: EMAIL_COLORS.ink, fontSize: 14, lineHeight: "21px", margin: 0 }}>
         {value}
-      </Column>
-    </Row>
+      </Text>
+    </>
   );
+}
+
+/** Order confirmation email: progress, items, totals, delivery and payment, with a link to the order. */
+export function OrderConfirmationEmail(props: OrderConfirmationProps) {
+  const { brandName, orderNumber, firstName, orderUrl, lines, totals, delivery, paymentNote } =
+    props;
+  const rows: Array<readonly [string, string]> = [["Subtotal", formatMoney(totals.subtotal)]];
+  if (totals.discount > 0) rows.push(["Discounts", `−${formatMoney(totals.discount)}`]);
+  rows.push(["Shipping", totals.shipping === 0 ? "Free" : formatMoney(totals.shipping)]);
+  rows.push([TAX_LABEL, formatMoney(totals.tax)]);
+  if (totals.giftCard > 0) rows.push(["Gift card", `−${formatMoney(totals.giftCard)}`]);
+  if (totals.rewards > 0) rows.push(["Rewards", `−${formatMoney(totals.rewards)}`]);
+
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`Thank you for your order ${orderNumber}`}
-      footer="Questions? Reply to this email or visit our help centre. Free returns within 15 days (final sale items excluded)."
+      preview={`Order ${orderNumber} is confirmed. ${formatMoney(totals.total)}, ${lines.length} ${lines.length === 1 ? "item" : "items"}.`}
+      footer="Free returns within 15 days of delivery (final sale items excluded)."
     >
-      <EmailHeading>Thank you, {firstName}</EmailHeading>
+      <EmailHeading eyebrow={`Order ${orderNumber}`}>Thank you, {firstName}</EmailHeading>
       <EmailText>
-        We&apos;ve received order <strong>{orderNumber}</strong> and will email you again when it
-        ships.
+        Your order is confirmed and we&apos;re getting it ready. We&apos;ll email you again with
+        tracking as soon as it ships.
       </EmailText>
+      <EmailProgress stages={["Confirmed", "Shipped", "Delivered"]} current={0} />
       <EmailButton href={orderUrl}>View your order</EmailButton>
-      <Hr style={{ borderColor: LINE, margin: "24px 0 8px" }} />
-      {lines.map((line) => (
-        <Row key={line.name + line.detail} style={{ padding: "8px 0" }}>
-          <Column>
-            <Text style={{ color: INK, fontSize: 14, margin: 0 }}>{line.name}</Text>
-            <Text style={{ color: SUBTLE, fontSize: 13, margin: 0 }}>
-              {line.detail} · Qty {line.quantity}
-            </Text>
+
+      <EmailItems
+        title="Your order"
+        items={lines.map((line) => ({
+          name: line.name,
+          detail: line.detail,
+          quantity: line.quantity,
+          price: formatMoney(line.lineTotal),
+        }))}
+      />
+      <EmailFacts rows={rows} total={["Total", formatMoney(totals.total)]} />
+
+      <Section style={{ margin: "8px 0 0" }}>
+        <Row>
+          <Column style={{ paddingRight: 16, verticalAlign: "top", width: "50%" }}>
+            <InfoBlock label="Delivery" value={delivery} />
           </Column>
-          <Column align="right" style={{ color: INK, fontSize: 14 }}>
-            {formatMoney(line.lineTotal)}
+          <Column style={{ verticalAlign: "top", width: "50%" }}>
+            <InfoBlock label="Payment" value={paymentNote} />
           </Column>
         </Row>
-      ))}
-      <Hr style={{ borderColor: LINE, margin: "8px 0" }} />
-      {row("Subtotal", formatMoney(totals.subtotal))}
-      {totals.discount > 0 && row("Discounts", `−${formatMoney(totals.discount)}`)}
-      {row("Shipping", totals.shipping === 0 ? "Free" : formatMoney(totals.shipping))}
-      {row(TAX_LABEL, formatMoney(totals.tax))}
-      {totals.giftCard > 0 && row("Gift card", `−${formatMoney(totals.giftCard)}`)}
-      {totals.rewards > 0 && row("Rewards", `−${formatMoney(totals.rewards)}`)}
-      {row("Total", formatMoney(totals.total), true)}
-      <Hr style={{ borderColor: LINE, margin: "8px 0 16px" }} />
-      <Text style={{ color: SOFT, fontSize: 14, margin: "0 0 8px" }}>
-        <strong style={{ color: INK }}>Delivery:</strong> {delivery}
-      </Text>
-      <Text style={{ color: SOFT, fontSize: 14, margin: 0 }}>
-        <strong style={{ color: INK }}>Payment:</strong> {paymentNote}
-      </Text>
+      </Section>
+      <EmailSignoff brandName={brandName} />
     </EmailLayout>
   );
 }
