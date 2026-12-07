@@ -72,6 +72,18 @@ export const productShopSchema = z.object({
 });
 export type ProductShop = z.infer<typeof productShopSchema>;
 
+/** A product's text in another language (Arabic), shown to shoppers browsing in it. */
+export const productTranslationSchema = z.object({
+  name: z.string().min(1).max(120),
+  description: z.string().max(4000),
+  fitNotes: z.string().max(500).optional(),
+  modelInfo: z.string().max(200).optional(),
+  /** Colour code → colour name. */
+  colors: z.record(z.string(), z.string().max(60)),
+  seo: z.object({ title: z.string().max(70), description: z.string().max(160) }).optional(),
+});
+export type ProductTranslation = z.infer<typeof productTranslationSchema>;
+
 /** A product (style): content, categories, fits, colours, prices and status. */
 export const productSchema = z.object({
   id: idSchema,
@@ -111,6 +123,8 @@ export const productSchema = z.object({
   /** The merchant shop selling this product; absent for Texora's own catalog. */
   shopId: idSchema.optional(),
   shop: productShopSchema.optional(),
+  /** The product's text in other languages; missing fields show in English. */
+  i18n: z.object({ ar: productTranslationSchema.optional() }).optional(),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
 });

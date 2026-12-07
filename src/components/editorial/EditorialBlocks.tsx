@@ -1,4 +1,3 @@
-import NextLink from "next/link";
 import type { z } from "zod";
 import { ProductImage } from "@/components/commerce/ProductImage";
 import { PersonalisedOrder } from "@/components/history/PersonalisedOrder";
@@ -10,6 +9,7 @@ import type {
   storyBlockSchema,
 } from "@/lib/cms/modules";
 import { cn } from "@/lib/utils/cn";
+import { Link as NextLink } from "@/i18n/client";
 
 /** Full-width message band with an optional link. */
 export function PromoStrip({ message, link, tone }: z.infer<typeof promoStripSchema>) {

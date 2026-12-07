@@ -1,5 +1,4 @@
 import { Column, Row, Section, Text } from "@react-email/components";
-import { formatMoney } from "@/lib/format/money";
 import { TAX_LABEL } from "@/lib/pricing/tax";
 import {
   EMAIL_COLORS,
@@ -12,6 +11,7 @@ import {
   EmailSignoff,
   EmailText,
 } from "./Layout";
+import { et } from "../locale";
 
 export interface OrderConfirmationProps {
   brandName: string;
@@ -60,45 +60,48 @@ function InfoBlock({ label, value }: { label: string; value: string }) {
 export function OrderConfirmationEmail(props: OrderConfirmationProps) {
   const { brandName, orderNumber, firstName, orderUrl, lines, totals, delivery, paymentNote } =
     props;
-  const rows: Array<readonly [string, string]> = [["Subtotal", formatMoney(totals.subtotal)]];
-  if (totals.discount > 0) rows.push(["Discounts", `−${formatMoney(totals.discount)}`]);
-  rows.push(["Shipping", totals.shipping === 0 ? "Free" : formatMoney(totals.shipping)]);
-  rows.push([TAX_LABEL, formatMoney(totals.tax)]);
-  if (totals.giftCard > 0) rows.push(["Gift card", `−${formatMoney(totals.giftCard)}`]);
-  if (totals.rewards > 0) rows.push(["Rewards", `−${formatMoney(totals.rewards)}`]);
+  const rows: Array<readonly [string, string]> = [["Subtotal", et.money(totals.subtotal)]];
+  if (totals.discount > 0) rows.push(["Discounts", `−${et.money(totals.discount)}`]);
+  rows.push(["Shipping", totals.shipping === 0 ? "Free" : et.money(totals.shipping)]);
+  rows.push([TAX_LABEL, et.money(totals.tax)]);
+  if (totals.giftCard > 0) rows.push(["Gift card", `−${et.money(totals.giftCard)}`]);
+  if (totals.rewards > 0) rows.push(["Rewards", `−${et.money(totals.rewards)}`]);
 
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`Order ${orderNumber} is confirmed. ${formatMoney(totals.total)}, ${lines.length} ${lines.length === 1 ? "item" : "items"}.`}
+      preview={`Order ${orderNumber} is confirmed. ${et.money(totals.total)}, ${lines.length} ${lines.length === 1 ? "item" : "items"}.`}
       footer="Free returns within 15 days of delivery (final sale items excluded)."
     >
-      <EmailHeading eyebrow={`Order ${orderNumber}`}>Thank you, {firstName}</EmailHeading>
+      <EmailHeading eyebrow={et("Order {orderNumber}", { orderNumber: orderNumber })}>
+        {et("Thank you, {firstName}", { firstName: firstName })}
+      </EmailHeading>
       <EmailText>
-        Your order is confirmed and we&apos;re getting it ready. We&apos;ll email you again with
-        tracking as soon as it ships.
+        {et(
+          "Your order is confirmed and we're getting it ready. We'll email you again with tracking as soon as it ships.",
+        )}
       </EmailText>
       <EmailProgress stages={["Confirmed", "Shipped", "Delivered"]} current={0} />
-      <EmailButton href={orderUrl}>View your order</EmailButton>
+      <EmailButton href={orderUrl}>{et("View your order")}</EmailButton>
 
       <EmailItems
-        title="Your order"
+        title={et("Your order")}
         items={lines.map((line) => ({
           name: line.name,
           detail: line.detail,
           quantity: line.quantity,
-          price: formatMoney(line.lineTotal),
+          price: et.money(line.lineTotal),
         }))}
       />
-      <EmailFacts rows={rows} total={["Total", formatMoney(totals.total)]} />
+      <EmailFacts rows={rows} total={["Total", et.money(totals.total)]} />
 
       <Section style={{ margin: "8px 0 0" }}>
         <Row>
           <Column style={{ paddingRight: 16, verticalAlign: "top", width: "50%" }}>
-            <InfoBlock label="Delivery" value={delivery} />
+            <InfoBlock label={et("Delivery")} value={delivery} />
           </Column>
           <Column style={{ verticalAlign: "top", width: "50%" }}>
-            <InfoBlock label="Payment" value={paymentNote} />
+            <InfoBlock label={et("Payment")} value={paymentNote} />
           </Column>
         </Row>
       </Section>

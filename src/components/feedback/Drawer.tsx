@@ -6,6 +6,7 @@ import { cva } from "class-variance-authority";
 import { CloseIcon } from "@/components/icons";
 import { IconButton, VisuallyHidden } from "@/components/primitives";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 const panelVariants = cva(
   "fixed z-50 flex flex-col bg-surface shadow-overlay outline-none focus-visible:outline-none",
@@ -13,8 +14,8 @@ const panelVariants = cva(
     variants: {
       side: {
         right:
-          "inset-y-0 right-0 h-dvh w-full max-w-md data-[state=closed]:animate-drawer-out-right data-[state=open]:animate-drawer-in-right",
-        left: "inset-y-0 left-0 h-dvh w-full max-w-sm data-[state=closed]:animate-drawer-out-left data-[state=open]:animate-drawer-in-left",
+          "inset-y-0 end-0 h-dvh w-full max-w-md data-[state=closed]:animate-drawer-out-right data-[state=open]:animate-drawer-in-right rtl:data-[state=closed]:animate-drawer-out-left rtl:data-[state=open]:animate-drawer-in-left",
+        left: "inset-y-0 start-0 h-dvh w-full max-w-sm data-[state=closed]:animate-drawer-out-left data-[state=open]:animate-drawer-in-left rtl:data-[state=closed]:animate-drawer-out-right rtl:data-[state=open]:animate-drawer-in-right",
         top: "inset-x-0 top-0 max-h-dvh w-full data-[state=closed]:animate-sheet-out-top data-[state=open]:animate-sheet-in-top",
       },
     },
@@ -51,6 +52,7 @@ export function Drawer({
   className,
   initialFocus,
 }: DrawerProps) {
+  const t = useT();
   // Panels are opened from anywhere (store-driven), not only Dialog.Trigger,
   // so remember what had focus and restore it on close.
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -85,7 +87,7 @@ export function Drawer({
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4 md:px-6">
               <Dialog.Title className="text-label">{title}</Dialog.Title>
               <Dialog.Close asChild>
-                <IconButton label="Close" icon={<CloseIcon />} className="-mr-2" />
+                <IconButton label={t("Close")} icon={<CloseIcon />} className="-me-2" />
               </Dialog.Close>
             </div>
           )}

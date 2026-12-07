@@ -1,19 +1,20 @@
 "use client";
 
 import * as Popover from "@radix-ui/react-popover";
-import NextLink from "next/link";
 import { PriceDisplay } from "@/components/commerce/PriceDisplay";
 import { ProductImage } from "@/components/commerce/ProductImage";
 import { PlusIcon } from "@/components/icons";
 import type { ListingProduct } from "@/lib/catalog/listing-types";
+import { Link as NextLink, useT } from "@/i18n/client";
 
 /** Shoppable point on a lookbook image; opens a mini product card. */
 export function Hotspot({ product, x, y }: { product: ListingProduct; x: number; y: number }) {
+  const t = useT();
   const color = product.colors[0];
   return (
     <Popover.Root>
       <Popover.Trigger
-        aria-label={`Shop ${product.name}`}
+        aria-label={t("Shop {name}", { name: product.name })}
         style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
         className="absolute flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-ink shadow-overlay transition-transform duration-fast hover:scale-110 data-[state=open]:bg-ink data-[state=open]:text-surface"
       >
@@ -44,7 +45,7 @@ export function Hotspot({ product, x, y }: { product: ListingProduct; x: number;
               href={`/product/${product.slug}`}
               className="mt-1 text-label underline underline-offset-4"
             >
-              Shop now
+              {t("Shop now")}
             </NextLink>
           </span>
           <Popover.Arrow className="fill-surface" />

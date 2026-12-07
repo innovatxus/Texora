@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ProductImage } from "@/components/commerce/ProductImage";
 import { Modal } from "@/components/feedback/Modal";
@@ -8,6 +7,7 @@ import { OPEN_CONSENT_EVENT, parseConsent } from "@/lib/consent";
 import { useClientCookie } from "@/lib/storage/hooks";
 import { signupSeenItem } from "@/lib/storage/items";
 import { NewsletterForm } from "./NewsletterForm";
+import { usePathname, useT } from "@/i18n/client";
 
 const FREQUENCY_DAYS = 14;
 const DELAY_MS = 20_000;
@@ -25,6 +25,7 @@ const markSeen = () => signupSeenItem.write(Date.now());
 
 /** Delayed email signup: after 20s or half-page scroll, once per 14 days, after consent. */
 export function SignupModal() {
+  const t = useT();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   // The modal waits until the visitor has answered the cookie banner.
@@ -65,8 +66,8 @@ export function SignupModal() {
     <Modal
       open={open && !suppressed}
       onOpenChange={setOpen}
-      title="15% off your first order"
-      description="Join our list for new arrivals, early sale access and a welcome code."
+      title={t("15% off your first order")}
+      description={t("Join our list for new arrivals, early sale access and a welcome code.")}
       aside={
         <span className="relative block h-full min-h-80">
           <ProductImage

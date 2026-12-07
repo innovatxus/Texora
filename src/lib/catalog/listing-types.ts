@@ -51,4 +51,6 @@ export interface ListingProduct {
   storesInStock: string[];
   /** The merchant shop selling it; absent for Texora's own catalog. */
   shop?: { id: string; slug: string; name: string };
+  /** Arabic name and colour names, swapped in on Arabic pages (catalog/localize.ts). */
+  ar?: { name: string; colors: Record<string, string> };
 }

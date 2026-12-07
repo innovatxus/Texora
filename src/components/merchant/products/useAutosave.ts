@@ -1,6 +1,7 @@
 "use client";
 
-import { LOCALE, TIME_ZONE } from "@/config/locale";
+import { TIME_ZONE } from "@/config/locale";
+import { createTranslator, type Translator } from "@/i18n/translate";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { saveProductDraftAction } from "@/lib/merchant/actions/products";
 import type { DraftSummary, ProductDraftData } from "@/lib/validation/merchant";
@@ -13,30 +14,29 @@ export type SaveState =
   | { kind: "error"; message: string }
   | { kind: "conflict"; message: string };
 
+/** English unless the editor passes its translator. */
+const ENGLISH = createTranslator("en", {});
+
 /** "10:42" in the merchant's clock. */
-export function clock(date: Date): string {
-  return date.toLocaleTimeString(LOCALE, {
-    timeZone: TIME_ZONE,
-    hour: "numeric",
-    minute: "2-digit",
-  });
+export function clock(date: Date, t: Translator = ENGLISH): string {
+  return t.date(date, { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit" });
 }
 
 /** The status line text (journey §9). */
-export function saveStateLabel(state: SaveState, dirty: boolean): string {
+export function saveStateLabel(state: SaveState, dirty: boolean, t: Translator = ENGLISH): string {
   switch (state.kind) {
     case "saving":
-      return "Saving…";
+      return t("Saving…");
     case "saved":
-      return dirty ? "Unsaved changes" : `Saved ${clock(state.at)}`;
+      return dirty ? t("Unsaved changes") : t("Saved {time}", { time: clock(state.at, t) });
     case "offline":
-      return "Offline — changes will sync";
+      return t("Offline — changes will sync");
     case "error":
-      return "Couldn't save — retrying";
+      return t("Couldn't save — retrying");
     case "conflict":
-      return state.message;
+      return t(state.message);
     case "idle":
-      return dirty ? "Unsaved changes" : "All changes saved";
+      return dirty ? t("Unsaved changes") : t("All changes saved");
   }
 }
 

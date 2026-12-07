@@ -1,7 +1,6 @@
 "use client";
 
 import { governorateName } from "@/config/locale";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FormMessage } from "@/components/merchant/forms/ErrorSummary";
 import { Badge, Button, ButtonLink } from "@/components/primitives";
@@ -10,6 +9,7 @@ import { saveLocationAction, updateLocationAction } from "@/lib/merchant/actions
 import type { MerchantLocation } from "@/lib/validation/merchant";
 import type { FormMode } from "@/components/merchant/forms/StepFooter";
 import { LocationForm } from "./LocationForm";
+import { useRouter, useT } from "@/i18n/client";
 
 const REVIEW_PATH = "/merchant/onboarding/review";
 const TYPE_LABELS = Object.fromEntries(LOCATION_TYPES.map((t) => [t.value, t.label]));
@@ -28,6 +28,7 @@ export function LocationsManager({
   shopId: string;
   locations: readonly MerchantLocation[];
 }) {
+  const t = useT();
   const router = useRouter();
   const [editing, setEditing] = useState<string | "new" | null>(
     locations.length === 0 ? "new" : null,
@@ -96,7 +97,10 @@ export function LocationsManager({
         router.push(REVIEW_PATH);
         return;
       }
-      setMessage({ tone: "success", text: `Orders now ship from ${location.name}.` });
+      setMessage({
+        tone: "success",
+        text: t("Orders now ship from {name}.", { name: location.name }),
+      });
       router.refresh();
     });
 
@@ -104,7 +108,7 @@ export function LocationsManager({
     <div className="flex flex-col gap-6">
       {locations.length === 0 && editing !== "new" && (
         <p className="text-ink-soft">
-          Add where you ship from. Shoppers see retail stores on your shop page.
+          {t("Add where you ship from. Shoppers see retail stores on your shop page.")}
         </p>
       )}
       {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
@@ -129,19 +133,19 @@ export function LocationsManager({
                 <div>
                   <h3 className="flex flex-wrap items-center gap-2 text-lg font-medium">
                     {location.name}
-                    {location.isPrimary && <Badge>Primary</Badge>}
+                    {location.isPrimary && <Badge>{t("Primary")}</Badge>}
                   </h3>
                   <p className="text-sm text-ink-soft">
-                    {location.types.map((t) => TYPE_LABELS[t]).join(" · ")} ·{" "}
-                    {location.address.city}, {governorateName(location.address.region)}
+                    {location.types.map((type) => t(TYPE_LABELS[type])).join(" · ")} ·{" "}
+                    {location.address.city}, {t(governorateName(location.address.region))}
                   </p>
                 </div>
               </div>
               {shipFrom === 0 && (
                 <div className="flex flex-wrap items-center gap-3 bg-surface-muted p-3 text-sm">
-                  <span>Orders need a place to ship from. Do they ship from here?</span>
+                  <span>{t("Orders need a place to ship from. Do they ship from here?")}</span>
                   <Button type="button" disabled={pending} onClick={() => shipFromHere(location)}>
-                    Ship orders from here
+                    {t("Ship orders from here")}
                   </Button>
                 </div>
               )}
@@ -151,7 +155,8 @@ export function LocationsManager({
                   className="min-h-11 underline underline-offset-4"
                   onClick={() => setEditing(location.id)}
                 >
-                  Edit<span className="sr-only"> {location.name}</span>
+                  {t("Edit")}
+                  <span className="sr-only"> {location.name}</span>
                 </button>
                 <button
                   type="button"
@@ -159,7 +164,8 @@ export function LocationsManager({
                   className="min-h-11 underline underline-offset-4 disabled:text-ink-subtle disabled:no-underline"
                   onClick={() => run(location.id, "up", `${location.name} moved up.`)}
                 >
-                  Move up<span className="sr-only"> {location.name}</span>
+                  {t("Move up")}
+                  <span className="sr-only"> {location.name}</span>
                 </button>
                 <button
                   type="button"
@@ -167,7 +173,8 @@ export function LocationsManager({
                   className="min-h-11 underline underline-offset-4 disabled:text-ink-subtle disabled:no-underline"
                   onClick={() => run(location.id, "down", `${location.name} moved down.`)}
                 >
-                  Move down<span className="sr-only"> {location.name}</span>
+                  {t("Move down")}
+                  <span className="sr-only"> {location.name}</span>
                 </button>
                 {!location.isPrimary && (
                   <button
@@ -178,7 +185,8 @@ export function LocationsManager({
                       run(location.id, "primary", `${location.name} is now your primary location.`)
                     }
                   >
-                    Set as primary<span className="sr-only"> ({location.name})</span>
+                    {t("Set as primary")}
+                    <span className="sr-only"> ({location.name})</span>
                   </button>
                 )}
                 <button
@@ -195,7 +203,8 @@ export function LocationsManager({
                     }
                   }}
                 >
-                  Archive<span className="sr-only"> {location.name}</span>
+                  {t("Archive")}
+                  <span className="sr-only"> {location.name}</span>
                 </button>
               </div>
             </li>
@@ -212,7 +221,7 @@ export function LocationsManager({
           className="self-start"
           onClick={() => setEditing("new")}
         >
-          Add a location
+          {t("Add a location")}
         </Button>
       ) : (
         <button
@@ -220,22 +229,22 @@ export function LocationsManager({
           className="min-h-11 self-start text-sm underline underline-offset-4"
           onClick={() => setEditing("new")}
         >
-          Add another location
+          {t("Add another location")}
         </button>
       )}
 
       {mode === "onboarding" && (
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
           <ButtonLink href="/merchant/onboarding/contact" variant="tertiary">
-            Back
+            {t("Back")}
           </ButtonLink>
           {shipFrom > 0 ? (
-            <ButtonLink href={REVIEW_PATH}>Continue to review</ButtonLink>
+            <ButtonLink href={REVIEW_PATH}>{t("Continue to review")}</ButtonLink>
           ) : (
             <p className="text-sm text-ink-soft">
               {locations.length > 0
-                ? "Choose a location orders ship from to continue."
-                : "Add a location orders ship from to continue."}
+                ? t("Choose a location orders ship from to continue.")
+                : t("Add a location orders ship from to continue.")}
             </p>
           )}
         </div>

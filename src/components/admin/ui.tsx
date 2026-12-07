@@ -1,6 +1,6 @@
-import NextLink from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { Link as NextLink } from "@/i18n/client";
 
 /**
  * Back office building blocks. Same tokens as the storefront, in the denser
@@ -123,14 +123,14 @@ export function DataTable<T>({
       <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-line text-left text-xs text-ink-subtle">
+          <tr className="border-b border-line text-start text-xs text-ink-subtle">
             {columns.map((c) => (
               <th
                 key={c.header}
                 scope="col"
                 className={cn(
                   "px-3 py-2 font-medium whitespace-nowrap",
-                  c.align === "right" && "text-right",
+                  c.align === "right" && "text-end",
                 )}
               >
                 {c.header}
@@ -146,7 +146,7 @@ export function DataTable<T>({
                   key={c.header}
                   className={cn(
                     "px-3 py-2 align-top",
-                    c.align === "right" && "text-right tabular-nums",
+                    c.align === "right" && "text-end tabular-nums",
                     c.className,
                   )}
                 >

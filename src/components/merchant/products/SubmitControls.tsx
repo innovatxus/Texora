@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Modal } from "@/components/feedback/Modal";
 import { Button, ButtonLink } from "@/components/primitives";
@@ -13,6 +12,8 @@ import type { ProductStatus } from "@/lib/validation/catalog";
 import type { ProductDraftData } from "@/lib/validation/merchant";
 import { productFacts } from "./AiSuggest";
 import type { DraftUpdate } from "./types";
+import { useRouter, useT } from "@/i18n/client";
+import { problemText } from "@/lib/merchant/problem-text";
 
 /** What the merchant is told after submitting, by the product's new status. */
 const DONE: Partial<Record<ProductStatus, { title: string; text: string }>> = {
@@ -68,6 +69,7 @@ export function SubmitControls({
   dirty: boolean;
   saveNow: () => Promise<boolean>;
 }) {
+  const t = useT();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [problems, setProblems] = useState<PublishProblem[] | null>(null);
@@ -82,7 +84,7 @@ export function SubmitControls({
 
   const submit = async () => {
     setPending(true);
-    setMessage(data.name.trim() ? "Checking your search details with AI…" : null);
+    setMessage(data.name.trim() ? t("Checking your search details with AI…") : null);
     if (data.name.trim()) {
       const ai = await suggestProductSeoAction({
         productId,
@@ -110,7 +112,7 @@ export function SubmitControls({
     setMessage(null);
     if (dirty && !(await saveNow())) {
       setPending(false);
-      setMessage("Save your changes first.");
+      setMessage(t("Save your changes first."));
       return;
     }
     const result = await submitProductAction({ productId });
@@ -158,7 +160,7 @@ export function SubmitControls({
     setPending(true);
     const result = await unpublishProductAction({ productId });
     setPending(false);
-    setMessage(result.ok ? "Unpublished. It's a draft again." : result.error.message);
+    setMessage(result.ok ? t("Unpublished. It's a draft again.") : result.error.message);
     if (result.ok) router.refresh();
   };
 
@@ -176,7 +178,7 @@ export function SubmitControls({
           onClick={() => void unpublish()}
           disabled={pending}
         >
-          Unpublish
+          {t("Unpublish")}
         </Button>
       )}
       {canSubmit && (
@@ -188,8 +190,10 @@ export function SubmitControls({
         <Modal
           open
           onOpenChange={(open) => !open && setSeoReview(null)}
-          title="Search details checked by AI"
-          description="We corrected how this product shows in search. Check them before you submit."
+          title={t("Search details checked by AI")}
+          description={t(
+            "We corrected how this product shows in search. Check them before you submit.",
+          )}
         >
           <dl className="flex flex-col gap-4 text-sm">
             {(
@@ -204,7 +208,9 @@ export function SubmitControls({
                 <dd className="border border-line bg-brand-tint p-3 text-ink">{after}</dd>
                 {!same(before, after) && (
                   <dd className="text-ink-soft">
-                    {before.trim() ? `Yours: ${before}` : "You hadn't filled this in."}
+                    {before.trim()
+                      ? t("Yours: {before}", { before: before })
+                      : t("You hadn't filled this in.")}
                   </dd>
                 )}
               </div>
@@ -212,7 +218,7 @@ export function SubmitControls({
           </dl>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button type="button" onClick={() => acceptAiSeo(seoReview)}>
-              Use these and {label.toLowerCase()}
+              {t("Use these and {toLowerCase}", { toLowerCase: label.toLowerCase() })}
             </Button>
             <Button
               type="button"
@@ -222,7 +228,7 @@ export function SubmitControls({
                 void send();
               }}
             >
-              Keep mine and {label.toLowerCase()}
+              {t("Keep mine and {toLowerCase}", { toLowerCase: label.toLowerCase() })}
             </Button>
           </div>
         </Modal>
@@ -232,13 +238,13 @@ export function SubmitControls({
           open
           onOpenChange={(open) => !open && setDone(null)}
           title={`${DONE[done]?.title ?? "Saved"}${data.name.trim() ? `: ${data.name.trim()}` : ""}`}
-          description={DONE[done]?.text ?? "Your product is saved."}
+          description={DONE[done]?.text ?? t("Your product is saved.")}
         >
-          <p className="text-sm text-ink-soft">What would you like to do next?</p>
+          <p className="text-sm text-ink-soft">{t("What would you like to do next?")}</p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <ButtonLink href="/merchant/products/new">Add a new product</ButtonLink>
+            <ButtonLink href="/merchant/products/new">{t("Add a new product")}</ButtonLink>
             <ButtonLink href="/merchant" variant="secondary">
-              Back to my store
+              {t("Back to my store")}
             </ButtonLink>
           </div>
           <div className="mt-4 flex flex-wrap gap-x-5 text-sm">
@@ -246,14 +252,14 @@ export function SubmitControls({
               href={`/merchant/products?submitted=${encodeURIComponent(productId)}`}
               className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
-              See all my products
+              {t("See all my products")}
             </a>
             <button
               type="button"
               onClick={() => setDone(null)}
               className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
-              Stay on this product
+              {t("Stay on this product")}
             </button>
           </div>
         </Modal>
@@ -262,10 +268,10 @@ export function SubmitControls({
         <Modal
           open
           onOpenChange={(open) => !open && setProblems(null)}
-          title="Before this can go live"
-          description="Fix these, then submit again."
+          title={t("Before this can go live")}
+          description={t("Fix these, then submit again.")}
         >
-          <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
+          <ul className="flex list-disc flex-col gap-2 ps-5 text-sm">
             {problems.map((p) => (
               <li key={p.message}>
                 {p.field ? (
@@ -274,10 +280,10 @@ export function SubmitControls({
                     onClick={() => setProblems(null)}
                     className="underline underline-offset-4"
                   >
-                    {p.message}
+                    {problemText(t, p.message)}
                   </a>
                 ) : (
-                  p.message
+                  problemText(t, p.message)
                 )}
               </li>
             ))}

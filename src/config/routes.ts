@@ -1,7 +1,7 @@
 import { DEPARTMENTS } from "@/lib/validation/common";
 
 /**
- * Top-level route folders that exist under src/app (any route group).
+ * Top-level route folders under src/app and src/app/[lang] (any route group).
  * The proxy answers 404 for any other first path segment, because with
  * Partial Prerendering a dynamic route's fallback shell would otherwise be
  * served with status 200. routes.test.ts keeps this list in sync with src/app.
@@ -23,6 +23,7 @@ export const STATIC_TOP_LEVEL_ROUTES = [
   "notifications",
   "order-confirmation",
   "orders",
+  "page-not-found",
   "product",
   "sale",
   "search",

@@ -1,8 +1,10 @@
-import { LOCALE, TIME_ZONE } from "@/config/locale";
+import { TIME_ZONE } from "@/config/locale";
 import "server-only";
 import { randomInt } from "node:crypto";
 import { createElement } from "react";
 import { brand } from "@/config/brand";
+import { localizePath, type Locale } from "@/i18n/config";
+import { emailTranslator } from "@/lib/email/locale";
 import { ActionError } from "@/lib/actions/run-action";
 import { getStore } from "@/lib/data/catalog-structure";
 import { getReturn } from "@/lib/data/returns";
@@ -27,16 +29,19 @@ export interface ReturnRequest {
   refundTo: "original" | "store_credit";
 }
 
-const dateFormat = new Intl.DateTimeFormat(LOCALE, {
+const dateFormat: Intl.DateTimeFormatOptions = {
   timeZone: TIME_ZONE,
   month: "long",
   day: "numeric",
   year: "numeric",
-});
+};
 
 /** Signed link to a return's page. */
-export function returnPageUrl(orderId: string, returnId: string): string {
-  const url = new URL(`/orders/${orderId}/returns/${returnId}`, clientEnv.NEXT_PUBLIC_SITE_URL);
+export function returnPageUrl(orderId: string, returnId: string, locale: Locale = "en"): string {
+  const url = new URL(
+    localizePath(`/orders/${orderId}/returns/${returnId}`, locale),
+    clientEnv.NEXT_PUBLIC_SITE_URL,
+  );
   url.searchParams.set("t", orderAccessToken(orderId));
   return url.toString();
 }
@@ -113,6 +118,7 @@ export async function requestReturn(
       orderNumber: order.number,
       userId: order.userId,
       email: order.email,
+      ...(order.locale ? { locale: order.locale } : {}),
       lines: lines.map((l) => ({
         sku: l.sku,
         quantity: l.quantity,
@@ -164,16 +170,19 @@ export async function sendReturnInstructions(returnId: string): Promise<void> {
   qrUrl.searchParams.set("t", orderAccessToken(record.orderId));
   const deadline = new Date(record.createdAt.getTime() + 14 * 24 * 60 * 60 * 1000);
 
+  const locale: Locale = record.locale ?? "en";
+  const t = emailTranslator(locale);
   await sendEmail({
     to: record.email,
-    subject: `Your ${brand.name} return ${record.number}`,
+    subject: t("Your {brand} return {number}", { brand: brand.name, number: record.number }),
+    locale,
     kind: "return_instructions",
     ref: record.id,
     template: createElement(ReturnInstructionsEmail, {
       brandName: brand.name,
       returnNumber: record.number,
       orderNumber: record.orderNumber,
-      returnUrl: returnPageUrl(record.orderId, record.id),
+      returnUrl: returnPageUrl(record.orderId, record.id, locale),
       method: record.method,
       ...(store ? { storeName: store.name } : {}),
       qrImageUrl: qrUrl.toString(),
@@ -181,13 +190,18 @@ export async function sendReturnInstructions(returnId: string): Promise<void> {
         const line = orderLines.find((o) => o.sku === l.sku);
         return {
           name: line?.name ?? l.sku,
-          detail: line ? `${line.colorName} · Size ${line.size.replace("x", " × ")}` : "",
+          detail: line
+            ? t("{colour} · Size {size}", {
+                colour: t(line.colorName),
+                size: line.size.replace("x", " × "),
+              })
+            : "",
           quantity: l.quantity,
         };
       }),
       refundEstimate: record.refundEstimate,
       refundTo: record.refundTo,
-      deadline: dateFormat.format(deadline),
+      deadline: t.date(deadline, dateFormat),
     }),
   });
 }

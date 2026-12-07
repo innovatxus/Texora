@@ -110,7 +110,17 @@ export async function saveDraft(
 ): Promise<{ version: number; summary: DraftSummary }> {
   const current = await getOwnedDraftRecord(actor, productId);
   // Search keywords are written only by the AI (product-keywords.ts), so the editor can't change them.
-  const data = { ...parseData(rawData), searchKeywords: current.parsed.searchKeywords };
+  // The Arabic text is the AI's (product-translation.ts) until the merchant edits it: an editor
+  // opened before the AI wrote it never wipes it.
+  const incoming = parseData(rawData);
+  const arabic = incoming.translations?.ar?.editedByMerchant
+    ? incoming.translations
+    : current.parsed.translations;
+  const data = {
+    ...incoming,
+    searchKeywords: current.parsed.searchKeywords,
+    ...(arabic ? { translations: arabic } : {}),
+  };
   const shop = await editableShop(actor, current.shopId);
   if (current.status === "archived") {
     throw new ActionError("conflict", "This product is archived. Restore it to make changes.");

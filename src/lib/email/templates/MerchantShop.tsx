@@ -8,6 +8,7 @@ import {
   EmailReasons,
   EmailText,
 } from "./Layout";
+import { et } from "../locale";
 
 const SHOP_STAGES = ["Submitted", "In review", "Live"] as const;
 
@@ -27,16 +28,19 @@ export function ShopSubmittedEmail({
       brandName={brandName}
       preview={`We've received ${shopName}. We usually reply within 1 business day.`}
     >
-      <EmailHeading eyebrow="Shop submitted">We&apos;ve received {shopName}</EmailHeading>
+      <EmailHeading eyebrow={et("Shop submitted")}>
+        {et("We've received {shopName}", { shopName: shopName })}
+      </EmailHeading>
       <EmailText>
-        Thank you for submitting your shop. Our merchant team is reviewing it now, and we usually
-        reply within 1 business day.
+        {et(
+          "Thank you for submitting your shop. Our merchant team is reviewing it now, and we usually reply within 1 business day.",
+        )}
       </EmailText>
       <EmailProgress stages={SHOP_STAGES} current={1} />
-      <EmailNotice title="Keep going in the meantime">
-        Add your products now; they go live as soon as your shop is approved.
+      <EmailNotice title={et("Keep going in the meantime")}>
+        {et("Add your products now; they go live as soon as your shop is approved.")}
       </EmailNotice>
-      <EmailButton href={link}>Go to your dashboard</EmailButton>
+      <EmailButton href={link}>{et("Go to your dashboard")}</EmailButton>
     </EmailLayout>
   );
 }
@@ -59,9 +63,9 @@ export function ShopReviewRequestEmail({
       brandName={brandName}
       preview={`${shopName} is waiting for review.`}
     >
-      <EmailHeading eyebrow="Review queue">A shop is waiting for review</EmailHeading>
+      <EmailHeading eyebrow={et("Review queue")}>{et("A shop is waiting for review")}</EmailHeading>
       <EmailText>
-        A merchant has submitted their shop. Merchants expect a reply within 1 business day.
+        {et("A merchant has submitted their shop. Merchants expect a reply within 1 business day.")}
       </EmailText>
       <EmailFacts
         rows={[
@@ -69,7 +73,7 @@ export function ShopReviewRequestEmail({
           ["Merchant", merchantEmail],
         ]}
       />
-      <EmailButton href={link}>Review the shop</EmailButton>
+      <EmailButton href={link}>{et("Review the shop")}</EmailButton>
     </EmailLayout>
   );
 }
@@ -102,42 +106,50 @@ export function ShopDecisionEmail({
     }
   > = {
     approved: {
-      eyebrow: "Shop approved",
-      heading: "Your shop is live",
-      body: `Congratulations: ${shopName} is now live on ${brandName}. Products you publish appear in search and on your shop page.`,
+      eyebrow: et("Shop approved"),
+      heading: et("Your shop is live"),
+      body: et(
+        "Congratulations: {shopName} is now live on {brandName}. Products you publish appear in search and on your shop page.",
+        { shopName: shopName, brandName: brandName },
+      ),
       tone: "success",
-      cta: "Add a product",
+      cta: et("Add a product"),
     },
     changes_requested: {
-      eyebrow: "Changes needed",
-      heading: "A few changes before your shop goes live",
-      body: `We've reviewed ${shopName} and it's nearly there. Make these changes and submit it again:`,
+      eyebrow: et("Changes needed"),
+      heading: et("A few changes before your shop goes live"),
+      body: et(
+        "We've reviewed {shopName} and it's nearly there. Make these changes and submit it again:",
+        { shopName: shopName },
+      ),
       reasonsTitle: "What to change",
       tone: "warning",
-      cta: "Make changes",
+      cta: et("Make changes"),
     },
     rejected: {
-      eyebrow: "Review decision",
-      heading: "We can't approve your shop yet",
-      body: `We've reviewed ${shopName} and can't approve it as it is.`,
+      eyebrow: et("Review decision"),
+      heading: et("We can't approve your shop yet"),
+      body: et("We've reviewed {shopName} and can't approve it as it is.", { shopName: shopName }),
       reasonsTitle: "Why",
       tone: "danger",
-      cta: "Go to your dashboard",
+      cta: et("Go to your dashboard"),
     },
     suspended: {
-      eyebrow: "Shop paused",
-      heading: "Your shop has been paused",
-      body: `${shopName} is hidden from shoppers for now.`,
+      eyebrow: et("Shop paused"),
+      heading: et("Your shop has been paused"),
+      body: et("{shopName} is hidden from shoppers for now.", { shopName: shopName }),
       reasonsTitle: "Reason",
       tone: "danger",
-      cta: "Go to your dashboard",
+      cta: et("Go to your dashboard"),
     },
     reinstated: {
-      eyebrow: "Shop reinstated",
-      heading: "Your shop is live again",
-      body: `${shopName} is visible to shoppers again. Thank you for working with us.`,
+      eyebrow: et("Shop reinstated"),
+      heading: et("Your shop is live again"),
+      body: et("{shopName} is visible to shoppers again. Thank you for working with us.", {
+        shopName: shopName,
+      }),
       tone: "success",
-      cta: "Go to your dashboard",
+      cta: et("Go to your dashboard"),
     },
   };
   const c = copy[decision];
@@ -152,7 +164,7 @@ export function ShopDecisionEmail({
       <EmailHeading eyebrow={c.eyebrow}>{c.heading}</EmailHeading>
       <EmailText>{c.body}</EmailText>
       {live && <EmailProgress stages={SHOP_STAGES} current={2} />}
-      <EmailReasons title={c.reasonsTitle ?? "Notes"} reasons={reasons} tone={c.tone} />
+      <EmailReasons title={c.reasonsTitle ?? et("Notes")} reasons={reasons} tone={c.tone} />
       <EmailButton href={link}>{c.cta}</EmailButton>
     </EmailLayout>
   );

@@ -16,23 +16,25 @@ import {
   entriesIn,
   type ThirdParty,
 } from "@/lib/storage/registry";
+import { useT } from "@/i18n/client";
 
 /** Where the full cookie list lives. */
 export const COOKIE_POLICY_PATH = "/help/cookies";
 
 function EntryList({ entries }: { entries: ReturnType<typeof entriesIn> }) {
+  const t = useT();
   if (entries.length === 0) {
-    return <p className="text-sm text-ink-soft">Nothing in this category is in use yet.</p>;
+    return <p className="text-sm text-ink-soft">{t("Nothing in this category is in use yet.")}</p>;
   }
   return (
     <ul className="flex flex-col gap-4">
       {entries.map((entry) => (
         <li key={`${entry.kind}:${entry.name}`}>
           <p className="font-mono text-xs text-ink">{entry.name}</p>
-          <p className="mt-1">{entry.purpose}</p>
+          <p className="mt-1">{t(entry.purpose)}</p>
           <p className="mt-1 text-xs text-ink-subtle">
-            {entry.kind === "cookie" ? "Cookie" : "Stored in your browser"} · {entry.provider} ·{" "}
-            {describeLifetime(entry.maxAgeSeconds)}
+            {entry.kind === "cookie" ? t("Cookie") : t("Stored in your browser")} · {entry.provider}{" "}
+            · {describeLifetime(entry.maxAgeSeconds, t)}
           </p>
         </li>
       ))}
@@ -53,6 +55,7 @@ export function ConsentBanner({
   /** Connected third-party scripts, whose cookies are listed too. */
   thirdParties?: readonly ThirdParty[];
 }) {
+  const t = useT();
   const { ready, record } = useConsent();
   // Unknown on the server: render nothing until the client knows.
   const decided = !ready || record !== null;
@@ -82,15 +85,15 @@ export function ConsentBanner({
     <>
       {!decided && (
         <section
-          aria-label="Cookie consent"
+          aria-label={t("Cookie consent")}
           className="fixed inset-x-0 bottom-0 z-40 animate-fade-in border-t border-line bg-surface shadow-overlay"
         >
           <div className="container-page flex flex-col gap-4 py-5 lg:flex-row lg:items-center lg:justify-between">
             <p className="max-w-3xl text-sm text-ink-soft">
-              We use necessary cookies to run the site. With your permission we&apos;d also use
-              cookies to remember your settings, personalise what you see, measure how the site is
-              used and show you relevant offers. Nothing optional is used until you choose.{" "}
-              <Link href={COOKIE_POLICY_PATH}>Cookie policy</Link>
+              {t(
+                "We use necessary cookies to run the site. With your permission we'd also use cookies to remember your settings, personalise what you see, measure how the site is used and show you relevant offers. Nothing optional is used until you choose.",
+              )}{" "}
+              <Link href={COOKIE_POLICY_PATH}>{t("Cookie policy")}</Link>
             </p>
             <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
               <Button
@@ -99,13 +102,13 @@ export function ConsentBanner({
                 onClick={openSettings}
                 className="col-span-2 sm:order-first"
               >
-                Customise
+                {t("Customise")}
               </Button>
               <Button size="sm" onClick={() => save(ALL_DENIED, "banner")}>
-                Reject all
+                {t("Reject all")}
               </Button>
               <Button size="sm" onClick={() => save(ALL_GRANTED, "banner")}>
-                Accept all
+                {t("Accept all")}
               </Button>
             </div>
           </div>
@@ -115,8 +118,10 @@ export function ConsentBanner({
       <Modal
         open={customising}
         onOpenChange={setCustomising}
-        title="Cookie settings"
-        description="Choose which optional cookies we may use. You can change this at any time from “Cookie settings” in the footer."
+        title={t("Cookie settings")}
+        description={t(
+          "Choose which optional cookies we may use. You can change this at any time from “Cookie settings” in the footer.",
+        )}
       >
         <div className="flex flex-col">
           {CONSENT_CATEGORIES.map((category) => {
@@ -129,7 +134,10 @@ export function ConsentBanner({
                   label={CATEGORY_INFO[category].label}
                   hint={
                     blocked
-                      ? `${CATEGORY_INFO[category].description} Off because your browser sends a Global Privacy Control signal.`
+                      ? t(
+                          "{description} Off because your browser sends a Global Privacy Control signal.",
+                          { description: CATEGORY_INFO[category].description },
+                        )
                       : CATEGORY_INFO[category].description
                   }
                   checked={necessary || (!blocked && choices[category])}
@@ -155,21 +163,21 @@ export function ConsentBanner({
             );
           })}
           <p className="mt-5 text-sm text-ink-soft">
-            Full details are in our{" "}
+            {t("Full details are in our")}{" "}
             <Link href={COOKIE_POLICY_PATH} onClick={() => setCustomising(false)}>
-              cookie policy
+              {t("cookie policy")}
             </Link>
             .
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button onClick={() => save(withPrivacySignal(choices, gpc), "preferences")}>
-              Save my choices
+              {t("Save my choices")}
             </Button>
             <Button variant="secondary" onClick={() => save(ALL_DENIED, "preferences")}>
-              Reject all
+              {t("Reject all")}
             </Button>
             <Button variant="secondary" onClick={() => save(ALL_GRANTED, "preferences")}>
-              Accept all
+              {t("Accept all")}
             </Button>
           </div>
         </div>

@@ -1,6 +1,6 @@
-import NextLink from "next/link";
 import { brand } from "@/config/brand";
 import { cn } from "@/lib/utils/cn";
+import { Link as NextLink, T } from "@/i18n/client";
 
 /** Self-drawn wordmark: the display serif, widely tracked. */
 export function Logo({ compact = false, className }: { compact?: boolean; className?: string }) {
@@ -24,9 +24,9 @@ export function SkipLink() {
   return (
     <a
       href="#main"
-      className="sr-only z-[60] bg-ink px-4 py-3 text-label text-surface focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      className="sr-only z-[60] bg-ink px-4 py-3 text-label text-surface focus:not-sr-only focus:fixed focus:start-2 focus:top-2"
     >
-      Skip to content
+      <T>{"Skip to content"}</T>
     </a>
   );
 }

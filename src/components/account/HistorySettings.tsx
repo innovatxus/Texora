@@ -1,11 +1,9 @@
 "use client";
 
-import NextLink from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormMessage } from "@/components/merchant/forms/ErrorSummary";
 import { Button } from "@/components/primitives";
-import { LOCALE, TIME_ZONE } from "@/config/locale";
+import { TIME_ZONE } from "@/config/locale";
 import { ALL_DENIED } from "@/lib/consent";
 import { clearHistory } from "@/lib/history/client";
 import { HISTORY_MAX_AGE_DAYS, searchHref, type HistoryType } from "@/lib/history/entries";
@@ -13,12 +11,13 @@ import type { ClientHistory } from "@/lib/history/service";
 import { useConsent } from "@/lib/storage/hooks";
 import { pickChoices } from "@/lib/storage/consent-record";
 import { saveConsent } from "@/lib/storage/save-consent";
+import { Link as NextLink, useRouter, useT } from "@/i18n/client";
 
-const dateFormat = new Intl.DateTimeFormat(LOCALE, {
+const dateFormat: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "short",
   timeZone: TIME_ZONE,
-});
+};
 
 function HistoryList({
   id,
@@ -35,6 +34,7 @@ function HistoryList({
   onClear: () => void;
   pending: boolean;
 }) {
+  const t = useT();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3 border-t border-line pt-5">
       <div className="flex items-center justify-between gap-4">
@@ -43,7 +43,8 @@ function HistoryList({
         </h3>
         {items.length > 0 && (
           <Button variant="tertiary" size="sm" onClick={onClear} loading={pending}>
-            Clear<span className="sr-only"> {title.toLowerCase()}</span>
+            {t("Clear")}
+            <span className="sr-only"> {title.toLowerCase()}</span>
           </Button>
         )}
       </div>
@@ -54,13 +55,13 @@ function HistoryList({
           {items.map((item) => (
             <li key={item.key} className="flex items-baseline justify-between gap-4 text-sm">
               <NextLink href={item.href} className="min-w-0 truncate hover:underline">
-                {item.label}
+                {t(item.label)}
               </NextLink>
               <time
                 dateTime={new Date(item.at).toISOString()}
                 className="shrink-0 text-ink-subtle tabular-nums"
               >
-                {dateFormat.format(item.at)}
+                {t.date(item.at, dateFormat)}
               </time>
             </li>
           ))}
@@ -75,6 +76,7 @@ function HistoryList({
  * clear each kind, clear everything and switch personalisation off or on.
  */
 export function HistorySettings({ history }: { history: ClientHistory }) {
+  const t = useT();
   const router = useRouter();
   const { ready, record, granted } = useConsent();
   const on = granted("personalization");
@@ -88,8 +90,8 @@ export function HistorySettings({ history }: { history: ClientHistory }) {
     setPending(null);
     setStatus(
       ok
-        ? { tone: "success", text: type ? "Cleared." : "All your history has been deleted." }
-        : { tone: "error", text: "We couldn't clear your history. Please try again." },
+        ? { tone: "success", text: type ? t("Cleared.") : t("All your history has been deleted.") }
+        : { tone: "error", text: t("We couldn't clear your history. Please try again.") },
     );
     router.refresh();
   };
@@ -102,8 +104,8 @@ export function HistorySettings({ history }: { history: ClientHistory }) {
     setStatus({
       tone: "success",
       text: on
-        ? "Personalisation is off, and your history has been deleted."
-        : "Personalisation is on.",
+        ? t("Personalisation is off, and your history has been deleted.")
+        : t("Personalisation is on."),
     });
     router.refresh();
   };
@@ -116,8 +118,8 @@ export function HistorySettings({ history }: { history: ClientHistory }) {
   }> = [
     {
       type: "product",
-      title: "Products you've viewed",
-      empty: "No products yet.",
+      title: t("Products you've viewed"),
+      empty: t("No products yet."),
       items: history.products.map((p) => ({
         key: p.productId,
         href: `/product/${p.slug}`,
@@ -127,8 +129,8 @@ export function HistorySettings({ history }: { history: ClientHistory }) {
     },
     {
       type: "search",
-      title: "Searches",
-      empty: "No searches yet.",
+      title: t("Searches"),
+      empty: t("No searches yet."),
       items: history.searches.map((s) => ({
         key: s.refId,
         href: searchHref(s),
@@ -138,8 +140,8 @@ export function HistorySettings({ history }: { history: ClientHistory }) {
     },
     {
       type: "category",
-      title: "Categories you've visited",
-      empty: "No categories yet.",
+      title: t("Categories you've visited"),
+      empty: t("No categories yet."),
       items: history.categories.map((c) => ({
         key: c.refId,
         href: `/${c.refId}`,
@@ -154,13 +156,17 @@ export function HistorySettings({ history }: { history: ClientHistory }) {
     <div className="flex max-w-xl flex-col gap-6">
       <div className="flex flex-col gap-3">
         <p className="text-sm text-ink-soft">
-          With personalisation on, we keep the products you view, your searches and the categories
-          you visit for {HISTORY_MAX_AGE_DAYS} days, to show you recently viewed items and the
-          categories you like first. It&apos;s kept with your account and never shared.
+          {t(
+            "With personalisation on, we keep the products you view, your searches and the categories you visit for",
+          )}{" "}
+          {HISTORY_MAX_AGE_DAYS}{" "}
+          {t(
+            "days, to show you recently viewed items and the categories you like first. It's kept with your account and never shared.",
+          )}
         </p>
         <p className="text-sm">
-          Personalisation is{" "}
-          <strong className="font-medium">{ready ? (on ? "on" : "off") : "…"}</strong>.
+          {t("Personalisation is")}{" "}
+          <strong className="font-medium">{ready ? (on ? t("on") : t("off")) : "…"}</strong>.
         </p>
         <Button
           variant="secondary"
@@ -169,7 +175,7 @@ export function HistorySettings({ history }: { history: ClientHistory }) {
           disabled={!ready}
           loading={pending === "toggle"}
         >
-          {on ? "Turn personalisation off" : "Turn personalisation on"}
+          {on ? t("Turn personalisation off") : t("Turn personalisation on")}
         </Button>
       </div>
 
@@ -177,7 +183,7 @@ export function HistorySettings({ history }: { history: ClientHistory }) {
         <HistoryList
           key={list.type}
           id={`history-${list.type}`}
-          title={list.title}
+          title={t(list.title)}
           empty={list.empty}
           items={list.items}
           pending={pending === list.type}
@@ -193,7 +199,7 @@ export function HistorySettings({ history }: { history: ClientHistory }) {
           onClick={() => void clear()}
           loading={pending === "all"}
         >
-          Clear all history
+          {t("Clear all history")}
         </Button>
       )}
     </div>

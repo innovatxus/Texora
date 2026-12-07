@@ -1,4 +1,8 @@
 import { percentOff } from "@/lib/format/money";
+import { createTranslator, type Translator } from "@/i18n/translate";
+
+/** Labels default to English; cards pass their translator. */
+const ENGLISH = createTranslator("en", {});
 
 export type BadgeTone = "neutral" | "muted" | "inverse" | "sale" | "success" | "warning";
 
@@ -7,23 +11,24 @@ export function primaryBadge(
   badges: readonly string[],
   price: number,
   compareAtPrice?: number,
+  t: Translator = ENGLISH,
 ): { label: string; tone: BadgeTone } | null {
   const first = badges[0];
   switch (first) {
     case "sale": {
       const pct = compareAtPrice ? percentOff(price, compareAtPrice) : 0;
-      return { label: pct > 0 ? `Sale −${pct}%` : "Sale", tone: "sale" };
+      return { label: pct > 0 ? t("Sale −{pct}%", { pct }) : t("Sale"), tone: "sale" };
     }
     case "final_sale":
-      return { label: "Final sale", tone: "sale" };
+      return { label: t("Final sale"), tone: "sale" };
     case "low_stock":
-      return { label: "Low stock", tone: "warning" };
+      return { label: t("Low stock"), tone: "warning" };
     case "back_in_stock":
-      return { label: "Back in stock", tone: "success" };
+      return { label: t("Back in stock"), tone: "success" };
     case "online_exclusive":
-      return { label: "Online exclusive", tone: "inverse" };
+      return { label: t("Online exclusive"), tone: "inverse" };
     case "new":
-      return { label: "New", tone: "neutral" };
+      return { label: t("New"), tone: "neutral" };
     default:
       return null;
   }

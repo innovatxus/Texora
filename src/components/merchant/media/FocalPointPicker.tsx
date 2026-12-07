@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useId, type KeyboardEvent, type MouseEvent } from "react";
+import { useT } from "@/i18n/client";
 
 export interface FocalPoint {
   x: number;
@@ -30,6 +31,7 @@ export function FocalPointPicker({
   onChange: (point: FocalPoint) => void;
   label?: string;
 }) {
+  const t = useT();
   const helpId = useId();
 
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
@@ -70,7 +72,11 @@ export function FocalPointPicker({
         />
         <button
           type="button"
-          aria-label={`${label}: ${Math.round(value.x * 100)}% across, ${Math.round(value.y * 100)}% down`}
+          aria-label={t("{label}: {value2}% across, {value3}% down", {
+            label: label,
+            value2: Math.round(value.x * 100),
+            value3: Math.round(value.y * 100),
+          })}
           aria-describedby={helpId}
           onKeyDown={onKeyDown}
           onClick={(e) => e.stopPropagation()}
@@ -79,7 +85,7 @@ export function FocalPointPicker({
         />
       </div>
       <p id={helpId} className="text-sm text-ink-soft">
-        Click the part that should always show, or focus the marker and use the arrow keys.
+        {t("Click the part that should always show, or focus the marker and use the arrow keys.")}
       </p>
     </div>
   );

@@ -219,7 +219,7 @@ test.describe("consent QA", () => {
           document.activeElement?.tagName === "BUTTON",
       );
     let reached = false;
-    for (let i = 0; i < 250 && !reached; i++) {
+    for (let i = 0; i < 400 && !reached; i++) {
       await page.keyboard.press("Tab");
       reached = await inBanner();
     }

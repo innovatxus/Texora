@@ -1,8 +1,8 @@
-import NextLink from "next/link";
 import type { ComponentProps, ReactElement } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils/cn";
 import { Spinner } from "./Spinner";
+import { Link as NextLink } from "@/i18n/client";
 
 /** Icon button styles and sizes, with a 44px minimum target. */
 export const iconButtonVariants = cva(
@@ -95,7 +95,7 @@ export function IconLink({
       {count ? (
         <span
           aria-hidden
-          className="absolute top-1.5 right-1 flex size-4.5 items-center justify-center rounded-full bg-ink text-xs leading-none text-surface tabular-nums"
+          className="absolute end-1 top-1.5 flex size-4.5 items-center justify-center rounded-full bg-ink text-xs leading-none text-surface tabular-nums"
         >
           {count > 9 ? "9+" : count}
         </span>

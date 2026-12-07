@@ -1,12 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { Button, type ButtonProps } from "@/components/primitives";
 import type { ActionResult } from "@/lib/actions/run-action";
 import { cn } from "@/lib/utils/cn";
 import { withEmailNotice } from "./email-notice";
 import { adminControl } from "./ui";
+import { useRouter } from "@/i18n/client";
 
 export type ActionField =
   | {

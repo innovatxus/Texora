@@ -1,16 +1,17 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FormMessage } from "@/components/merchant/forms/ErrorSummary";
 import { ButtonLink, Spinner } from "@/components/primitives";
 import { createProductAction } from "@/lib/merchant/actions/products";
+import { useRouter, useT } from "@/i18n/client";
 
 /**
  * Creates the draft once the page is open in a browser (from an effect, so a
  * link prefetch never creates an empty product), then opens the editor.
  */
 export function NewProductStarter() {
+  const t = useT();
   const router = useRouter();
   const started = useRef(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,13 +29,13 @@ export function NewProductStarter() {
     return (
       <div className="flex flex-col items-start gap-4">
         <FormMessage>{error}</FormMessage>
-        <ButtonLink href="/merchant">Go to your dashboard</ButtonLink>
+        <ButtonLink href="/merchant">{t("Go to your dashboard")}</ButtonLink>
       </div>
     );
   }
   return (
     <p role="status" className="flex items-center gap-3">
-      <Spinner /> Starting a new product…
+      <Spinner /> {t("Starting a new product…")}
     </p>
   );
 }

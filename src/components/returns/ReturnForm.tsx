@@ -1,13 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { ProductImage } from "@/components/commerce/ProductImage";
 import { Button, Checkbox, Radio, RadioGroup, Select, Textarea } from "@/components/primitives";
-import { formatMoney } from "@/lib/format/money";
 import { submitReturn } from "@/lib/orders/lookup-actions";
 import { RETURN_REASONS } from "@/lib/returns/policy";
 import { cn } from "@/lib/utils/cn";
+import { useRouter, useT } from "@/i18n/client";
 
 export interface ReturnFormLine {
   sku: string;
@@ -43,6 +42,7 @@ export function ReturnForm({
   lines: ReturnFormLine[];
   stores: Array<{ id: string; name: string; address: string }>;
 }) {
+  const t = useT();
   const router = useRouter();
   const id = useId();
   const [selected, setSelected] = useState<Record<string, Selection>>({});
@@ -112,7 +112,7 @@ export function ReturnForm({
     <form onSubmit={onSubmit} noValidate className="grid gap-12 lg:grid-cols-[1fr_22rem]">
       <div className="flex flex-col gap-10">
         <fieldset aria-describedby={errors.lines ? `${id}-lines-error` : undefined}>
-          <legend className="text-label">Which items are you returning?</legend>
+          <legend className="text-label">{t("Which items are you returning?")}</legend>
           {errors.lines && (
             <p id={`${id}-lines-error`} className="mt-3 text-sm text-sale">
               {errors.lines}
@@ -134,8 +134,8 @@ export function ReturnForm({
                         hint={
                           disabled
                             ? line.blockedBy === "final_sale"
-                              ? "Final sale: can't be returned"
-                              : "Already returned"
+                              ? t("Final sale: can't be returned")
+                              : t("Already returned")
                             : line.detail
                         }
                         checked={Boolean(selection)}
@@ -145,9 +145,9 @@ export function ReturnForm({
                     </div>
                   </div>
                   {selection && (
-                    <div className="grid gap-4 pl-20 sm:grid-cols-2">
+                    <div className="grid gap-4 ps-20 sm:grid-cols-2">
                       <Select
-                        label="Quantity"
+                        label={t("Quantity")}
                         value={String(selection.quantity)}
                         onChange={(e) => update(line.sku, { quantity: Number(e.target.value) })}
                         options={Array.from({ length: line.available }, (_, i) => ({
@@ -156,16 +156,16 @@ export function ReturnForm({
                         }))}
                       />
                       <Select
-                        label="Reason"
+                        label={t("Reason")}
                         required
-                        placeholder="Choose a reason"
+                        placeholder={t("Choose a reason")}
                         value={selection.reason}
                         onChange={(e) => update(line.sku, { reason: e.target.value })}
                         options={RETURN_REASONS}
                         error={errors[`reason-${line.sku}`]}
                       />
                       <Textarea
-                        label="Anything else we should know? (optional)"
+                        label={t("Anything else we should know? (optional)")}
                         rows={2}
                         maxLength={500}
                         value={selection.comment}
@@ -180,27 +180,29 @@ export function ReturnForm({
           </ul>
         </fieldset>
 
-        <RadioGroup legend="How would you like to return them?">
+        <RadioGroup legend={t("How would you like to return them?")}>
           <Radio
             name={`${id}-method`}
-            label="Courier collection, free"
-            hint="A courier collects the parcel from your delivery address. We'll give you a QR code to show them."
+            label={t("Courier collection, free")}
+            hint={t(
+              "A courier collects the parcel from your delivery address. We'll give you a QR code to show them.",
+            )}
             checked={method === "mail"}
             onChange={() => setMethod("mail")}
           />
           <Radio
             name={`${id}-method`}
-            label="Drop off in store"
-            hint="Bring the items and your QR code to the store you choose."
+            label={t("Drop off in store")}
+            hint={t("Bring the items and your QR code to the store you choose.")}
             checked={method === "store"}
             onChange={() => setMethod("store")}
           />
         </RadioGroup>
         {method === "store" && (
           <Select
-            label="Store"
+            label={t("Store")}
             required
-            placeholder="Choose a store"
+            placeholder={t("Choose a store")}
             value={storeId}
             onChange={(e) => setStoreId(e.target.value)}
             options={stores.map((s) => ({ value: s.id, label: `${s.name}, ${s.address}` }))}
@@ -209,17 +211,17 @@ export function ReturnForm({
           />
         )}
 
-        <RadioGroup legend="How would you like your refund?">
+        <RadioGroup legend={t("How would you like your refund?")}>
           <Radio
             name={`${id}-refund`}
-            label="To my original payment method"
+            label={t("To my original payment method")}
             checked={refundTo === "original"}
             onChange={() => setRefundTo("original")}
           />
           <Radio
             name={`${id}-refund`}
-            label="As store credit"
-            hint="Arrives as soon as we receive your return, ready for your next order."
+            label={t("As store credit")}
+            hint={t("Arrives as soon as we receive your return, ready for your next order.")}
             checked={refundTo === "store_credit"}
             onChange={() => setRefundTo("store_credit")}
           />
@@ -227,21 +229,24 @@ export function ReturnForm({
       </div>
 
       <aside className="flex flex-col gap-4 self-start bg-surface p-6 text-sm lg:sticky lg:top-24">
-        <h2 className="text-label">Summary</h2>
+        <h2 className="text-label">{t("Summary")}</h2>
         <p className={cn(chosen.length === 0 && "text-ink-soft")}>
           {chosen.length === 0
-            ? "No items chosen yet"
-            : `${chosen.reduce((n, l) => n + (selected[l.sku]?.quantity ?? 0), 0)} item(s) to return`}
+            ? t("No items chosen yet")
+            : t("{value1} item(s) to return", {
+                value1: chosen.reduce((n, l) => n + (selected[l.sku]?.quantity ?? 0), 0),
+              })}
         </p>
         <div className="flex justify-between border-t border-line pt-3 text-base font-medium">
-          <span>Estimated refund</span>
+          <span>{t("Estimated refund")}</span>
           <span className="tabular-nums" aria-live="polite">
-            {formatMoney(estimate)}
+            {t.money(estimate)}
           </span>
         </div>
         <p className="text-xs text-ink-soft">
-          Shipping charges aren&apos;t refunded. We refund within 5 business days of receiving your
-          return.
+          {t(
+            "Shipping charges aren't refunded. We refund within 5 business days of receiving your return.",
+          )}
         </p>
         {errors.form && (
           <p role="alert" className="text-sm text-sale">
@@ -249,7 +254,7 @@ export function ReturnForm({
           </p>
         )}
         <Button type="submit" size="lg" loading={pending} fullWidth>
-          Confirm return
+          {t("Confirm return")}
         </Button>
       </aside>
     </form>

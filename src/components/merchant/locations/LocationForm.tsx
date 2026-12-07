@@ -10,6 +10,7 @@ import { areaSuggestions } from "@/config/egypt-address";
 import { GOVERNORATE_OPTIONS } from "@/lib/merchant/geo";
 import type { LocationType } from "@/config/merchant";
 import type { MerchantLocation } from "@/lib/validation/merchant";
+import { useT } from "@/i18n/client";
 
 const FIELD_IDS: Record<string, string> = {
   name: "loc-name",
@@ -38,6 +39,7 @@ export function LocationForm({
   onDone: (types: readonly LocationType[]) => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const [name, setName] = useState(location?.name ?? "");
   const [types, setTypes] = useState<LocationType[]>(location?.types ?? ["ship_from"]);
   const [address, setAddress] = useState({
@@ -90,7 +92,7 @@ export function LocationForm({
     <form
       onSubmit={onSubmit}
       noValidate
-      aria-label={location ? `Edit ${location.name}` : "New location"}
+      aria-label={location ? t("Edit {name}", { name: location.name }) : t("New location")}
       className="flex flex-col gap-6 border border-line bg-surface p-4 sm:p-6"
     >
       <ErrorSummary
@@ -101,20 +103,20 @@ export function LocationForm({
       />
       <Input
         id="loc-name"
-        label="Location name"
+        label={t("Location name")}
         required
-        hint='For example, "Zamalek studio" or "Warehouse".'
+        hint={t('For example, "Zamalek studio" or "Warehouse".')}
         value={name}
         onChange={(e) => setName(e.target.value)}
         error={errors.name}
       />
       <fieldset id="loc-types" tabIndex={-1} className="flex flex-col gap-3">
-        <legend className="mb-2 text-sm font-medium">This location is a…</legend>
+        <legend className="mb-2 text-sm font-medium">{t("This location is a…")}</legend>
         {LOCATION_TYPES.map((type) => (
           <Checkbox
             key={type.value}
             label={type.label}
-            hint={type.description}
+            hint={t(type.description)}
             checked={types.includes(type.value)}
             onChange={(e) => toggleType(type.value, e.target.checked)}
           />
@@ -123,10 +125,10 @@ export function LocationForm({
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-2 text-sm font-medium">Address</legend>
+        <legend className="mb-2 text-sm font-medium">{t("Address")}</legend>
         <Input
           id="loc-line1"
-          label="Street address"
+          label={t("Street address")}
           autoComplete="address-line1"
           required
           className="sm:col-span-2"
@@ -136,7 +138,7 @@ export function LocationForm({
         />
         <Input
           id="loc-line2"
-          label="Apartment, suite, floor (optional)"
+          label={t("Apartment, suite, floor (optional)")}
           autoComplete="address-line2"
           className="sm:col-span-2"
           value={address.line2}
@@ -144,7 +146,7 @@ export function LocationForm({
         />
         <Input
           id="loc-city"
-          label="City or district"
+          label={t("City or district")}
           autoComplete="address-level2"
           required
           list="loc-areas"
@@ -159,9 +161,9 @@ export function LocationForm({
         </datalist>
         <Select
           id="loc-region"
-          label="Governorate"
+          label={t("Governorate")}
           required
-          placeholder="Choose a governorate"
+          placeholder={t("Choose a governorate")}
           autoComplete="address-level1"
           options={GOVERNORATE_OPTIONS}
           value={address.region}
@@ -170,7 +172,7 @@ export function LocationForm({
         />
         <Input
           id="loc-zip"
-          label="Postal code (optional)"
+          label={t("Postal code (optional)")}
           autoComplete="postal-code"
           inputMode="numeric"
           value={address.postalCode}
@@ -181,9 +183,9 @@ export function LocationForm({
 
       <Input
         id="loc-phone"
-        label="Phone (optional)"
+        label={t("Phone (optional)")}
         type="tel"
-        hint="For example, 010 1234 5678 or 02 2735 0000."
+        hint={t("For example, 010 1234 5678 or 02 2735 0000.")}
         autoComplete="tel"
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
@@ -193,10 +195,10 @@ export function LocationForm({
       {formError && <FormMessage>{formError}</FormMessage>}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" loading={pending}>
-          {location ? "Save location" : "Add location"}
+          {location ? t("Save location") : t("Add location")}
         </Button>
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
+          {t("Cancel")}
         </Button>
       </div>
     </form>

@@ -8,6 +8,7 @@ import type { FitFamily } from "@/lib/validation/common";
 import { FIT_LABELS } from "@/lib/validation/common";
 import type { EditorLocation } from "./types";
 import { useMediaQuery } from "./useMediaQuery";
+import { useT } from "@/i18n/client";
 
 const ROW_HEIGHT = 56;
 const VIEWPORT_ROWS = 10;
@@ -128,6 +129,7 @@ export function VariantMatrix({
   onChange: (rows: MatrixRow[]) => void;
   onExclude: (key: string) => void;
 }) {
+  const t = useT();
   const mobile = useMediaQuery("(max-width: 767px)");
   const [filter, setFilter] = useState<{ color?: string; fit?: FitFamily; size?: string }>({});
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -159,7 +161,7 @@ export function VariantMatrix({
     onChange(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
   const label = (r: MatrixRow) =>
-    `${colorNames[r.color] ?? r.color}, ${FIT_LABELS[r.fit]}, ${r.size}`;
+    `${colorNames[r.color] ?? r.color}, ${t(FIT_LABELS[r.fit])}, ${r.size}`;
 
   const commit = (r: MatrixRow, column: Column, raw: string): boolean => {
     const trimmed = raw.trim();
@@ -227,22 +229,25 @@ export function VariantMatrix({
 
   const applyToSelected = (patchName: "price" | "stock" | "weight") => {
     const keys = new Set([...selected].filter((k) => visible.some((r) => r.key === k)));
-    if (keys.size === 0) return setBulkMessage("Select rows first.");
+    if (keys.size === 0) return setBulkMessage(t("Select rows first."));
     if (patchName === "price") {
       const cents = parsePrice(bulk.price);
-      if (cents === null) return setBulkMessage("Enter a price like 148.00");
+      if (cents === null) return setBulkMessage(t("Enter a price like 148.00"));
       onChange(applyBulk(rows, keys, { price: cents }));
     } else if (patchName === "stock") {
       const quantity = Number(bulk.stock);
       if (!Number.isInteger(quantity) || quantity < 0 || !bulk.location)
-        return setBulkMessage("Enter a whole number of units");
+        return setBulkMessage(t("Enter a whole number of units"));
       onChange(applyBulk(rows, keys, { stock: { locationId: bulk.location, quantity } }));
     } else {
       const grams = Number(bulk.weight);
-      if (!Number.isInteger(grams) || grams < 0) return setBulkMessage("Enter a weight in grams");
+      if (!Number.isInteger(grams) || grams < 0)
+        return setBulkMessage(t("Enter a weight in grams"));
       onChange(applyBulk(rows, keys, { weightGrams: grams }));
     }
-    setBulkMessage(`Applied to ${keys.size} selected row${keys.size === 1 ? "" : "s"}.`);
+    setBulkMessage(
+      t.plural(keys.size, "Applied to {count} selected row.", "Applied to {count} selected rows."),
+    );
   };
 
   const allSelected = visible.length > 0 && visible.every((r) => selected.has(r.key));
@@ -265,7 +270,9 @@ export function VariantMatrix({
 
   if (rows.length === 0) {
     return (
-      <p className="text-sm text-ink-soft">Add colours, fits and sizes to build your variants.</p>
+      <p className="text-sm text-ink-soft">
+        {t("Add colours, fits and sizes to build your variants.")}
+      </p>
     );
   }
 
@@ -274,7 +281,7 @@ export function VariantMatrix({
       {(
         [
           ["Colour", "color", colors, (c: string) => colorNames[c] ?? c],
-          ["Fit", "fit", fits, (f: string) => FIT_LABELS[f as FitFamily]],
+          ["Fit", "fit", fits, (f: string) => t(FIT_LABELS[f as FitFamily])],
           ["Size", "size", sizes, (s: string) => s],
         ] as const
       ).map(([name, key, values, show]) => (
@@ -285,7 +292,7 @@ export function VariantMatrix({
             onChange={(e) => setFilter((f) => ({ ...f, [key]: e.target.value || undefined }))}
             className="h-11 border border-ink-subtle bg-surface px-2"
           >
-            <option value="">All</option>
+            <option value="">{t("All")}</option>
             {values.map((v) => (
               <option key={v} value={v}>
                 {show(v)}
@@ -295,7 +302,11 @@ export function VariantMatrix({
         </label>
       ))}
       <p className="pb-3 text-sm text-ink-soft">
-        {visible.length} of {rows.length} variants · {selected.size} selected
+        {t("{shown} of {rows} variants · {selected} selected", {
+          shown: visible.length,
+          rows: rows.length,
+          selected: selected.size,
+        })}
       </p>
     </div>
   );
@@ -303,11 +314,11 @@ export function VariantMatrix({
   const bulkBar = (
     <div
       role="group"
-      aria-label="Bulk edit"
+      aria-label={t("Bulk edit")}
       className="flex flex-wrap items-end gap-3 border border-line bg-surface-muted p-3"
     >
       <label className="flex flex-col gap-1 text-sm">
-        Price (EGP)
+        {t("Price (EGP)")}
         <input
           inputMode="decimal"
           value={bulk.price}
@@ -316,10 +327,10 @@ export function VariantMatrix({
         />
       </label>
       <Button type="button" variant="secondary" onClick={() => applyToSelected("price")}>
-        Apply price
+        {t("Apply price")}
       </Button>
       <label className="flex flex-col gap-1 text-sm">
-        Stock
+        {t("Stock")}
         <input
           inputMode="numeric"
           value={bulk.stock}
@@ -328,7 +339,7 @@ export function VariantMatrix({
         />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        at
+        {t("at")}
         <select
           value={bulk.location}
           onChange={(e) => setBulk((b) => ({ ...b, location: e.target.value }))}
@@ -342,10 +353,10 @@ export function VariantMatrix({
         </select>
       </label>
       <Button type="button" variant="secondary" onClick={() => applyToSelected("stock")}>
-        Apply stock
+        {t("Apply stock")}
       </Button>
       <label className="flex flex-col gap-1 text-sm">
-        Weight (g)
+        {t("Weight (g)")}
         <input
           inputMode="numeric"
           value={bulk.weight}
@@ -354,7 +365,7 @@ export function VariantMatrix({
         />
       </label>
       <Button type="button" variant="secondary" onClick={() => applyToSelected("weight")}>
-        Apply weight
+        {t("Apply weight")}
       </Button>
       <p aria-live="polite" className="w-full text-sm text-ink-soft">
         {bulkMessage}
@@ -395,7 +406,7 @@ export function VariantMatrix({
                           checked={selected.has(r.key)}
                           onChange={(e) => toggle(r.key, e.target.checked)}
                         />
-                        {FIT_LABELS[r.fit]} · {r.size}
+                        {t(FIT_LABELS[r.fit])} · {r.size}
                       </label>
                       <div className="grid grid-cols-2 gap-2">
                         {columns.map((column) => (
@@ -431,7 +442,7 @@ export function VariantMatrix({
                             checked={r.availableOnline}
                             onChange={(e) => patchRow(r.key, { availableOnline: e.target.checked })}
                           />
-                          Sold online
+                          {t("Sold online")}
                         </label>
                         <label className="flex min-h-11 items-center gap-2">
                           <input
@@ -440,14 +451,14 @@ export function VariantMatrix({
                             checked={r.backorder}
                             onChange={(e) => patchRow(r.key, { backorder: e.target.checked })}
                           />
-                          Backorder
+                          {t("Backorder")}
                         </label>
                         <button
                           type="button"
                           onClick={() => onExclude(r.key)}
                           className="min-h-11 underline underline-offset-4"
                         >
-                          Don&apos;t make this
+                          {t("Don't make this")}
                         </button>
                       </div>
                     </div>
@@ -470,30 +481,31 @@ export function VariantMatrix({
       <div
         ref={scroller}
         role="region"
-        aria-label="Variants"
+        aria-label={t("Variants")}
         tabIndex={0}
         onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
         className="relative overflow-auto border border-line"
         style={{ maxHeight: ROW_HEIGHT * VIEWPORT_ROWS + 48 }}
       >
-        <table className="w-max min-w-full border-collapse text-left text-sm">
+        <table className="w-max min-w-full border-collapse text-start text-sm">
           <caption className="sr-only">
-            Variants. Use the arrow keys to move between rows, Enter to confirm a value and Escape
-            to undo it.
+            {t(
+              "Variants. Use the arrow keys to move between rows, Enter to confirm a value and Escape to undo it.",
+            )}
           </caption>
           <thead className="sticky top-0 z-10 bg-surface">
             <tr className="border-b border-line">
               <th scope="col" className="w-12 px-2 py-2">
                 <input
                   type="checkbox"
-                  aria-label="Select all shown variants"
+                  aria-label={t("Select all shown variants")}
                   className="size-5 accent-ink"
                   checked={allSelected}
                   onChange={toggleAll}
                 />
               </th>
               <th scope="col" className="px-2 py-2 font-medium">
-                Variant
+                {t("Variant")}
               </th>
               {columns.map((c) => (
                 <th key={c} scope="col" className="min-w-28 px-2 py-2 font-medium">
@@ -501,13 +513,13 @@ export function VariantMatrix({
                 </th>
               ))}
               <th scope="col" className="px-2 py-2 font-medium">
-                Online
+                {t("Online")}
               </th>
               <th scope="col" className="px-2 py-2 font-medium">
-                Backorder
+                {t("Backorder")}
               </th>
               <th scope="col" className="px-2 py-2">
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t("Actions")}</span>
               </th>
             </tr>
           </thead>
@@ -524,7 +536,7 @@ export function VariantMatrix({
                   <td className="px-2">
                     <input
                       type="checkbox"
-                      aria-label={`Select ${label(r)}`}
+                      aria-label={t("Select {value1}", { value1: label(r) })}
                       className="size-5 accent-ink"
                       checked={selected.has(r.key)}
                       onChange={(e) => toggle(r.key, e.target.checked)}
@@ -560,7 +572,7 @@ export function VariantMatrix({
                   <td className="px-2 text-center">
                     <input
                       type="checkbox"
-                      aria-label={`Sold online: ${label(r)}`}
+                      aria-label={t("Sold online: {value1}", { value1: label(r) })}
                       className="size-5 accent-ink"
                       checked={r.availableOnline}
                       onChange={(e) => patchRow(r.key, { availableOnline: e.target.checked })}
@@ -569,7 +581,7 @@ export function VariantMatrix({
                   <td className="px-2 text-center">
                     <input
                       type="checkbox"
-                      aria-label={`Backorder: ${label(r)}`}
+                      aria-label={t("Backorder: {value1}", { value1: label(r) })}
                       className="size-5 accent-ink"
                       checked={r.backorder}
                       onChange={(e) => patchRow(r.key, { backorder: e.target.checked })}
@@ -581,7 +593,8 @@ export function VariantMatrix({
                       onClick={() => onExclude(r.key)}
                       className="min-h-11 text-sm whitespace-nowrap underline underline-offset-4"
                     >
-                      Don&apos;t make<span className="sr-only"> {label(r)}</span>
+                      {t("Don't make")}
+                      <span className="sr-only"> {label(r)}</span>
                     </button>
                   </td>
                 </tr>

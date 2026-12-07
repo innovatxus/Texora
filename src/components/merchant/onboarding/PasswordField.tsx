@@ -4,6 +4,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { describedBy, Field, useFieldIds } from "@/components/primitives/Field";
 import { controlVariants } from "@/components/primitives/Input";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 export interface PasswordFieldProps extends Omit<ComponentProps<"input">, "type" | "size"> {
   label: ReactNode;
@@ -26,6 +27,7 @@ export function PasswordField({
   className,
   ...props
 }: PasswordFieldProps) {
+  const t = useT();
   const ids = useFieldIds(id);
   const [visible, setVisible] = useState(false);
   const described = [describedBy(ids, hint, error), meter ? meterId : undefined]
@@ -50,7 +52,7 @@ export function PasswordField({
           autoCapitalize="none"
           aria-invalid={error ? true : undefined}
           aria-describedby={described || undefined}
-          className={cn(controlVariants({ invalid: Boolean(error) }), "pr-20")}
+          className={cn(controlVariants({ invalid: Boolean(error) }), "pe-20")}
           {...props}
         />
         <button
@@ -58,10 +60,10 @@ export function PasswordField({
           aria-pressed={visible}
           aria-controls={ids.control}
           onClick={() => setVisible((v) => !v)}
-          className="absolute inset-y-0 right-0 flex min-w-11 items-center justify-center px-4 text-sm underline underline-offset-4"
+          className="absolute inset-y-0 end-0 flex min-w-11 items-center justify-center px-4 text-sm underline underline-offset-4"
         >
-          {visible ? "Hide" : "Show"}
-          <span className="sr-only"> password</span>
+          {visible ? t("Hide") : t("Show")}
+          <span className="sr-only"> {t("password")}</span>
         </button>
       </div>
       {meter}

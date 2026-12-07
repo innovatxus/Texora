@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ErrorSummary, FormMessage } from "@/components/merchant/forms/ErrorSummary";
 import { savedAt, StepFooter, type FormMode } from "@/components/merchant/forms/StepFooter";
@@ -9,6 +8,7 @@ import { PLATFORM_RETURN_POLICY, PROCESSING_TIMES } from "@/config/merchant";
 import { saveShopContactAction } from "@/lib/merchant/actions/shop";
 import { cn } from "@/lib/utils/cn";
 import type { ReturnPolicy, Shop } from "@/lib/validation/merchant";
+import { useRouter, useT } from "@/i18n/client";
 
 /** Calling codes offered in the phone field; numbers are stored in E.164 form. */
 const COUNTRIES = [
@@ -56,6 +56,7 @@ export function ContactForm({
   shop: Pick<Shop, "id" | "contact" | "social" | "returnPolicy" | "shipping">;
   shipFromOptions: ReadonlyArray<{ value: string; label: string }>;
 }) {
+  const t = useT();
   const router = useRouter();
   const phone = splitPhone(shop.contact.phone);
   const [values, setValues] = useState({
@@ -127,14 +128,14 @@ export function ContactForm({
       <ErrorSummary errors={summary} />
       <section aria-labelledby="contact-title" className="flex flex-col gap-6">
         <h2 id="contact-title" className="font-display text-2xl">
-          Contact
+          {t("Contact")}
         </h2>
         <Input
           id="contact-email"
-          label="Public contact email"
+          label={t("Public contact email")}
           type="email"
           required
-          hint="Shown on your shop page."
+          hint={t("Shown on your shop page.")}
           value={values.email}
           onChange={(e) => set("email", e.target.value)}
           error={errors["contact.email"]}
@@ -142,14 +143,14 @@ export function ContactForm({
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <Select
             id="contact-country"
-            label="Country code"
+            label={t("Country code")}
             options={COUNTRIES}
             value={values.country}
             onChange={(e) => set("country", e.target.value)}
           />
           <Input
             id="contact-phone"
-            label="Phone (optional)"
+            label={t("Phone (optional)")}
             type="tel"
             autoComplete="tel-national"
             value={values.national}
@@ -159,9 +160,9 @@ export function ContactForm({
         </div>
         <Input
           id="contact-website"
-          label="Website (optional)"
+          label={t("Website (optional)")}
           type="url"
-          placeholder="https://"
+          placeholder={t("https://")}
           value={values.website}
           onChange={(e) => set("website", e.target.value)}
           error={errors["contact.website"]}
@@ -170,33 +171,33 @@ export function ContactForm({
 
       <section aria-labelledby="returns-title" className="flex flex-col gap-3">
         <h2 id="returns-title" className="font-display text-2xl">
-          Returns
+          {t("Returns")}
         </h2>
         <p className="max-w-prose border border-line bg-surface p-4 text-sm">
-          Every shop on Texora uses Texora&apos;s returns policy:{" "}
-          <strong>{PLATFORM_RETURN_POLICY.summary}</strong>. Shoppers see it on your products, and
-          Texora handles return requests.
+          {t("Every shop on Texora uses Texora's returns policy:")}{" "}
+          <strong>{t(PLATFORM_RETURN_POLICY.summary)}</strong>
+          {t(". Shoppers see it on your products, and Texora handles return requests.")}
         </p>
       </section>
 
       <section aria-labelledby="shipping-title" className="flex flex-col gap-6">
         <h2 id="shipping-title" className="font-display text-2xl">
-          Shipping
+          {t("Shipping")}
         </h2>
         {shipFromOptions.length > 0 ? (
           <Select
             id="contact-ships-from"
-            label="Ships from"
+            label={t("Ships from")}
             options={shipFromOptions}
             value={values.shipsFrom}
             onChange={(e) => set("shipsFrom", e.target.value)}
             error={errors["shipping.shipsFromLocationId"]}
           />
         ) : (
-          <p className="text-sm text-ink-soft">Add a ship-from location in the next step.</p>
+          <p className="text-sm text-ink-soft">{t("Add a ship-from location in the next step.")}</p>
         )}
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">Processing time</legend>
+          <legend className="mb-2 text-sm font-medium">{t("Processing time")}</legend>
           <div className="flex flex-wrap gap-3">
             {PROCESSING_TIMES.map((option) => (
               <label
@@ -214,7 +215,7 @@ export function ContactForm({
                   onChange={() => set("processingTime", option.value)}
                   className="accent-ink"
                 />
-                {option.label}
+                {t(option.label)}
               </label>
             ))}
           </div>

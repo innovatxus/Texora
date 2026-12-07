@@ -10,7 +10,9 @@ import { categoryKeysFor, type Product, type Variant } from "@/lib/validation/ca
 import { ONLINE_LOCATION } from "@/lib/validation/catalog";
 import { merchantStockKey, type ProductDraftData, type Shop } from "@/lib/validation/merchant";
 import { suggestProductSlug, suggestSeoDescription, suggestSeoTitle } from "../editor";
+import { storefrontTranslation } from "../translation-source";
 import { onlineStock } from "../variants/matrix";
+import { highlightsAsProse, smoothProse } from "@/lib/format/prose";
 
 export interface StorefrontDocs {
   product: Product;
@@ -58,15 +60,16 @@ export function toStorefrontDocs(input: {
     ...data.details.care.filter((l) => l.trim()),
   ];
 
+  const arabic = storefrontTranslation(data);
   const product: Product = {
     id: productId,
     styleId: data.styleId.trim(),
     slug: input.slug,
     name: data.name.trim(),
-    description: [
-      data.description.trim(),
-      ...data.highlights.filter((h) => h.trim()).map((h) => `• ${h.trim()}`),
-    ].join("\n"),
+    // Flowing text: the description, then the highlights as sentences (no bullets).
+    description: [smoothProse(data.description.trim()), highlightsAsProse(data.highlights)]
+      .filter(Boolean)
+      .join("\n\n"),
     department: (categoryPath[0] === "men" ? "men" : "women") as Product["department"],
     categoryPath,
     categoryKeys: categoryKeysFor(categoryPath),
@@ -132,6 +135,7 @@ export function toStorefrontDocs(input: {
       ),
     },
     searchKeywords: data.searchKeywords,
+    ...(arabic ? { i18n: { ar: arabic } } : {}),
     vendorId: shop.vendorId,
     shopId: shop.id,
     shop: {

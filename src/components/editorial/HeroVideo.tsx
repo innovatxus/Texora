@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HERO_VIDEO_FALLBACK, type HeroVideo as HeroVideoSources } from "@/lib/cms/modules";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 const DESKTOP = "(min-width: 768px)";
 
@@ -52,6 +53,7 @@ export function HeroVideo({
   sources: HeroVideoSources;
   className?: string;
 }) {
+  const t = useT();
   const ref = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<{ webm?: string | undefined; mp4: string } | null>(null);
   const [still, setStill] = useState(false);
@@ -163,8 +165,8 @@ export function HeroVideo({
       <button
         type="button"
         onClick={toggle}
-        aria-label={userPaused ? "Play background video" : "Pause background video"}
-        className="absolute right-3 bottom-3 z-10 inline-flex size-11 items-center justify-center rounded-full bg-surface/80 text-ink backdrop-blur-sm transition-colors hover:bg-brand-tint hover:text-brand md:right-5 md:bottom-5"
+        aria-label={userPaused ? t("Play background video") : t("Pause background video")}
+        className="absolute end-3 bottom-3 z-10 inline-flex size-11 items-center justify-center rounded-full bg-surface/80 text-ink backdrop-blur-sm transition-colors hover:bg-brand-tint hover:text-brand md:end-5 md:bottom-5"
       >
         <svg viewBox="0 0 24 24" width={18} height={18} fill="currentColor" aria-hidden="true">
           {userPaused ? (

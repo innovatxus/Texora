@@ -1,4 +1,4 @@
-import { CURRENCY, LOCALE } from "@/config/locale";
+import { CURRENCY } from "@/config/locale";
 import "server-only";
 import { createElement } from "react";
 import { brand } from "@/config/brand";
@@ -17,17 +17,22 @@ import { giftCardPurchaseSchema, type GiftCardPurchase } from "@/lib/validation"
 import { parseSnapshot } from "@/lib/data/firestore";
 import { businessDate, GIFT_CARD_VALID_YEARS } from "./codes";
 import { generateGiftCardCode } from "./generate";
+import { localizePath, type Locale } from "@/i18n/config";
+import type { Translator } from "@/i18n/translate";
+import { emailTranslator } from "@/lib/email/locale";
+import { getRequestLocale } from "@/i18n/request";
 
 const purchases = () => getFirebaseAdmin().db.collection("giftCardPurchases");
 
-const longDate = new Intl.DateTimeFormat(LOCALE, {
+const longDate: Intl.DateTimeFormatOptions = {
   month: "long",
   day: "numeric",
   year: "numeric",
   // A calendar day (YYYY-MM-DD at noon UTC), so UTC shows the same date.
   timeZone: "UTC",
-});
-const formatDay = (yyyyMmDd: string) => longDate.format(new Date(`${yyyyMmDd}T12:00:00Z`));
+};
+const formatDay = (t: Translator, yyyyMmDd: string) =>
+  t.date(new Date(`${yyyyMmDd}T12:00:00Z`), longDate);
 
 export interface GiftCardPurchaseInput {
   amount: number;
@@ -41,8 +46,11 @@ export interface GiftCardPurchaseInput {
 }
 
 /** Signed link to a gift card purchase's status page. */
-export function purchasePageUrl(purchaseId: string): string {
-  const url = new URL(`/gift-cards/purchase/${purchaseId}`, clientEnv.NEXT_PUBLIC_SITE_URL);
+export function purchasePageUrl(purchaseId: string, locale: Locale = "en"): string {
+  const url = new URL(
+    localizePath(`/gift-cards/purchase/${purchaseId}`, locale),
+    clientEnv.NEXT_PUBLIC_SITE_URL,
+  );
   url.searchParams.set("t", signToken("gift-card-purchase", purchaseId));
   return url.toString();
 }
@@ -67,6 +75,7 @@ export async function createGiftCardPurchase(
       "Gift cards can only be bought by card, and card payments are unavailable right now.",
     );
   }
+  const locale = await getRequestLocale();
   // The idempotency key is the document id, so a double submit reuses the same purchase.
   const ref = purchases().doc(`gcp-${input.idempotencyKey}`);
   const existing = await ref.get();
@@ -75,6 +84,7 @@ export async function createGiftCardPurchase(
       amount: input.amount,
       currency: CURRENCY,
       purchaserEmail: input.purchaserEmail,
+      locale,
       senderName: input.senderName,
       recipientName: input.recipientName,
       recipientEmail: input.recipientEmail,
@@ -100,7 +110,7 @@ export async function createGiftCardPurchase(
       phone: "NA",
     },
     subject: { kind: "gift_card", id: ref.id },
-    returnUrl: purchasePageUrl(ref.id),
+    returnUrl: purchasePageUrl(ref.id, locale),
     description: `${brand.name} e-gift card`,
   });
   await ref.update({ paymentRef: intent.ref });
@@ -140,9 +150,12 @@ export async function settleGiftCardPurchase(
   if (outcome === "succeeded") {
     const purchase = await getGiftCardPurchase(purchaseId);
     if (purchase) {
+      const locale = purchase.locale ?? "en";
+      const t = emailTranslator(locale);
       await sendEmail({
         to: purchase.purchaserEmail,
-        subject: `Your ${brand.name} e-gift card is confirmed`,
+        subject: t("Your {brand} e-gift card is confirmed", { brand: brand.name }),
+        locale,
         kind: "gift_card_receipt",
         ref: purchaseId,
         template: createElement(GiftCardReceiptEmail, {
@@ -150,8 +163,8 @@ export async function settleGiftCardPurchase(
           amount: purchase.amount,
           recipientName: purchase.recipientName,
           recipientEmail: purchase.recipientEmail,
-          deliverOn: formatDay(purchase.deliverOn),
-          statusUrl: purchasePageUrl(purchaseId),
+          deliverOn: formatDay(t, purchase.deliverOn),
+          statusUrl: purchasePageUrl(purchaseId, locale),
         }),
       }).catch((error: unknown) => logger.error("giftcards.receipt_failed", { purchaseId, error }));
       if (purchase.deliverOn <= businessDate(now)) await deliverGiftCard(purchaseId, now);
@@ -195,14 +208,21 @@ export async function deliverGiftCard(purchaseId: string, now = new Date()): Pro
       recipientEmail: String(snap.get("recipientEmail")),
       senderName: String(snap.get("senderName")),
       message: snap.get("message") as string | undefined,
+      locale: (snap.get("locale") === "ar" ? "ar" : "en") as Locale,
     };
   });
   if (!purchase) return false;
 
+  // The card goes out in the buyer's language: they chose it for the recipient.
+  const t = emailTranslator(purchase.locale);
   try {
     await sendEmail({
       to: purchase.recipientEmail,
-      subject: `${purchase.senderName} sent you a ${brand.name} gift card`,
+      subject: t("{sender} sent you a {brand} gift card", {
+        sender: purchase.senderName,
+        brand: brand.name,
+      }),
+      locale: purchase.locale,
       kind: "gift_card",
       ref: purchaseId,
       template: createElement(GiftCardEmail, {
@@ -212,8 +232,11 @@ export async function deliverGiftCard(purchaseId: string, now = new Date()): Pro
         ...(purchase.message ? { message: purchase.message } : {}),
         amount: purchase.amount,
         code,
-        expiresOn: longDate.format(expiresAt),
-        shopUrl: clientEnv.NEXT_PUBLIC_SITE_URL,
+        expiresOn: t.date(expiresAt, longDate),
+        shopUrl: new URL(
+          localizePath("/", purchase.locale),
+          clientEnv.NEXT_PUBLIC_SITE_URL,
+        ).toString(),
       }),
     });
     return true;
@@ -251,7 +274,11 @@ export async function issueStoreCredit(input: {
   firstName: string;
   reference: string;
   issuedBy: { uid: string; role: Role };
+  /** The customer's language, for the email. */
+  locale?: Locale | undefined;
 }): Promise<{ giftCardId: string; last4: string }> {
+  const locale = input.locale ?? "en";
+  const t = emailTranslator(locale);
   const { db } = getFirebaseAdmin();
   const code = generateGiftCardCode();
   const id = hashGiftCardCode(code);
@@ -274,18 +301,21 @@ export async function issueStoreCredit(input: {
     });
   await sendEmail({
     to: input.email,
-    subject: `Your ${brand.name} store credit`,
+    subject: t("Your {brand} store credit", { brand: brand.name }),
+    locale,
     kind: "store_credit",
     ref: input.reference,
     template: createElement(GiftCardEmail, {
       brandName: brand.name,
       recipientName: input.firstName,
       senderName: brand.name,
-      message: `Store credit for ${input.reference}. Thank you for shopping with us.`,
+      message: t("Store credit for return {reference}. Thank you for shopping with us.", {
+        reference: input.reference,
+      }),
       amount: input.amount,
       code,
-      expiresOn: longDate.format(expiresAt),
-      shopUrl: clientEnv.NEXT_PUBLIC_SITE_URL,
+      expiresOn: t.date(expiresAt, longDate),
+      shopUrl: new URL(localizePath("/", locale), clientEnv.NEXT_PUBLIC_SITE_URL).toString(),
     }),
   });
   return { giftCardId: id, last4: code.slice(-4) };

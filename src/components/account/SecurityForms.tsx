@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
@@ -17,6 +16,7 @@ import {
 import { customerChangePasswordSchema, deleteAccountSchema } from "@/lib/validation/account";
 import { usePreferencesStore } from "@/stores/preferences";
 import { useWishlistStore } from "@/stores/wishlist";
+import { useRouter, useT } from "@/i18n/client";
 
 const PW_IDS = {
   currentPassword: "security-current",
@@ -27,6 +27,7 @@ type PwValues = z.input<typeof customerChangePasswordSchema>;
 
 /** Change password: other devices are signed out, this one stays signed in. */
 export function ChangePasswordForm({ email }: { email: string }) {
+  const t = useT();
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const {
@@ -52,7 +53,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
         setSubmitted(false);
         setStatus({
           tone: "success",
-          text: "Password changed. You've been signed out on your other devices.",
+          text: t("Password changed. You've been signed out on your other devices."),
         });
         return;
       }
@@ -81,7 +82,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
       <ErrorSummary errors={summary} />
       <PasswordField
         id={PW_IDS.currentPassword}
-        label="Current password"
+        label={t("Current password")}
         autoComplete="current-password"
         required
         error={errors.currentPassword?.message}
@@ -89,10 +90,10 @@ export function ChangePasswordForm({ email }: { email: string }) {
       />
       <PasswordField
         id={PW_IDS.newPassword}
-        label="New password"
+        label={t("New password")}
         autoComplete="new-password"
         required
-        hint="At least 12 characters. A short phrase is easiest to remember."
+        hint={t("At least 12 characters. A short phrase is easiest to remember.")}
         error={errors.newPassword?.message}
         meterId="security-strength"
         meter={
@@ -102,7 +103,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
       />
       <PasswordField
         id={PW_IDS.confirmPassword}
-        label="Confirm new password"
+        label={t("Confirm new password")}
         autoComplete="new-password"
         required
         error={errors.confirmPassword?.message}
@@ -110,7 +111,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
       />
       {status && <FormMessage tone={status.tone}>{status.text}</FormMessage>}
       <Button type="submit" className="self-start" loading={isSubmitting}>
-        Change password
+        {t("Change password")}
       </Button>
     </form>
   );
@@ -118,6 +119,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
 
 /** Signs out of every device, this one included. */
 export function SignOutEverywhereButton() {
+  const t = useT();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -143,7 +145,7 @@ export function SignOutEverywhereButton() {
           setError(result.error.message);
         }}
       >
-        Sign out everywhere
+        {t("Sign out everywhere")}
       </Button>
       {error && <FormMessage>{error}</FormMessage>}
     </div>
@@ -154,6 +156,7 @@ type DeleteValues = z.input<typeof deleteAccountSchema>;
 
 /** Permanently deletes the account after the password and a typed confirmation. */
 export function DeleteAccountForm() {
+  const t = useT();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -186,7 +189,7 @@ export function DeleteAccountForm() {
     <form onSubmit={onSubmit} noValidate className="flex max-w-lg flex-col gap-6">
       <PasswordField
         id="delete-password"
-        label="Password"
+        label={t("Password")}
         autoComplete="current-password"
         required
         error={errors.password?.message}
@@ -194,7 +197,7 @@ export function DeleteAccountForm() {
       />
       <Input
         id="delete-confirm"
-        label="Type DELETE to confirm"
+        label={t("Type DELETE to confirm")}
         autoComplete="off"
         autoCapitalize="characters"
         required
@@ -203,7 +206,7 @@ export function DeleteAccountForm() {
       />
       {formError && <FormMessage>{formError}</FormMessage>}
       <Button type="submit" className="self-start" loading={isSubmitting}>
-        Delete my account
+        {t("Delete my account")}
       </Button>
     </form>
   );

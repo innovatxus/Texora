@@ -1,13 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormMessage } from "@/components/merchant/forms/ErrorSummary";
 import { Button } from "@/components/primitives";
 import { joinRewardsAction } from "@/lib/account/actions/auth";
+import { useRouter, useT } from "@/i18n/client";
 
 /** Joins rewards in one click; the page refreshes to show the membership. */
 export function JoinRewardsButton() {
+  const t = useT();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +27,7 @@ export function JoinRewardsButton() {
           else setError(result.error.message);
         }}
       >
-        Join rewards
+        {t("Join rewards")}
       </Button>
       {error && <FormMessage>{error}</FormMessage>}
     </div>

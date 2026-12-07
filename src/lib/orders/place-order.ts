@@ -20,6 +20,8 @@ import { ONLINE_LOCATION, type OrderLine } from "@/lib/validation";
 import type { PlaceOrderInput } from "./checkout-schema";
 import { notifyMerchantsOfOrder, sendOrderConfirmation } from "./notifications";
 import { orderAccessToken } from "./token";
+import { localizePath } from "@/i18n/config";
+import { getRequestLocale } from "@/i18n/request";
 
 export interface PlacedOrder {
   orderId: string;
@@ -48,6 +50,8 @@ export async function placeOrder(
   input: PlaceOrderInput,
   session: Session | null,
 ): Promise<PlacedOrder> {
+  // The language the customer is shopping in: their emails and payment return page use it.
+  const locale = await getRequestLocale();
   const { db } = getFirebaseAdmin();
   const idempotencyRef = db.collection("idempotency").doc(input.idempotencyKey);
   const existing = await idempotencyRef.get();
@@ -207,6 +211,7 @@ export async function placeOrder(
       vendorIds,
       userId: actor?.uid ?? null,
       email: input.email,
+      locale,
       status,
       currency: CURRENCY,
       lines: orderLines,
@@ -262,7 +267,10 @@ export async function placeOrder(
   let payment: PlacedOrder["payment"] = { kind: paymentMethod === "cod" ? "cod" : "none" };
   if (paymentMethod === "card") {
     const billing = input.billingAddress;
-    const returnUrl = new URL(`/order-confirmation/${orderRef.id}`, clientEnv.NEXT_PUBLIC_SITE_URL);
+    const returnUrl = new URL(
+      localizePath(`/order-confirmation/${orderRef.id}`, locale),
+      clientEnv.NEXT_PUBLIC_SITE_URL,
+    );
     returnUrl.searchParams.set("t", orderAccessToken(orderRef.id));
     const intent = await paymobProvider.createPayment({
       amount: total,

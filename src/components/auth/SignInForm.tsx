@@ -1,8 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import NextLink from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
@@ -11,6 +9,7 @@ import { PasswordField } from "@/components/merchant/onboarding/PasswordField";
 import { Button, Input } from "@/components/primitives";
 import { signInCustomerAction, signInStaffAction } from "@/lib/account/actions/auth";
 import { customerSignInSchema } from "@/lib/validation/account";
+import { Link as NextLink, useRouter, useT } from "@/i18n/client";
 
 const IDS = { email: "signin-email", password: "signin-password" } as const;
 
@@ -28,6 +27,7 @@ export function SignInForm({
   notice?: string;
   staff?: boolean;
 }) {
+  const t = useT();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -67,7 +67,7 @@ export function SignInForm({
       <ErrorSummary errors={summary} />
       <Input
         id={IDS.email}
-        label="Email"
+        label={t("Email")}
         type="email"
         autoComplete="email"
         required
@@ -76,7 +76,7 @@ export function SignInForm({
       />
       <PasswordField
         id={IDS.password}
-        label="Password"
+        label={t("Password")}
         autoComplete="current-password"
         required
         error={errors.password?.message}
@@ -86,11 +86,11 @@ export function SignInForm({
         href="/auth/forgot-password"
         className="-mt-3 self-start text-sm underline underline-offset-4"
       >
-        Forgot your password?
+        {t("Forgot your password?")}
       </NextLink>
       {formError && <FormMessage>{formError}</FormMessage>}
       <Button type="submit" size="lg" loading={isSubmitting}>
-        Sign in
+        {t("Sign in")}
       </Button>
     </form>
   );

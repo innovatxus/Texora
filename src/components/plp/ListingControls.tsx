@@ -12,6 +12,7 @@ import {
 import { SORTS, type ListingFilters, type SortKey } from "@/lib/catalog/listing";
 import { cn } from "@/lib/utils/cn";
 import { useListingNavigation } from "./useListingNavigation";
+import { useT } from "@/i18n/client";
 
 /** Sort order selector for product listings. */
 export function SortMenu({
@@ -31,6 +32,7 @@ export function SortMenu({
   /** On search, "featured" means relevance. */
   relevanceLabel?: string;
 }) {
+  const t = useT();
   const { navigate } = useListingNavigation(basePath, extraParams, defaultSort);
   const options = Object.entries(SORTS).map(([value, label]) => ({
     value,
@@ -38,7 +40,7 @@ export function SortMenu({
   }));
   return (
     <Select
-      label="Sort by"
+      label={t("Sort by")}
       hideLabel
       size="md"
       options={options}
@@ -58,6 +60,7 @@ function useDensity() {
 
 /** Columns per row, remembered per device class. */
 export function DensityToggle() {
+  const t = useT();
   const { desktop, mobile } = useDensity();
   const button = (active: boolean, extra: string) =>
     cn(
@@ -66,7 +69,7 @@ export function DensityToggle() {
       extra,
     );
   return (
-    <div role="group" aria-label="Products per row" className="flex gap-1">
+    <div role="group" aria-label={t("Products per row")} className="flex gap-1">
       {MOBILE_OPTIONS.map((n) => (
         <button
           key={`m${n}`}

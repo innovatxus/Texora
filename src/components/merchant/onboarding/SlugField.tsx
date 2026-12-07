@@ -6,6 +6,7 @@ import { Input } from "@/components/primitives";
 import { MERCHANT_LIMITS } from "@/config/merchant";
 import { checkShopSlugAvailability } from "@/lib/merchant/actions/shop";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 interface Availability {
   slug: string;
@@ -27,6 +28,7 @@ export function SlugField({
   value: string;
   shopId?: string | undefined;
 }) {
+  const t = useT();
   const [result, setResult] = useState<Availability | null>(null);
   const normalised = value.trim().toLowerCase();
   const tooShort = normalised.length < MERCHANT_LIMITS.shop.slugMin;
@@ -53,7 +55,7 @@ export function SlugField({
 
   return (
     <Input
-      label="Shop address"
+      label={t("Shop address")}
       autoCapitalize="none"
       spellCheck={false}
       hint={
@@ -66,7 +68,7 @@ export function SlugField({
               current && (current.available ? "text-success" : "text-sale"),
             )}
           >
-            {showStatus && checking && "Checking…"}
+            {showStatus && checking && t("Checking…")}
             {showStatus && current && (
               <>
                 {current.available && <CheckIcon className="size-4" />}

@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/primitives";
 import { useBagStore } from "@/stores/bag";
+import { useRouter, useT } from "@/i18n/client";
 
 /**
  * Puts an order's items back in the bag. The bag re-prices every line and
@@ -13,6 +13,7 @@ export function ReorderButton({
 }: {
   lines: ReadonlyArray<{ sku: string; productId: string; quantity: number }>;
 }) {
+  const t = useT();
   const router = useRouter();
   const add = useBagStore((s) => s.add);
   return (
@@ -24,7 +25,7 @@ export function ReorderButton({
         router.push("/bag");
       }}
     >
-      Buy it again
+      {t("Buy it again")}
     </Button>
   );
 }

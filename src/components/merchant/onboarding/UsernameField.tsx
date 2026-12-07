@@ -6,6 +6,7 @@ import { Input } from "@/components/primitives";
 import { MERCHANT_LIMITS } from "@/config/merchant";
 import { checkUsernameAvailability } from "@/lib/merchant/actions/account";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 /** The server's answer for one username. */
 export interface UsernameAvailability {
@@ -31,6 +32,7 @@ export function UsernameField({
   /** Reports each answer, so the form can block submit while a name is known to be taken. */
   onAvailability?: (result: UsernameAvailability) => void;
 }) {
+  const t = useT();
   const [result, setResult] = useState<UsernameAvailability | null>(null);
   const normalised = value.trim().toLowerCase();
   const tooShort = normalised.length < min;
@@ -59,13 +61,16 @@ export function UsernameField({
 
   return (
     <Input
-      label="Username"
+      label={t("Username")}
       autoComplete="username"
       autoCapitalize="none"
       spellCheck={false}
       hint={
         <>
-          {`${min}–${max} characters: lowercase letters, numbers, dots, dashes or underscores. You can sign in with it.`}
+          {t(
+            "{min}–{max} characters: lowercase letters, numbers, dots, dashes or underscores. You can sign in with it.",
+            { min, max },
+          )}
           <span
             aria-live="polite"
             className={cn(
@@ -74,7 +79,7 @@ export function UsernameField({
               checking && "text-ink-soft",
             )}
           >
-            {showStatus && checking && "Checking…"}
+            {showStatus && checking && t("Checking…")}
             {showStatus && current && (
               <>
                 {current.available && <CheckIcon className="size-4" />}

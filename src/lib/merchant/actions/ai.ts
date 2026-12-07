@@ -7,6 +7,7 @@ import { suggestProductSeo, suggestProductText } from "@/lib/ai/suggest";
 import { analyzeDraft } from "../product-analysis";
 import { photoUrlsFor, readablePhotos, refreshDraftKeywords } from "../product-keywords";
 import { getOwnedDraftRecord } from "../product-service";
+import { refreshDraftTranslation } from "../product-translation";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { productDraftDataSchema } from "@/lib/validation/merchant";
 
@@ -125,6 +126,28 @@ export async function refreshProductKeywordsAction(input: unknown) {
       await allowAi(vendorId);
       const draft = await getOwnedDraftRecord({ session, vendorId }, productId);
       return { keywords: await refreshDraftKeywords(draft, data) };
+    },
+  });
+}
+
+/**
+ * The product's Arabic text, written now by the AI from the editor's latest
+ * English (replacing any Arabic the merchant edited, which they asked for).
+ * Stored on the draft and returned for the editor.
+ */
+export async function translateProductAction(input: unknown) {
+  return runAction(input, {
+    schema: z.object({ productId: z.string().min(1).max(128), data: z.unknown() }),
+    access: { permission: "vendor.catalog.write" },
+    handler: async ({ productId, data }, { session }) => {
+      const vendorId = session?.vendorId;
+      if (!session || !vendorId)
+        throw new ActionError("forbidden", "You don't have a merchant account");
+      await allowAi(vendorId);
+      const draft = await getOwnedDraftRecord({ session, vendorId }, productId);
+      const translation = await refreshDraftTranslation(draft, { editing: data, force: true });
+      if (!translation) throw new ActionError("conflict", "Add a product name first.");
+      return { translation };
     },
   });
 }

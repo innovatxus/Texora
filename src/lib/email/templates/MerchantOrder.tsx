@@ -7,6 +7,8 @@ import {
   EmailProgress,
   EmailText,
 } from "./Layout";
+import { et } from "../locale";
+import { rich } from "@/i18n/rich";
 
 /** To a merchant when an order with their items is placed (their lines only). */
 export function MerchantNewOrderEmail({
@@ -27,15 +29,20 @@ export function MerchantNewOrderEmail({
       brandName={brandName}
       preview={`New order ${orderNumber}: ${count} ${count === 1 ? "item" : "items"} to ship.`}
     >
-      <EmailHeading eyebrow="New order">You&apos;ve made a sale</EmailHeading>
+      <EmailHeading eyebrow={et("New order")}>{et("You've made a sale")}</EmailHeading>
       <EmailText>
-        Order <strong>{orderNumber}</strong> includes {count === 1 ? "an item" : `${count} items`}{" "}
-        from your shop. Pack and ship within your processing time, then add the tracking number in
-        the portal.
+        {rich(
+          et.plural(
+            count,
+            "Order {order} includes an item from your shop. Pack and ship within your processing time, then add the tracking number in the portal.",
+            "Order {order} includes {count} items from your shop. Pack and ship within your processing time, then add the tracking number in the portal.",
+          ),
+          { order: <strong>{orderNumber}</strong> },
+        )}
       </EmailText>
       {/* `detail` already holds colour, size and quantity. */}
-      <EmailItems title="To ship" items={lines} />
-      <EmailButton href={link}>View and ship the order</EmailButton>
+      <EmailItems title={et("To ship")} items={lines} />
+      <EmailButton href={link}>{et("View and ship the order")}</EmailButton>
     </EmailLayout>
   );
 }
@@ -59,9 +66,13 @@ export function MerchantShippedEmail({
       brandName={brandName}
       preview={`Part of order ${orderNumber} is on its way with ${carrier}.`}
     >
-      <EmailHeading eyebrow={`Order ${orderNumber}`}>Part of your order is on its way</EmailHeading>
+      <EmailHeading eyebrow={et("Order {orderNumber}", { orderNumber: orderNumber })}>
+        {et("Part of your order is on its way")}
+      </EmailHeading>
       <EmailText>
-        Some of your items have shipped. We&apos;ll email you again as the rest of your order moves.
+        {et(
+          "Some of your items have shipped. We'll email you again as the rest of your order moves.",
+        )}
       </EmailText>
       <EmailProgress stages={["Confirmed", "Shipped", "Delivered"]} current={1} />
       <EmailFacts
@@ -70,7 +81,7 @@ export function MerchantShippedEmail({
           ["Tracking number", trackingNumber],
         ]}
       />
-      <EmailButton href={link}>Track your order</EmailButton>
+      <EmailButton href={link}>{et("Track your order")}</EmailButton>
     </EmailLayout>
   );
 }

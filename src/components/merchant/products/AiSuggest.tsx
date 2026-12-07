@@ -11,6 +11,7 @@ import {
 } from "@/lib/merchant/actions/ai";
 import type { ProductDraftData } from "@/lib/validation/merchant";
 import type { DraftUpdate } from "./types";
+import { useT } from "@/i18n/client";
 
 /** The AI actions as small outlined buttons, so they read as something to press. */
 export const AI_BUTTON = cn(
@@ -36,6 +37,7 @@ export function AiKeywords({
   data: ProductDraftData;
   update: DraftUpdate;
 }) {
+  const t = useT();
   const box = useRef<HTMLDivElement | null>(null);
   const tried = useRef(false);
   const [pending, setPending] = useState(false);
@@ -83,14 +85,15 @@ export function AiKeywords({
       className="flex flex-col gap-3 border border-line bg-brand-tint p-4"
     >
       <h3 id="keywords-title" className="text-sm font-medium">
-        Search keywords
+        {t("Search keywords")}
       </h3>
       <p className="text-sm text-ink-soft">
-        Texora&apos;s AI writes these from your product details and photos, and updates them each
-        time you submit, so shoppers find your product by what it really is.
+        {t(
+          "Texora's AI writes these from your product details and photos, and updates them each time you submit, so shoppers find your product by what it really is.",
+        )}
       </p>
       {keywords.length > 0 ? (
-        <ul className="flex flex-wrap gap-2" aria-label="Keywords">
+        <ul className="flex flex-wrap gap-2" aria-label={t("Keywords")}>
           {keywords.map((k) => (
             <li key={k} className="border border-line bg-surface px-3 py-1.5 text-sm">
               {k}
@@ -101,9 +104,9 @@ export function AiKeywords({
         <p className="text-sm text-ink-soft">
           {ready
             ? pending
-              ? "Writing keywords…"
-              : "No keywords yet."
-            : "Add a product name or photo and AI will write them."}
+              ? t("Writing keywords…")
+              : t("No keywords yet.")
+            : t("Add a product name or photo and AI will write them.")}
         </p>
       )}
       <button
@@ -115,10 +118,10 @@ export function AiKeywords({
       >
         {pending ? <Spinner /> : <span aria-hidden="true">✦</span>}
         {pending
-          ? "Writing…"
+          ? t("Writing…")
           : keywords.length
-            ? "Refresh keywords with AI"
-            : "Write keywords with AI"}
+            ? t("Refresh keywords with AI")
+            : t("Write keywords with AI")}
       </button>
       <div aria-live="polite" className="text-sm">
         {error && <p className="text-sale">{error}</p>}
@@ -150,6 +153,7 @@ export function AiSuggest({
   /** Names the field for screen readers ("product name"). */
   label: string;
 }) {
+  const t = useT();
   const [pending, setPending] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -182,15 +186,15 @@ export function AiSuggest({
         className={AI_BUTTON}
       >
         {pending ? <Spinner /> : <span aria-hidden="true">✦</span>}
-        {value.trim() ? "Correct with AI" : "Suggest with AI"}
-        <span className="sr-only"> for the {label}</span>
+        {value.trim() ? t("Correct with AI") : t("Suggest with AI")}
+        <span className="sr-only"> {t("for the {label}", { label: label })}</span>
       </button>
       <div aria-live="polite">
         {error && <p className="text-sm text-sale">{error}</p>}
         {suggestions.length > 0 && (
           <div className="flex flex-col gap-2 border border-line bg-brand-tint p-3">
             <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">
-              AI suggestions: check them before you use one
+              {t("AI suggestions: check them before you use one")}
             </p>
             <ul className="flex flex-col gap-2">
               {suggestions.map((text) => (
@@ -207,7 +211,7 @@ export function AiSuggest({
                     }}
                     className="min-h-11 shrink-0 self-start underline underline-offset-4"
                   >
-                    Use this
+                    {t("Use this")}
                   </button>
                 </li>
               ))}
@@ -217,7 +221,7 @@ export function AiSuggest({
               onClick={() => setSuggestions([])}
               className="min-h-11 self-start text-sm underline underline-offset-4"
             >
-              Close suggestions
+              {t("Close suggestions")}
             </button>
           </div>
         )}
@@ -241,6 +245,7 @@ export function AiSeoFill({
   update: DraftUpdate;
   productId?: string;
 }) {
+  const t = useT();
   const box = useRef<HTMLDivElement | null>(null);
   const tried = useRef(false);
   const [pending, setPending] = useState(false);
@@ -273,7 +278,7 @@ export function AiSeoFill({
             : current.seo.description,
       },
     }));
-    setMessage("Filled with AI from your photos and details. Check and edit them as you like.");
+    setMessage(t("Filled with AI from your photos and details. Check and edit them as you like."));
   };
 
   const ready = data.name.trim().length > 0;
@@ -295,11 +300,11 @@ export function AiSeoFill({
 
   return (
     <div ref={box} className="flex flex-col gap-2 border border-line bg-brand-tint p-4">
-      <p className="text-sm font-medium">Search details</p>
+      <p className="text-sm font-medium">{t("Search details")}</p>
       <p className="text-sm text-ink-soft">
         {ready
-          ? "AI writes the search title and description from your product details."
-          : "Add a product name and AI will write these for you."}
+          ? t("AI writes the search title and description from your product details.")
+          : t("Add a product name and AI will write these for you.")}
       </p>
       <button
         type="button"
@@ -309,7 +314,7 @@ export function AiSeoFill({
         className={AI_BUTTON}
       >
         {pending ? <Spinner /> : <span aria-hidden="true">✦</span>}
-        {pending ? "Writing…" : "Fill search details with AI"}
+        {pending ? t("Writing…") : t("Fill search details with AI")}
       </button>
       <div aria-live="polite" className="text-sm">
         {error && <p className="text-sale">{error}</p>}

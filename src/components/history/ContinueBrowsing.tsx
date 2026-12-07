@@ -1,12 +1,12 @@
 "use client";
 
-import NextLink from "next/link";
 import { RecentlyViewed } from "@/components/pdp/RecentlyViewed";
 import { chipVariants } from "@/components/primitives";
 import { searchHref } from "@/lib/history/entries";
 import { useConsent, useStoredItem } from "@/lib/storage/hooks";
 import { recentCategoriesItem, recentSearchesItem } from "@/lib/storage/items";
 import { useRecentlyViewedStore } from "@/stores/recentlyViewed";
+import { Link as NextLink, useT } from "@/i18n/client";
 
 const SHORTCUTS = 4;
 
@@ -17,6 +17,7 @@ const SHORTCUTS = 4;
  * the page's own rows (new arrivals, best sellers) stand in.
  */
 export function ContinueBrowsing() {
+  const t = useT();
   const { ready, granted } = useConsent();
   const searches = useStoredItem(recentSearchesItem);
   const categories = useStoredItem(recentCategoriesItem);
@@ -39,7 +40,7 @@ export function ContinueBrowsing() {
 
   return (
     <RecentlyViewed
-      heading="Continue where you left off"
+      heading={t("Continue where you left off")}
       intro={
         shortcuts.length > 0 && (
           <nav aria-label="Pick up where you left off">
@@ -47,7 +48,7 @@ export function ContinueBrowsing() {
               {shortcuts.map((s) => (
                 <li key={s.key}>
                   <NextLink href={s.href} className={chipVariants({ selected: false })}>
-                    {s.label}
+                    {t(s.label)}
                   </NextLink>
                 </li>
               ))}

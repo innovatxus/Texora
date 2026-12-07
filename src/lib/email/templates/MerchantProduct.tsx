@@ -7,6 +7,7 @@ import {
   EmailReasons,
   EmailText,
 } from "./Layout";
+import { et } from "../locale";
 
 /** To the merchant team when a product is waiting for review. */
 export function ProductReviewRequestEmail({
@@ -26,15 +27,17 @@ export function ProductReviewRequestEmail({
       brandName={brandName}
       preview={`${productName} from ${shopName} is waiting for review.`}
     >
-      <EmailHeading eyebrow="Review queue">A product is waiting for review</EmailHeading>
-      <EmailText>A merchant has submitted a product to go live.</EmailText>
+      <EmailHeading eyebrow={et("Review queue")}>
+        {et("A product is waiting for review")}
+      </EmailHeading>
+      <EmailText>{et("A merchant has submitted a product to go live.")}</EmailText>
       <EmailFacts
         rows={[
           ["Product", productName],
           ["Shop", shopName],
         ]}
       />
-      <EmailButton href={link}>Review the product</EmailButton>
+      <EmailButton href={link}>{et("Review the product")}</EmailButton>
     </EmailLayout>
   );
 }
@@ -63,32 +66,39 @@ export function ProductDecisionEmail({
       }
       footer="Questions about this review? Reply to this email and the merchant team will help."
     >
-      <EmailHeading eyebrow={approved ? "Product approved" : "Changes needed"}>
-        {approved ? `${productName} is live` : `A few changes to ${productName}`}
+      <EmailHeading eyebrow={approved ? et("Product approved") : et("Changes needed")}>
+        {approved
+          ? et("{productName} is live", { productName: productName })
+          : et("A few changes to {productName}", { productName: productName })}
       </EmailHeading>
       {approved ? (
         <>
           <EmailText>
-            Your product passed review and is live on {brandName}, or will be at the time you
-            scheduled.
+            {et(
+              "Your product passed review and is live on {brandName}, or will be at the time you scheduled.",
+              { brandName },
+            )}
           </EmailText>
           <EmailNotice tone="success">
-            Once it&apos;s live, shoppers find it in search and on your shop page.
+            {et("Once it's live, shoppers find it in search and on your shop page.")}
           </EmailNotice>
         </>
       ) : (
         <>
           <EmailText>
-            We reviewed your product and it&apos;s nearly ready. Make these changes and submit it
-            again:
+            {et(
+              "We reviewed your product and it's nearly ready. Make these changes and submit it again:",
+            )}
           </EmailText>
-          <EmailReasons title="What to change" reasons={reasons} />
+          <EmailReasons title={et("What to change")} reasons={reasons} />
         </>
       )}
       {approved && reasons.length > 0 && (
-        <EmailReasons title="Notes" reasons={reasons} tone="info" />
+        <EmailReasons title={et("Notes")} reasons={reasons} tone="info" />
       )}
-      <EmailButton href={link}>{approved ? "View your products" : "Make changes"}</EmailButton>
+      <EmailButton href={link}>
+        {approved ? et("View your products") : et("Make changes")}
+      </EmailButton>
     </EmailLayout>
   );
 }

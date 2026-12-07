@@ -12,6 +12,7 @@ import { addColourChanges, suggestAlt } from "@/lib/merchant/editor";
 import type { DraftColor, DraftImage } from "@/lib/validation/merchant";
 import { onUploadDone, useUploadStore } from "@/stores/uploads";
 import type { SectionProps } from "./types";
+import { useT } from "@/i18n/client";
 
 const L = MERCHANT_LIMITS.productImage;
 
@@ -22,6 +23,7 @@ const L = MERCHANT_LIMITS.productImage;
  * upload queue keeps going while the merchant moves between sections.
  */
 export function MediaSection({ data, update, context, errors }: SectionProps) {
+  const t = useT();
   const productName = useRef(data.name);
   useEffect(() => {
     productName.current = data.name;
@@ -98,7 +100,7 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
             fileName: u.fileName,
             progress: u.status === "processing" ? undefined : u.progress,
             error:
-              u.status === "error" ? (u.error ?? "This photo couldn't be uploaded.") : undefined,
+              u.status === "error" ? (u.error ?? t("This photo couldn't be uploaded.")) : undefined,
           }));
         return (
           <section
@@ -114,14 +116,15 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
                 className="size-5 border border-line"
                 style={{ background: color.swatch }}
               />
-              {color.name || "Unnamed colour"} · {color.images.length}/{L.maxPerColor} photos
+              {color.name || t("Unnamed colour")} · {color.images.length}/{L.maxPerColor}{" "}
+              {t("photos")}
             </h3>
             {errors[`field-media-${color.code}`] && (
               <p className="text-sm text-sale">{errors[`field-media-${color.code}`]}</p>
             )}
 
             <MediaGrid
-              label={`${color.name} photos`}
+              label={t("{name} photos", { name: color.name })}
               images={color.images}
               pending={pending}
               onDismiss={removeUpload}
@@ -143,10 +146,12 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
             {color.images.length > 0 && (
               <details className="border border-line bg-surface p-3">
                 <summary className="min-h-11 cursor-pointer content-center font-medium">
-                  Alt text and focal points
+                  {t("Alt text and focal points")}
                   {color.images.some((i) => !i.altConfirmed) && (
-                    <span className="ml-2 text-sm font-normal text-sale">
-                      {color.images.filter((i) => !i.altConfirmed).length} to check
+                    <span className="ms-2 text-sm font-normal text-sale">
+                      {t("{altConfirmed} to check", {
+                        altConfirmed: color.images.filter((i) => !i.altConfirmed).length,
+                      })}
                     </span>
                   )}
                 </summary>
@@ -165,16 +170,16 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
                             ),
                           }))
                         }
-                        label={`Focal point, image ${index + 1}`}
+                        label={t("Focal point, image {value1}", { value1: index + 1 })}
                       />
                       <div className="flex flex-col gap-3">
                         <Input
-                          label={`Alt text, image ${index + 1}`}
+                          label={t("Alt text, image {value1}", { value1: index + 1 })}
                           maxLength={200}
                           hint={
                             image.altConfirmed
-                              ? "Describes the photo for people using screen readers."
-                              : "Check this description — confirm or edit it."
+                              ? t("Describes the photo for people using screen readers.")
+                              : t("Check this description — confirm or edit it.")
                           }
                           value={image.alt}
                           error={image.alt.trim() ? undefined : "Add a short description"}
@@ -203,7 +208,7 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
                               }))
                             }
                           />
-                          This description is right
+                          {t("This description is right")}
                         </label>
                       </div>
                     </li>
@@ -226,8 +231,8 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
 
             {others.length > 0 && (
               <Select
-                label="Copy images from another colour"
-                placeholder="Choose a colour"
+                label={t("Copy images from another colour")}
+                placeholder={t("Choose a colour")}
                 options={others.map((c) => ({
                   value: c.code,
                   label: `${c.name} (${c.images.length})`,
@@ -253,7 +258,7 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
             )}
 
             <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium">Video (optional, up to 30 seconds)</p>
+              <p className="text-sm font-medium">{t("Video (optional, up to 30 seconds)")}</p>
               {color.video ? (
                 <div className="flex flex-wrap items-center gap-4">
                   <a
@@ -262,15 +267,21 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
                     rel="noreferrer"
                     className="min-h-11 content-center text-sm underline underline-offset-4"
                   >
-                    Watch video ({Math.round(color.video.durationSeconds)}s)
-                    <span className="sr-only"> for {color.name}, opens in a new tab</span>
+                    {t("Watch video (")}
+                    {Math.round(color.video.durationSeconds)}s)
+                    <span className="sr-only">
+                      {" "}
+                      {t("for")} {color.name}
+                      {t(", opens in a new tab")}
+                    </span>
                   </a>
                   <button
                     type="button"
                     onClick={() => patchColor(color.code, () => ({ video: undefined }))}
                     className="min-h-11 text-sm underline underline-offset-4"
                   >
-                    Remove video<span className="sr-only"> for {color.name}</span>
+                    {t("Remove video")}
+                    <span className="sr-only"> {t("for {name}", { name: color.name })}</span>
                   </button>
                 </div>
               ) : (
@@ -294,6 +305,7 @@ export function MediaSection({ data, update, context, errors }: SectionProps) {
  * of which colour the photos show; the photo cards appear once it's picked.
  */
 function FirstColour({ data, update }: Pick<SectionProps, "data" | "update">) {
+  const t = useT();
   const [name, setName] = useState("");
   const add = (typed: string) => {
     const changes = addColourChanges(data, typed);
@@ -301,9 +313,9 @@ function FirstColour({ data, update }: Pick<SectionProps, "data" | "update">) {
   };
   return (
     <div className="flex flex-col gap-4">
-      <PhotoSlotsPreview note="Choose the colour first" />
+      <PhotoSlotsPreview note={t("Choose the colour first")} />
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 text-sm font-medium">Which colour are these photos?</legend>
+        <legend className="mb-1 text-sm font-medium">{t("Which colour are these photos?")}</legend>
         <ul className="flex flex-wrap gap-2">
           {NAMED_COLOURS.slice(0, 16).map((q) => (
             <li key={q.name}>
@@ -317,7 +329,7 @@ function FirstColour({ data, update }: Pick<SectionProps, "data" | "update">) {
                   className="size-5 border border-ink-subtle"
                   style={{ background: q.hex }}
                 />
-                <span className="sr-only">Photos in </span>
+                <span className="sr-only">{t("Photos in")} </span>
                 {q.name}
               </button>
             </li>
@@ -325,8 +337,8 @@ function FirstColour({ data, update }: Pick<SectionProps, "data" | "update">) {
         </ul>
         <div className="flex flex-wrap items-end gap-3">
           <Input
-            label="Another colour"
-            placeholder="e.g. Dusty Rose"
+            label={t("Another colour")}
+            placeholder={t("e.g. Dusty Rose")}
             className="min-w-48"
             maxLength={40}
             value={name}
@@ -339,10 +351,10 @@ function FirstColour({ data, update }: Pick<SectionProps, "data" | "update">) {
             }}
           />
           <Button type="button" variant="secondary" onClick={() => add(name)}>
-            Use this colour
+            {t("Use this colour")}
           </Button>
         </div>
-        <p className="text-xs text-ink-soft">You can add more colours in Options.</p>
+        <p className="text-xs text-ink-soft">{t("You can add more colours in Options.")}</p>
       </fieldset>
     </div>
   );

@@ -1,7 +1,5 @@
 "use client";
 
-import NextLink from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PriceDisplay } from "@/components/commerce/PriceDisplay";
 import { ProductImage } from "@/components/commerce/ProductImage";
@@ -16,6 +14,7 @@ import { recentSearchesItem } from "@/lib/storage/items";
 import { suggest } from "@/lib/search/actions";
 import type { SearchResult } from "@/lib/search/match";
 import { useUiStore } from "@/stores/ui";
+import { Link as NextLink, useRouter, useT } from "@/i18n/client";
 
 const DEBOUNCE_MS = 150;
 const RECENT_SHOWN = 6;
@@ -43,6 +42,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 /** Full-screen search with live results, popular searches and categories. */
 export function SearchOverlay() {
+  const t = useT();
   const isOpen = useUiStore((s) => s.panel === "search");
   const setOpen = useUiStore((s) => s.setOpen);
   const close = useUiStore((s) => s.close);
@@ -96,7 +96,7 @@ export function SearchOverlay() {
       open={isOpen}
       onOpenChange={(open) => setOpen("search", open)}
       side="top"
-      title="Search"
+      title={t("Search")}
       hideHeader
       initialFocus={() => inputRef.current}
     >
@@ -108,7 +108,7 @@ export function SearchOverlay() {
         >
           <SearchIcon size={24} className="text-ink-soft" />
           <label htmlFor="site-search" className="sr-only">
-            Search products
+            {t("Search products")}
           </label>
           <input
             ref={inputRef}
@@ -116,7 +116,7 @@ export function SearchOverlay() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search for linen, cashmere, wide-leg…"
+            placeholder={t("Search for linen, cashmere, wide-leg…")}
             autoComplete="off"
             enterKeyHint="search"
             className="h-12 min-w-0 flex-1 bg-transparent text-xl outline-none placeholder:text-ink-subtle [&::-webkit-search-cancel-button]:hidden"
@@ -128,11 +128,11 @@ export function SearchOverlay() {
               onClick={() => setQuery("")}
               className="text-label text-ink-soft underline-offset-4 hover:underline"
             >
-              Clear
+              {t("Clear")}
             </button>
           )}
           <IconButton
-            label="Close search"
+            label={t("Close search")}
             icon={<CloseIcon size={24} />}
             onClick={close}
             className="-me-2"
@@ -142,15 +142,15 @@ export function SearchOverlay() {
         <p aria-live="polite" className="sr-only">
           {showResults
             ? noResults
-              ? `No results for ${trimmed}`
-              : `${result.total} products found`
+              ? t("No results for {trimmed}", { trimmed: trimmed })
+              : t("{total} products found", { total: result.total })
             : ""}
         </p>
 
         <div className="max-h-[calc(100dvh-8rem)] overflow-y-auto py-8">
           {failed && trimmed && (
             <p className="text-sm text-ink-soft">
-              Search is unavailable right now. Press Enter to search the full catalogue.
+              {t("Search is unavailable right now. Press Enter to search the full catalogue.")}
             </p>
           )}
 
@@ -158,14 +158,17 @@ export function SearchOverlay() {
             <div className="grid gap-10 md:grid-cols-3">
               {noResults && (
                 <div className="md:col-span-3">
-                  <p className="font-display text-2xl">No results for “{trimmed}”</p>
+                  <p className="font-display text-2xl">
+                    {t("No results for “")}
+                    {trimmed}”
+                  </p>
                   <p className="mt-2 text-ink-soft">
-                    Check the spelling or try one of these instead.
+                    {t("Check the spelling or try one of these instead.")}
                   </p>
                 </div>
               )}
               {recent.length > 0 && !noResults && (
-                <Section title="Recent searches">
+                <Section title={t("Recent searches")}>
                   <ul className="flex flex-col gap-1">
                     {recent.map((entry) => {
                       const label = entry.label ?? entry.refId;
@@ -180,10 +183,12 @@ export function SearchOverlay() {
                             className="min-w-0 truncate text-sm hover:underline"
                           >
                             {label}
-                            {entry.params && <span className="text-ink-subtle"> · filtered</span>}
+                            {entry.params && (
+                              <span className="text-ink-subtle"> {t("· filtered")}</span>
+                            )}
                           </NextLink>
                           <IconButton
-                            label={`Remove “${label}” from recent searches`}
+                            label={t("Remove “{label}” from recent searches", { label: label })}
                             icon={<CloseIcon size={20} />}
                             size="sm"
                             onClick={() => removeRecentSearch(entry.refId)}
@@ -195,7 +200,7 @@ export function SearchOverlay() {
                   </ul>
                 </Section>
               )}
-              <Section title="Popular searches">
+              <Section title={t("Popular searches")}>
                 <ul className="flex flex-col gap-2">
                   {POPULAR_SEARCHES.map((q) => (
                     <li key={q}>
@@ -210,12 +215,12 @@ export function SearchOverlay() {
                   ))}
                 </ul>
               </Section>
-              <Section title="Popular categories">
+              <Section title={t("Popular categories")}>
                 <ul className="flex flex-col gap-2">
                   {POPULAR_CATEGORIES.map((c) => (
                     <li key={c.href}>
                       <NextLink href={c.href} onClick={close} className="text-sm hover:underline">
-                        {c.label}
+                        {t(c.label)}
                       </NextLink>
                     </li>
                   ))}
@@ -227,14 +232,14 @@ export function SearchOverlay() {
           {showResults && !noResults && (
             <div className="grid gap-10 lg:grid-cols-[16rem_1fr]">
               <div className="flex flex-col gap-8">
-                <Section title="Suggestions">
+                <Section title={t("Suggestions")}>
                   <ul className="flex flex-col gap-2">
                     {result.suggestions.map((s) => (
                       <li key={s}>
                         <button
                           type="button"
                           onClick={() => go(`/search?q=${encodeURIComponent(s)}`, s)}
-                          className="text-left text-sm hover:underline"
+                          className="text-start text-sm hover:underline"
                         >
                           {s}
                         </button>
@@ -242,19 +247,19 @@ export function SearchOverlay() {
                     ))}
                   </ul>
                 </Section>
-                <Section title="Categories">
+                <Section title={t("Categories")}>
                   <ul className="flex flex-col gap-2">
                     {result.categories.map((c) => (
                       <li key={c.href}>
                         <NextLink href={c.href} onClick={close} className="text-sm hover:underline">
-                          {c.label} <span className="text-ink-subtle">({c.count})</span>
+                          {t(c.label)} <span className="text-ink-subtle">({c.count})</span>
                         </NextLink>
                       </li>
                     ))}
                   </ul>
                 </Section>
               </div>
-              <Section title="Products">
+              <Section title={t("Products")}>
                 <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
                   {result.products.map((p) => (
                     <li key={p.id}>
@@ -290,7 +295,8 @@ export function SearchOverlay() {
                   onClick={() => go(`/search?q=${encodeURIComponent(trimmed)}`, trimmed)}
                   className="mt-6 text-label underline underline-offset-4"
                 >
-                  See all {result.total} results for “{trimmed}”
+                  {t("See all {total} results for “", { total: result.total })}
+                  {trimmed}”
                 </button>
               </Section>
             </div>

@@ -1,5 +1,4 @@
 import { Column, Row, Section, Text } from "@react-email/components";
-import { formatMoney } from "@/lib/format/money";
 import {
   EMAIL_COLORS,
   EMAIL_DISPLAY,
@@ -12,6 +11,7 @@ import {
   EmailSteps,
   EmailText,
 } from "./Layout";
+import { et } from "../locale";
 
 export interface GiftCardEmailProps {
   brandName: string;
@@ -86,7 +86,7 @@ function GiftCardVisual({
           margin: "44px 0 0",
         }}
       >
-        {formatMoney(amount)}
+        {et.money(amount)}
       </Text>
     </Section>
   );
@@ -103,21 +103,30 @@ export function GiftCardEmail(props: GiftCardEmailProps) {
       brandName={props.brandName}
       preview={
         storeCredit
-          ? `Your ${formatMoney(props.amount)} ${props.brandName} store credit is ready to spend.`
-          : `${props.senderName} sent you a ${formatMoney(props.amount)} ${props.brandName} gift card.`
+          ? `Your ${et.money(props.amount)} ${props.brandName} store credit is ready to spend.`
+          : `${props.senderName} sent you a ${et.money(props.amount)} ${props.brandName} gift card.`
       }
       footer="Keep your code safe: anyone with it can spend the balance."
     >
-      <EmailHeading eyebrow={storeCredit ? "Store credit" : `From ${props.senderName}`}>
+      <EmailHeading
+        eyebrow={
+          storeCredit
+            ? et("Store credit")
+            : et("From {senderName}", { senderName: props.senderName })
+        }
+      >
         {storeCredit
-          ? `Your store credit, ${props.recipientName}`
-          : `A gift for you, ${props.recipientName}`}
+          ? et("Your store credit, {recipientName}", { recipientName: props.recipientName })
+          : et("A gift for you, {recipientName}", { recipientName: props.recipientName })}
       </EmailHeading>
       <EmailText>
         {storeCredit
-          ? `Here's your ${props.brandName} store credit.`
-          : `${props.senderName} sent you a ${props.brandName} gift card.`}{" "}
-        Spend it on anything in the shop, in one go or across several orders.
+          ? et("Here's your {brandName} store credit.", { brandName: props.brandName })
+          : et("{senderName} sent you a {brandName} gift card.", {
+              senderName: props.senderName,
+              brandName: props.brandName,
+            })}{" "}
+        {et("Spend it on anything in the shop, in one go or across several orders.")}
       </EmailText>
       {props.message && (
         <Text
@@ -132,7 +141,9 @@ export function GiftCardEmail(props: GiftCardEmailProps) {
             paddingLeft: 18,
           }}
         >
-          &ldquo;{props.message}&rdquo;
+          {et("“")}
+          {props.message}
+          {et("”")}
           {!storeCredit && (
             <>
               <br />
@@ -146,10 +157,14 @@ export function GiftCardEmail(props: GiftCardEmailProps) {
       <GiftCardVisual
         brandName={props.brandName}
         amount={props.amount}
-        label={storeCredit ? "Store credit" : "E-gift card"}
+        label={storeCredit ? et("Store credit") : et("E-gift card")}
       />
-      <EmailCode label="Your code" code={props.code} note={`Valid until ${props.expiresOn}`} />
-      <EmailButton href={props.shopUrl}>Start shopping</EmailButton>
+      <EmailCode
+        label={et("Your code")}
+        code={props.code}
+        note={et("Valid until {expiresOn}", { expiresOn: props.expiresOn })}
+      />
+      <EmailButton href={props.shopUrl}>{et("Start shopping")}</EmailButton>
       <EmailSteps
         steps={[
           { title: "Choose something you love", body: "Add it to your bag as usual." },
@@ -178,12 +193,15 @@ export function GiftCardReceiptEmail(props: GiftCardReceiptProps) {
   return (
     <EmailLayout
       brandName={props.brandName}
-      preview={`Your ${formatMoney(props.amount)} gift card for ${props.recipientName} is confirmed.`}
+      preview={`Your ${et.money(props.amount)} gift card for ${props.recipientName} is confirmed.`}
     >
-      <EmailHeading eyebrow="Gift card confirmed">Your gift is on its way</EmailHeading>
+      <EmailHeading eyebrow={et("Gift card confirmed")}>
+        {et("Your gift is on its way")}
+      </EmailHeading>
       <EmailText>
-        Thank you. Your payment is confirmed, and we&apos;ll deliver the gift card by email on the
-        date you chose.
+        {et(
+          "Thank you. Your payment is confirmed, and we'll deliver the gift card by email on the date you chose.",
+        )}
       </EmailText>
       <EmailFacts
         rows={[
@@ -191,10 +209,10 @@ export function GiftCardReceiptEmail(props: GiftCardReceiptProps) {
           ["Sent to", props.recipientEmail],
           ["Delivery date", props.deliverOn],
         ]}
-        total={["Gift card value", formatMoney(props.amount)]}
+        total={["Gift card value", et.money(props.amount)]}
       />
-      <EmailNotice>You can check its status from your account at any time.</EmailNotice>
-      <EmailButton href={props.statusUrl}>View your purchase</EmailButton>
+      <EmailNotice>{et("You can check its status from your account at any time.")}</EmailNotice>
+      <EmailButton href={props.statusUrl}>{et("View your purchase")}</EmailButton>
     </EmailLayout>
   );
 }

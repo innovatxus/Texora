@@ -15,6 +15,7 @@ import { parseSnapshot } from "@/lib/data/firestore";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { storeSchema, storeSettingsSchema, type Store, type StoreSettings } from "@/lib/validation";
 import { invalidate } from "./revalidate";
+import { translateSiteContentLater } from "@/lib/site-translations/translate-site";
 
 const db = () => getFirebaseAdmin().db;
 
@@ -110,6 +111,8 @@ export async function savePage(
     after: { title: page.title, status: page.status, modules: page.modules.map((m) => m.type) },
   });
   invalidate("pages", `page:${slug}`);
+  // Arabic pages get the new copy once the AI has translated it (English until then).
+  translateSiteContentLater();
 }
 
 const STARTERS: Partial<Record<CmsModuleType, unknown>> = {

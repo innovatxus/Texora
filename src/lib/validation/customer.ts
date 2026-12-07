@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LOCALES } from "@/i18n/config";
 import { ROLES } from "../auth/rbac";
 import {
   addressSchema,
@@ -119,6 +120,8 @@ export const notificationSchema = z.object({
   sku: z.string().max(64).optional(),
   /** Price when a price-drop alert was set; the alert fires below it. */
   priceAtSubscribe: moneySchema.optional(),
+  /** The shopper's language when they subscribed: the alert email uses it. */
+  locale: z.enum(LOCALES).optional(),
   /** Alerts fire once: pending until sent. */
   status: z.enum(["pending", "sent"]),
   createdAt: timestampSchema,

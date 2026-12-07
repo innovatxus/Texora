@@ -1,8 +1,8 @@
-import NextLink from "next/link";
 import type { ComponentProps } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils/cn";
 import { Spinner } from "./Spinner";
+import { Link as NextLink } from "@/i18n/client";
 
 /** Button styles: primary, secondary and tertiary variants in two sizes, optionally full width. */
 export const buttonVariants = cva(

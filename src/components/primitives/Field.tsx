@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { Tx } from "@/i18n/client";
 
 export interface FieldIds {
   control: string;
@@ -28,7 +29,7 @@ export function describedBy(
 export function FieldHint({ id, children }: { id: string; children: ReactNode }) {
   return (
     <p id={id} className="text-sm text-ink-subtle">
-      {children}
+      <Tx>{children}</Tx>
     </p>
   );
 }
@@ -37,7 +38,7 @@ export function FieldHint({ id, children }: { id: string; children: ReactNode })
 export function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
     <p id={id} className="text-sm text-sale">
-      {children}
+      <Tx>{children}</Tx>
     </p>
   );
 }
@@ -45,7 +46,7 @@ export function FieldError({ id, children }: { id: string; children: ReactNode }
 /** Visual asterisk for required fields; hidden from screen readers, which hear "required" instead. */
 export function RequiredMark() {
   return (
-    <span aria-hidden className="ml-0.5 text-ink-subtle">
+    <span aria-hidden className="ms-0.5 text-ink-subtle">
       *
     </span>
   );
@@ -80,7 +81,7 @@ export function Field({
         htmlFor={ids.control}
         className={cn("text-sm font-medium text-ink", hideLabel && "sr-only")}
       >
-        {label}
+        <Tx>{label}</Tx>
         {required && <RequiredMark />}
       </label>
       {children}

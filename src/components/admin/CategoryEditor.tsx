@@ -1,11 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/primitives";
 import { updateCategoryAction } from "@/lib/admin/catalog-actions";
 import type { Category } from "@/lib/validation";
 import { AdminField, adminControl } from "./ui";
+import { useRouter } from "@/i18n/client";
 
 type Rule = "none" | "pinned" | "boosted" | "buried";
 
@@ -177,7 +177,7 @@ export function CategoryEditor({
             Products in this category and their merchandising rule
           </caption>
           <thead>
-            <tr className="border-b border-line text-left text-xs text-ink-subtle">
+            <tr className="border-b border-line text-start text-xs text-ink-subtle">
               <th scope="col" className="px-3 py-2 font-medium">
                 Product
               </th>

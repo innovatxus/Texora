@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/primitives";
 import { importProductsAction } from "@/lib/admin/catalog-actions";
+import { useRouter } from "@/i18n/client";
 
 type Result = { updated: number; skipped: number; errors: Array<{ row: number; message: string }> };
 
@@ -51,7 +51,7 @@ export function CsvImportForm() {
           type="file"
           accept=".csv,text/csv"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="text-sm file:mr-3 file:h-10 file:border file:border-ink file:bg-transparent file:px-4"
+          className="text-sm file:me-3 file:h-10 file:border file:border-ink file:bg-transparent file:px-4"
         />
         <Button size="sm" variant="secondary" loading={pending} onClick={submit}>
           Import
@@ -66,7 +66,7 @@ export function CsvImportForm() {
               errors.
             </p>
             {result.errors.length > 0 && (
-              <ul className="mt-2 list-disc pl-5 text-sale">
+              <ul className="mt-2 list-disc ps-5 text-sale">
                 {result.errors.slice(0, 20).map((e) => (
                   <li key={e.row}>
                     Row {e.row}: {e.message}

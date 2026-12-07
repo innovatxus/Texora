@@ -12,6 +12,7 @@ import {
 } from "@/components/icons";
 import { IconButton } from "@/components/primitives";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 export interface GalleryImage {
   url: string;
@@ -43,6 +44,7 @@ export function ZoomViewer({
   onIndexChange,
   productName,
 }: ZoomViewerProps) {
+  const t = useT();
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const stage = useRef<HTMLDivElement>(null);
@@ -156,8 +158,9 @@ export function ZoomViewer({
             }
           }}
           onKeyDown={(e) => {
-            if (e.key === "ArrowRight") go(1);
-            if (e.key === "ArrowLeft") go(-1);
+            // Right to left, the right arrow goes back.
+            const forward = document.documentElement.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") go(e.key === forward ? 1 : -1);
             if (e.key === "+" || e.key === "=") zoomAt(scale + 0.5);
             if (e.key === "-") zoomAt(scale - 0.5);
           }}
@@ -172,19 +175,19 @@ export function ZoomViewer({
             </Dialog.Title>
             <div className="flex items-center gap-1">
               <IconButton
-                label="Zoom out"
+                label={t("Zoom out")}
                 icon={<MinusIcon />}
                 onClick={() => zoomAt(scale - 0.5)}
                 disabled={scale <= MIN}
               />
               <IconButton
-                label="Zoom in"
+                label={t("Zoom in")}
                 icon={<PlusIcon />}
                 onClick={() => zoomAt(scale + 0.5)}
                 disabled={scale >= MAX}
               />
               <Dialog.Close asChild>
-                <IconButton label="Close zoom" icon={<CloseIcon size={24} />} />
+                <IconButton label={t("Close zoom")} icon={<CloseIcon size={24} />} />
               </Dialog.Close>
             </div>
           </div>
@@ -219,36 +222,39 @@ export function ZoomViewer({
             {images.length > 1 && (
               <>
                 <IconButton
-                  label="Previous image"
+                  label={t("Previous image")}
                   icon={<ChevronLeftIcon size={24} />}
                   variant="solid"
                   onPointerDown={(e) => e.stopPropagation()}
                   onPointerUp={(e) => e.stopPropagation()}
                   onClick={() => go(-1)}
-                  className="absolute top-1/2 left-4 -translate-y-1/2"
+                  className="absolute start-4 top-1/2 -translate-y-1/2"
                 />
                 <IconButton
-                  label="Next image"
+                  label={t("Next image")}
                   icon={<ChevronRightIcon size={24} />}
                   variant="solid"
                   onPointerDown={(e) => e.stopPropagation()}
                   onPointerUp={(e) => e.stopPropagation()}
                   onClick={() => go(1)}
-                  className="absolute top-1/2 right-4 -translate-y-1/2"
+                  className="absolute end-4 top-1/2 -translate-y-1/2"
                 />
               </>
             )}
           </div>
 
           <ul
-            aria-label="Images"
+            aria-label={t("Images")}
             className="flex shrink-0 justify-center gap-2 border-t border-line p-3"
           >
             {images.map((img, i) => (
               <li key={img.url}>
                 <button
                   type="button"
-                  aria-label={`Image ${i + 1} of ${images.length}`}
+                  aria-label={t("Image {value1} of {length}", {
+                    value1: i + 1,
+                    length: images.length,
+                  })}
                   aria-current={i === index}
                   onClick={() => {
                     onIndexChange(i);

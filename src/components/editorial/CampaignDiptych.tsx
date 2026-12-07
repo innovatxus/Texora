@@ -64,7 +64,7 @@ export function CampaignDiptych({
           {accent && (
             <p
               aria-hidden="true"
-              className="absolute top-6 right-6 z-10 -rotate-6 font-display text-5xl text-brand italic md:top-10 md:right-10 md:text-6xl"
+              className="absolute end-6 top-6 z-10 -rotate-6 font-display text-5xl text-brand italic md:end-10 md:top-10 md:text-6xl"
             >
               {accent}
             </p>

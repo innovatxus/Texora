@@ -1,16 +1,14 @@
 /**
  * Where Texora trades: Egypt. Country, currency, language, time zone, VAT,
  * phone format, governorates and delivery zones all come from here, so the
- * rest of the app never hard-codes a market. English for now; Arabic (RTL)
- * is a later step.
+ * rest of the app never hard-codes a market. The site's languages (English
+ * and Egyptian Arabic, right to left) are in src/i18n/config.ts.
  */
 
 export const COUNTRY = "EG";
 export const CURRENCY = "EGP";
 /** Number and date formatting: English as used in Egypt (Western digits). */
 export const LOCALE = "en-EG";
-/** Text direction of the site language, set on <html> by the server so nothing flips after load. */
-export const TEXT_DIRECTION: "ltr" | "rtl" = "ltr";
 export const TIME_ZONE = "Africa/Cairo";
 
 /** Egyptian VAT, added at checkout on goods and delivery. */

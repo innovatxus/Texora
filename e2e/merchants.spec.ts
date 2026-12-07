@@ -34,7 +34,7 @@ test.describe("merchant entry point", () => {
 
     await expect(page.getByRole("heading", { level: 2, name: "How it works" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 3, name: "Build your shop" })).toBeVisible();
-    await expect(page.getByText("15%", { exact: true })).toBeVisible();
+    await expect(page.getByText("5%", { exact: true })).toBeVisible();
 
     const ctas = page.getByRole("link", { name: "Open your shop" });
     await expect(ctas).toHaveCount(2);

@@ -2,6 +2,8 @@ import "server-only";
 import type { DocumentSnapshot } from "firebase-admin/firestore";
 import { createElement } from "react";
 import { brand } from "@/config/brand";
+import { localizePath, type Locale } from "@/i18n/config";
+import { emailTranslator } from "@/lib/email/locale";
 import { sendEmail } from "@/lib/email/send";
 import { ProductAlertEmail } from "@/lib/email/templates/ProductAlert";
 import { clientEnv } from "@/lib/env/client";
@@ -98,20 +100,22 @@ export async function processAlerts(): Promise<AlertRun> {
       continue;
     }
 
+    const locale: Locale = alert.get("locale") === "ar" ? "ar" : "en";
+    const t = emailTranslator(locale);
     try {
       await sendEmail({
         to: email,
-        subject:
-          kind === "back_in_stock"
-            ? `Back in stock: ${product.name}`
-            : `Price drop: ${product.name}`,
+        subject: t(kind === "back_in_stock" ? "Back in stock: {name}" : "Price drop: {name}", {
+          name: product.name,
+        }),
+        locale,
         kind,
         ref: alert.id,
         template: createElement(ProductAlertEmail, {
           brandName: brand.name,
           kind,
           productName: product.name,
-          productUrl: absolute(`/product/${product.slug}`),
+          productUrl: absolute(localizePath(`/product/${product.slug}`, locale)),
           ...(product.image ? { imageUrl: product.image } : {}),
           ...(size ? { size } : {}),
           ...(kind === "price_drop"

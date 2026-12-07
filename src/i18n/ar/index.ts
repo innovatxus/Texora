@@ -1,0 +1,26 @@
+import type { Catalogue } from "../translate";
+import { components } from "./components";
+import { data } from "./data";
+import { editor } from "./editor";
+import { help } from "./help";
+import { merchant } from "./merchant";
+import { merchantMessages } from "./merchant-messages";
+import { messages } from "./messages";
+import { pages } from "./pages";
+import { shop } from "./shop";
+
+/**
+ * Egyptian Arabic for the site, keyed by the English text. Each area keeps
+ * its own file; catalogue.test.ts checks every `t("…")` in the shop has an entry.
+ */
+export const ar: Catalogue = {
+  ...data,
+  ...help,
+  ...messages,
+  ...merchant,
+  ...merchantMessages,
+  ...editor,
+  ...components,
+  ...shop,
+  ...pages,
+};

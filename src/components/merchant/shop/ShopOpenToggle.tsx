@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormMessage } from "@/components/merchant/forms/ErrorSummary";
 import { Button } from "@/components/primitives";
 import { setShopOpenAction } from "@/lib/merchant/actions/shop";
+import { useRouter, useT } from "@/i18n/client";
 
 /** Close the shop (hidden at once, reopen within 30 days) or reopen it. */
 export function ShopOpenToggle({
@@ -16,6 +16,7 @@ export function ShopOpenToggle({
   closed: boolean;
   reopenUntil: string | null;
 }) {
+  const t = useT();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,15 +44,17 @@ export function ShopOpenToggle({
       className="flex flex-col items-start gap-3 border-t border-line pt-8"
     >
       <h2 id="close-title" className="font-display text-2xl">
-        {closed ? "Reopen your shop" : "Close your shop"}
+        {closed ? t("Reopen your shop") : t("Close your shop")}
       </h2>
       <p className="text-sm text-ink-soft">
         {closed
-          ? `Your shop is closed. You can reopen it until ${reopenUntil}.`
-          : "Closing hides your shop and products from shoppers straight away."}
+          ? t("Your shop is closed. You can reopen it until {reopenUntil}.", {
+              reopenUntil: reopenUntil ?? "",
+            })
+          : t("Closing hides your shop and products from shoppers straight away.")}
       </p>
       <Button variant={closed ? "primary" : "secondary"} onClick={toggle} loading={pending}>
-        {closed ? "Reopen shop" : "Close shop"}
+        {closed ? t("Reopen shop") : t("Close shop")}
       </Button>
       {error && <FormMessage>{error}</FormMessage>}
     </section>

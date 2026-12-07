@@ -7,6 +7,7 @@ import {
   EmailSteps,
   EmailText,
 } from "./Layout";
+import { et } from "../locale";
 
 /** Sent at registration and on resend: verify the merchant's email address. */
 export function MerchantVerifyEmail({
@@ -25,14 +26,16 @@ export function MerchantVerifyEmail({
       preview={`Verify your email to open your ${brandName} shop.`}
       footer="Didn't create a merchant account? You can ignore this email."
     >
-      <EmailHeading eyebrow="Welcome to the marketplace">
-        Verify your email, {username}
+      <EmailHeading eyebrow={et("Welcome to the marketplace")}>
+        {et("Verify your email, {username}", { username: username })}
       </EmailHeading>
       <EmailText>
-        Thanks for registering as a {brandName} merchant. Confirm this is your email address so you
-        can submit your shop for review and publish products.
+        {et(
+          "Thanks for registering as a {brandName} merchant. Confirm this is your email address so you can submit your shop for review and publish products.",
+          { brandName: brandName },
+        )}
       </EmailText>
-      <EmailButton href={link}>Verify my email</EmailButton>
+      <EmailButton href={link}>{et("Verify my email")}</EmailButton>
       <EmailLinkFallback href={link} />
       <EmailSteps
         steps={[
@@ -65,16 +68,19 @@ export function MerchantPasswordResetEmail({
       brandName={brandName}
       preview={`Reset your ${brandName} merchant password. The link works for one hour.`}
     >
-      <EmailHeading eyebrow="Account security">Reset your password</EmailHeading>
+      <EmailHeading eyebrow={et("Account security")}>{et("Reset your password")}</EmailHeading>
       <EmailText>
-        We received a request to reset the password for your {brandName} merchant account. The link
-        works for one hour and only once.
+        {et(
+          "We received a request to reset the password for your {brandName} merchant account. The link works for one hour and only once.",
+          { brandName: brandName },
+        )}
       </EmailText>
-      <EmailButton href={link}>Choose a new password</EmailButton>
+      <EmailButton href={link}>{et("Choose a new password")}</EmailButton>
       <EmailLinkFallback href={link} />
-      <EmailNotice tone="warning" title="Didn't ask for this?">
-        You can ignore this email; your password won&apos;t change. If you keep getting these, reply
-        and let us know.
+      <EmailNotice tone="warning" title={et("Didn't ask for this?")}>
+        {et(
+          "You can ignore this email; your password won't change. If you keep getting these, reply and let us know.",
+        )}
       </EmailNotice>
     </EmailLayout>
   );

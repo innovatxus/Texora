@@ -4,6 +4,7 @@
  * and Server Actions; limits come from `src/config/merchant.ts`.
  */
 import { z } from "zod";
+import { LOCALES } from "@/i18n/config";
 import { egyptAddressProblems } from "@/config/egypt-address";
 import { COUNTRY, GOVERNORATE_CODES, POSTAL_CODE_PATTERN, toE164 } from "@/config/locale";
 import {
@@ -121,6 +122,8 @@ export const merchantSchema = z.object({
   displayName: z.string().trim().min(1).max(80),
   status: z.enum(MERCHANT_STATUSES),
   emailVerified: z.boolean(),
+  /** The portal language the merchant uses: their emails follow it (English when absent). */
+  locale: z.enum(LOCALES).optional(),
   /** Trusted merchants publish without product review (admin-set only). */
   trustLevel: z.enum(TRUST_LEVELS),
   shopIds: z.array(idSchema).max(S.maxPerMerchant),
@@ -705,6 +708,28 @@ export const matrixRowSchema = z.object({
  * Everything the product editor holds. Autosave accepts incomplete work, so
  * fields are lenient here; submit and publish run the strict checks.
  */
+/**
+ * The product's Arabic text for Arabic shoppers: written by the AI from the
+ * English when the merchant submits, and editable by the merchant.
+ */
+export const draftTranslationSchema = z.object({
+  name: z.string().max(MERCHANT_LIMITS.product.nameMax),
+  description: z.string().max(MERCHANT_LIMITS.product.descriptionMax),
+  highlights: z
+    .array(z.string().max(MERCHANT_LIMITS.product.highlightMax))
+    .max(MERCHANT_LIMITS.product.highlightsMax),
+  fitNotes: z.string().max(500),
+  modelInfo: z.string().max(200),
+  /** Colour code → Arabic colour name. */
+  colors: z.record(z.string().max(60), z.string().max(60)),
+  seo: z.object({ title: z.string().max(70), description: z.string().max(160) }),
+  /** Fingerprint of the English it matches; a different one means the English changed since. */
+  sourceHash: z.string().max(40),
+  /** The merchant wrote or edited it: the AI never replaces it. */
+  editedByMerchant: z.boolean(),
+});
+export type DraftTranslation = z.infer<typeof draftTranslationSchema>;
+
 export const productDraftDataSchema = z.object({
   name: z.string().max(MERCHANT_LIMITS.product.nameMax),
   description: z.string().max(MERCHANT_LIMITS.product.descriptionMax),
@@ -746,6 +771,8 @@ export const productDraftDataSchema = z.object({
   searchKeywords: z.array(z.string().max(60)).max(MERCHANT_LIMITS.product.keywordsMax),
   /** ISO date-time for a scheduled publish, or "". */
   publishAt: z.string().max(40),
+  /** Other languages of the product's text (Arabic). */
+  translations: z.object({ ar: draftTranslationSchema.optional() }).optional(),
 });
 export type ProductDraftData = z.infer<typeof productDraftDataSchema>;
 

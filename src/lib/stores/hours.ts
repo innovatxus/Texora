@@ -1,5 +1,9 @@
 import { LOCALE } from "@/config/locale";
 import type { Store } from "@/lib/validation";
+import { createTranslator, type Translator } from "@/i18n/translate";
+
+/** Labels default to English (back office, tests); pages pass their translator. */
+const ENGLISH = createTranslator("en", {});
 
 /** Day names, indexed like Date#getDay (0 = Sunday). */
 export const DAY_NAMES = [
@@ -23,9 +27,10 @@ const WEEKDAY_INDEX: Record<string, number> = {
 };
 
 /** "20:00" → "8pm", "10:30" → "10:30am". */
-export function formatTime(hhmm: string): string {
+export function formatTime(hhmm: string, t: Translator = ENGLISH): string {
   const [h = 0, m = 0] = hhmm.split(":").map(Number);
-  const suffix = h >= 12 ? "pm" : "am";
+  // Arabic: "10 ص" / "8 م" (Western digits, like the rest of the site).
+  const suffix = t.locale === "ar" ? (h >= 12 ? " م" : " ص") : h >= 12 ? "pm" : "am";
   const hour = h % 12 === 0 ? 12 : h % 12;
   return m === 0 ? `${hour}${suffix}` : `${hour}:${String(m).padStart(2, "0")}${suffix}`;
 }
@@ -105,31 +110,44 @@ function rangesFor(source: HoursSource, day: number, date: string): Range[] {
 }
 
 /** "Open until 8pm" / "Closed · opens 10am tomorrow", in the location's own time zone. */
-export function openStatus(source: HoursSource, now: Date): OpenStatus {
-  if (source.status === "closed") return { open: false, label: "Permanently closed" };
-  if (source.status === "temporarily_closed") return { open: false, label: "Temporarily closed" };
+export function openStatus(source: HoursSource, now: Date, t: Translator = ENGLISH): OpenStatus {
+  if (source.status === "closed") return { open: false, label: t("Permanently closed") };
+  if (source.status === "temporarily_closed")
+    return { open: false, label: t("Temporarily closed") };
 
   const { day, minutes } = localTime(now, source.timezone);
   const today = rangesFor(source, day, localDate(now, source.timezone));
   const current = today.find((r) => minutes >= toMinutes(r.open) && minutes < toMinutes(r.close));
-  if (current) return { open: true, label: `Open until ${formatTime(current.close)}` };
+  if (current)
+    return { open: true, label: t("Open until {time}", { time: formatTime(current.close, t) }) };
   const laterToday = today.find((r) => minutes < toMinutes(r.open));
-  if (laterToday) return { open: false, label: `Closed · opens ${formatTime(laterToday.open)}` };
+  if (laterToday)
+    return {
+      open: false,
+      label: t("Closed · opens {time}", { time: formatTime(laterToday.open, t) }),
+    };
 
   for (let offset = 1; offset <= 7; offset += 1) {
     const nextDay = (day + offset) % 7;
     const [first] = rangesFor(source, nextDay, localDate(now, source.timezone, offset));
     if (first) {
-      const when = offset === 1 ? "tomorrow" : (DAY_NAMES[nextDay] ?? "");
-      return { open: false, label: `Closed · opens ${formatTime(first.open)} ${when}` };
+      const time = formatTime(first.open, t);
+      return {
+        open: false,
+        label:
+          offset === 1
+            ? t("Closed · opens {time} tomorrow", { time })
+            : t("Closed · opens {time} {day}", { time, day: t(DAY_NAMES[nextDay] ?? "") }),
+      };
     }
   }
-  return { open: false, label: "Closed" };
+  return { open: false, label: t("Closed") };
 }
 
 /** Opening hours Monday-first for display, e.g. "10am – 1pm, 2pm – 6pm". */
 export function weeklyHours(
   source: Pick<HoursSource, "hours">,
+  t: Translator = ENGLISH,
 ): Array<{ day: number; text: string }> {
   return [1, 2, 3, 4, 5, 6, 0].map((day) => {
     const ranges = source.hours
@@ -139,8 +157,8 @@ export function weeklyHours(
       day,
       text:
         ranges.length > 0
-          ? ranges.map((h) => `${formatTime(h.open)} – ${formatTime(h.close)}`).join(", ")
-          : "Closed",
+          ? ranges.map((h) => `${formatTime(h.open, t)} – ${formatTime(h.close, t)}`).join(t(", "))
+          : t("Closed"),
     };
   });
 }

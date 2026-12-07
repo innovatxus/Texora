@@ -138,7 +138,8 @@ describe("toStorefrontDocs", () => {
   it("turns composition into material filters and a fabric line", () => {
     expect(product.attributes.material).toEqual(["linen", "cotton"]);
     expect(product.details.fabricCare).toEqual(["55% linen, 45% cotton", "Machine wash cold"]);
-    expect(product.description).toContain("• Pockets");
+    expect(product.description).toContain("Pockets.");
+    expect(product.description).not.toContain("•");
   });
 
   it("writes stock per merchant location and the online total from ship-from locations only", () => {

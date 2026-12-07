@@ -5,6 +5,7 @@ import { ChevronDownIcon } from "@/components/icons";
 import { toggleFilter, type Facet, type ListingFilters, type SortKey } from "@/lib/catalog/listing";
 import { FacetControls } from "./FacetControls";
 import { useListingNavigation } from "./useListingNavigation";
+import { useT } from "@/i18n/client";
 
 interface FilterRailProps {
   facets: Facet[];
@@ -25,6 +26,7 @@ export function FilterRail({
   extraParams,
   defaultSort,
 }: FilterRailProps) {
+  const t = useT();
   const { navigate, pending } = useListingNavigation(basePath, extraParams, defaultSort);
   const visible = facets.filter((f) => f.options.length > 0);
   const defaultOpen = visible
@@ -32,7 +34,7 @@ export function FilterRail({
     .map((f) => f.key);
 
   return (
-    <aside aria-label="Filters" aria-busy={pending} className="hidden lg:block">
+    <aside aria-label={t("Filters")} aria-busy={pending} className="hidden lg:block">
       <Accordion.Root
         type="multiple"
         defaultValue={defaultOpen}
@@ -42,7 +44,7 @@ export function FilterRail({
           <Accordion.Item key={facet.key} value={facet.key} className="border-b border-line">
             <Accordion.Header>
               <Accordion.Trigger className="group flex w-full items-center justify-between py-4 text-label">
-                {facet.label}
+                {t(facet.label)}
                 <ChevronDownIcon
                   size={20}
                   className="size-4 transition-transform duration-fast group-data-[state=open]:rotate-180"

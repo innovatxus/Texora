@@ -1,8 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import NextLink from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
@@ -20,6 +18,7 @@ import {
   customerRegisterSchema,
   customerResetPasswordSchema,
 } from "@/lib/validation/account";
+import { Link as NextLink, useRouter, useT } from "@/i18n/client";
 
 type Failure = { message: string; fieldErrors?: Record<string, string[] | undefined> };
 
@@ -50,6 +49,7 @@ type RegisterField = keyof typeof REGISTER_IDS;
 
 /** Customer sign-up: name, email, password, and opt-ins for rewards and email. */
 export function RegisterForm({ next }: { next: string | null }) {
+  const t = useT();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -110,7 +110,7 @@ export function RegisterForm({ next }: { next: string | null }) {
       <div className="grid gap-6 sm:grid-cols-2">
         <Input
           id={REGISTER_IDS.firstName}
-          label="First name"
+          label={t("First name")}
           autoComplete="given-name"
           required
           error={errors.firstName?.message}
@@ -118,7 +118,7 @@ export function RegisterForm({ next }: { next: string | null }) {
         />
         <Input
           id={REGISTER_IDS.lastName}
-          label="Last name"
+          label={t("Last name")}
           autoComplete="family-name"
           required
           error={errors.lastName?.message}
@@ -127,7 +127,7 @@ export function RegisterForm({ next }: { next: string | null }) {
       </div>
       <Input
         id={REGISTER_IDS.email}
-        label="Email"
+        label={t("Email")}
         type="email"
         autoComplete="email"
         required
@@ -136,10 +136,10 @@ export function RegisterForm({ next }: { next: string | null }) {
       />
       <PasswordField
         id={REGISTER_IDS.password}
-        label="Password"
+        label={t("Password")}
         autoComplete="new-password"
         required
-        hint="At least 12 characters. A short phrase is easiest to remember."
+        hint={t("At least 12 characters. A short phrase is easiest to remember.")}
         error={errors.password?.message}
         meterId="register-password-strength"
         meter={
@@ -152,23 +152,23 @@ export function RegisterForm({ next }: { next: string | null }) {
         {...register("password")}
       />
       <fieldset className="flex flex-col gap-4">
-        <legend className="sr-only">Options</legend>
+        <legend className="sr-only">{t("Options")}</legend>
         <Checkbox
           id="register-rewards"
-          label="Join rewards"
-          hint="Earn points on every purchase and spend them at checkout. Free."
+          label={t("Join rewards")}
+          hint={t("Earn points on every purchase and spend them at checkout. Free.")}
           {...register("joinRewards")}
         />
         <Checkbox
           id="register-marketing"
-          label="Email me about new arrivals and offers"
-          hint="You can change this any time in your account."
+          label={t("Email me about new arrivals and offers")}
+          hint={t("You can change this any time in your account.")}
           {...register("marketingEmail")}
         />
       </fieldset>
       {formError && <FormMessage>{formError}</FormMessage>}
       <Button type="submit" size="lg" loading={isSubmitting}>
-        {isSubmitting ? "Creating your account…" : "Create account"}
+        {isSubmitting ? t("Creating your account…") : t("Create account")}
       </Button>
     </form>
   );
@@ -176,6 +176,7 @@ export function RegisterForm({ next }: { next: string | null }) {
 
 /** Asks for a reset link; the confirmation never reveals whether the account exists. */
 export function ForgotPasswordForm() {
+  const t = useT();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -203,11 +204,11 @@ export function ForgotPasswordForm() {
     return (
       <div role="status" className="flex flex-col gap-4">
         <p>
-          If there&apos;s an account for <strong>{sentTo}</strong>, a reset link is on its way. It
-          expires in 1 hour.
+          {t("If there's an account for")} <strong>{sentTo}</strong>
+          {t(", a reset link is on its way. It expires in 1 hour.")}
         </p>
         <NextLink href="/auth/signin" className="self-start underline underline-offset-4">
-          Back to sign in
+          {t("Back to sign in")}
         </NextLink>
       </div>
     );
@@ -224,7 +225,7 @@ export function ForgotPasswordForm() {
       />
       <Input
         id="forgot-email"
-        label="Email"
+        label={t("Email")}
         type="email"
         autoComplete="email"
         required
@@ -233,7 +234,7 @@ export function ForgotPasswordForm() {
       />
       {formError && <FormMessage>{formError}</FormMessage>}
       <Button type="submit" size="lg" loading={isSubmitting}>
-        Send reset link
+        {t("Send reset link")}
       </Button>
     </form>
   );
@@ -243,6 +244,7 @@ const RESET_IDS = { password: "reset-password", confirmPassword: "reset-confirm"
 
 /** Chooses a new password from a reset link. */
 export function ResetPasswordForm({ oobCode }: { oobCode: string }) {
+  const t = useT();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -287,10 +289,10 @@ export function ResetPasswordForm({ oobCode }: { oobCode: string }) {
       <input type="hidden" {...register("oobCode")} />
       <PasswordField
         id={RESET_IDS.password}
-        label="New password"
+        label={t("New password")}
         autoComplete="new-password"
         required
-        hint="At least 12 characters. A short phrase is easiest to remember."
+        hint={t("At least 12 characters. A short phrase is easiest to remember.")}
         error={errors.password?.message}
         meterId="reset-password-strength"
         meter={
@@ -300,7 +302,7 @@ export function ResetPasswordForm({ oobCode }: { oobCode: string }) {
       />
       <PasswordField
         id={RESET_IDS.confirmPassword}
-        label="Confirm new password"
+        label={t("Confirm new password")}
         autoComplete="new-password"
         required
         error={errors.confirmPassword?.message}
@@ -308,7 +310,7 @@ export function ResetPasswordForm({ oobCode }: { oobCode: string }) {
       />
       {formError && <FormMessage>{formError}</FormMessage>}
       <Button type="submit" size="lg" loading={isSubmitting}>
-        Set new password
+        {t("Set new password")}
       </Button>
     </form>
   );

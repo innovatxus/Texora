@@ -22,6 +22,7 @@ import {
 import { COLOR_FAMILIES, type ColorFamily } from "@/lib/validation/common";
 import type { ProductDraftData } from "@/lib/validation/merchant";
 import { factLines, factsFromDraft, parseKeywords, type VisionMessage } from "./product-text";
+import { smoothProse } from "@/lib/format/prose";
 
 const P = MERCHANT_LIMITS.product;
 const CARE_LINES: readonly string[] = CARE_GROUPS.flatMap((g) => g.options);
@@ -211,7 +212,7 @@ export function buildAnalysisMessages(input: {
     '- summary: 1–2 sentences telling the merchant what you identified, e.g. "A cream pleated midi dress with a wrap V-neck and long balloon sleeves."',
     `- categoryKey: one key from the category list, or "" if none fits. Keep the merchant's category unless the photos clearly show another one.`,
     `- name: 2–6 words in Title Case, the defining detail then the garment (e.g. "Pleated Wrap Midi Dress"). No brand, size or colour. At most ${P.nameMax} characters.`,
-    "- description: two short paragraphs, 70–130 words in all: the look and its details, then how to wear and style it. Warm, specific, confident; no hype, no exclamation marks, no claims you can't see.",
+    "- description: two short paragraphs, 70–130 words in all: the look and its details, then how to wear and style it, in full, well-punctuated sentences. Warm, specific, confident; no hype, no exclamation marks, no claims you can't see, and no bullet points, lists, dashes or headings.",
     `- highlights: exactly 3 short selling points (3–8 words each, no full stop) about real, visible details.`,
     "- fitNotes: one or two sentences on the visible silhouette and fit (e.g. relaxed through the body, fitted at the waist). No size advice unless the merchant gave it.",
     "- attributes: for the chosen category only, every attribute you can determine, using exactly the listed options. Skip any you can't see clearly (e.g. a closure hidden from view).",
@@ -411,7 +412,7 @@ export function parseAnalysis(
     summary: clean(value.summary, 400),
     categoryKey,
     name: clean(value.name, P.nameMax),
-    description: clean(value.description, P.descriptionMax),
+    description: smoothProse(clean(value.description, P.descriptionMax)),
     highlights,
     fitNotes: clean(value.fitNotes, 500),
     attributes,

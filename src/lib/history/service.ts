@@ -17,6 +17,7 @@ import {
   type HistoryEvent,
   type HistoryType,
 } from "./entries";
+import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 
 /**
  * History in Firestore: one small document per owner, so it can't grow past
@@ -153,12 +154,20 @@ export interface ClientHistory {
   categories: HistoryEntry[];
 }
 
-export async function toClientHistory(entries: readonly HistoryEntry[]): Promise<ClientHistory> {
+export async function toClientHistory(
+  entries: readonly HistoryEntry[],
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<ClientHistory> {
   const viewed = ofType(entries, "product");
   let products: RecentlyViewedItem[] = [];
   try {
     const found = new Map(
-      (await getProductsForIds(viewed.map((e) => e.refId))).map((p) => [p.id, p]),
+      (
+        await getProductsForIds(
+          viewed.map((e) => e.refId),
+          locale,
+        )
+      ).map((p) => [p.id, p]),
     );
     // Products no longer on sale drop out; prices are today's.
     products = viewed.flatMap((entry) => {

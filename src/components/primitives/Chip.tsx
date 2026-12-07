@@ -51,7 +51,7 @@ export function Chip(props: ChipProps) {
       <button
         type={type}
         aria-label={removeLabel ?? `Remove ${label}`}
-        className={cn(chipVariants({ selected: false }), "pr-2", className)}
+        className={cn(chipVariants({ selected: false }), "pe-2", className)}
         {...rest}
       >
         <span>{label}</span>

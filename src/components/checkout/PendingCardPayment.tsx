@@ -5,7 +5,7 @@ import { Button } from "@/components/primitives";
 import { PaymentMarks } from "@/components/commerce/PaymentMarks";
 import { useStoredItem } from "@/lib/storage/hooks";
 import { paymentLinkItem } from "@/lib/storage/items";
-import { formatMoney } from "@/lib/format/money";
+import { useT } from "@/i18n/client";
 
 /** Only Paymob's own checkout is ever opened from the stored link. */
 const isPaymobCheckout = (value: string) => {
@@ -23,14 +23,16 @@ const isPaymobCheckout = (value: string) => {
  * the shopper here; the page updates once Paymob confirms the payment.
  */
 export function PendingCardPayment({ orderId, amount }: { orderId: string; amount: number }) {
+  const t = useT();
   const checkoutUrl = useStoredItem(paymentLinkItem(orderId));
   const [leaving, setLeaving] = useState(false);
   if (checkoutUrl === undefined) return null;
   if (!checkoutUrl || !isPaymobCheckout(checkoutUrl)) {
     return (
       <p className="text-sm text-ink-soft">
-        We&apos;re confirming your payment. This page updates when it&apos;s complete; refresh in a
-        moment.
+        {t(
+          "We're confirming your payment. This page updates when it's complete; refresh in a moment.",
+        )}
       </p>
     );
   }
@@ -45,11 +47,11 @@ export function PendingCardPayment({ orderId, amount }: { orderId: string; amoun
           window.location.assign(checkoutUrl);
         }}
       >
-        Pay {formatMoney(amount)}
+        {t("Pay {amount}", { amount: t.money(amount) })}
       </Button>
       <PaymentMarks />
       <p className="text-sm text-ink-soft">
-        You&apos;ll pay on Paymob&apos;s secure page by card or mobile wallet, then come back here.
+        {t("You'll pay on Paymob's secure page by card or mobile wallet, then come back here.")}
       </p>
     </div>
   );

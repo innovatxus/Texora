@@ -5,6 +5,7 @@ import { ProductImage } from "@/components/commerce/ProductImage";
 import { ZoomIcon } from "@/components/icons";
 import { cn } from "@/lib/utils/cn";
 import { ZoomViewer, type GalleryImage } from "./ZoomViewer";
+import { useT } from "@/i18n/client";
 
 /**
  * Desktop: two-column image stack. Mobile: full-width swipe carousel with dots
@@ -17,6 +18,7 @@ export function Gallery({
   images: readonly GalleryImage[];
   productName: string;
 }) {
+  const t = useT();
   const [zoomIndex, setZoomIndex] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [slide, setSlide] = useState(0);
@@ -35,11 +37,13 @@ export function Gallery({
           ref={track}
           onScroll={(e) =>
             setSlide(
-              Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)),
+              Math.round(
+                Math.abs(e.currentTarget.scrollLeft) / Math.max(1, e.currentTarget.clientWidth),
+              ),
             )
           }
           className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden"
-          aria-label={`${productName} images`}
+          aria-label={t("{productName} images", { productName: productName })}
           role="region"
           aria-roledescription="carousel"
         >
@@ -48,7 +52,10 @@ export function Gallery({
               key={img.url}
               type="button"
               onClick={() => openZoom(i)}
-              aria-label={`Zoom image ${i + 1} of ${images.length}`}
+              aria-label={t("Zoom image {value1} of {length}", {
+                value1: i + 1,
+                length: images.length,
+              })}
               className="relative aspect-3/4 w-full shrink-0 snap-start"
             >
               <ProductImage src={img.url} alt={img.alt} fill sizes="100vw" priority={i === 0} />
@@ -67,7 +74,7 @@ export function Gallery({
           ))}
         </div>
         <p
-          className="absolute top-3 right-3 bg-surface/90 px-2 py-1 text-xs tabular-nums"
+          className="absolute end-3 top-3 bg-surface/90 px-2 py-1 text-xs tabular-nums"
           aria-live="polite"
         >
           {slide + 1} / {images.length}
@@ -84,7 +91,10 @@ export function Gallery({
             <button
               type="button"
               onClick={() => openZoom(i)}
-              aria-label={`Zoom image ${i + 1} of ${images.length}`}
+              aria-label={t("Zoom image {value1} of {length}", {
+                value1: i + 1,
+                length: images.length,
+              })}
               className={cn(
                 "group relative block w-full cursor-zoom-in",
                 images.length % 2 === 1 && i === images.length - 1 ? "aspect-3/2" : "aspect-3/4",
@@ -97,7 +107,7 @@ export function Gallery({
                 sizes="(min-width: 1024px) 30vw, 100vw"
                 priority={i < 2}
               />
-              <span className="absolute right-3 bottom-3 flex size-10 items-center justify-center bg-surface/90 opacity-0 transition-opacity duration-fast group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span className="absolute end-3 bottom-3 flex size-10 items-center justify-center bg-surface/90 opacity-0 transition-opacity duration-fast group-hover:opacity-100 group-focus-visible:opacity-100">
                 <ZoomIcon />
               </span>
             </button>

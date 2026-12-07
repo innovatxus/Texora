@@ -3,6 +3,7 @@
 import { Select } from "@/components/primitives";
 import { MATERIALS, productConfigFor } from "@/config/product-attributes";
 import type { SectionProps } from "./types";
+import { useT } from "@/i18n/client";
 
 const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -11,9 +12,14 @@ const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
  * filters) and the fabric composition, whose percentages must add up to 100.
  */
 export function AttributesSection({ data, update, errors }: SectionProps) {
+  const t = useT();
   const config = productConfigFor(data.categoryKey);
   if (!config) {
-    return <p className="text-sm text-ink-soft">Choose a category in Basics to see its details.</p>;
+    return (
+      <p className="text-sm text-ink-soft">
+        {t("Choose a category in Basics to see its details.")}
+      </p>
+    );
   }
   const total = data.composition.reduce((sum, r) => sum + (r.percent || 0), 0);
 
@@ -35,7 +41,7 @@ export function AttributesSection({ data, update, errors }: SectionProps) {
               id={`field-attr-${def.key}`}
               label={def.label}
               required={def.required}
-              placeholder={def.required ? "Choose one" : "Not specified"}
+              placeholder={def.required ? t("Choose one") : t("Not specified")}
               options={def.options.map((o) => ({ value: o, label: titleCase(o) }))}
               value={
                 typeof data.attributes[def.key] === "string"
@@ -79,12 +85,12 @@ export function AttributesSection({ data, update, errors }: SectionProps) {
       </div>
 
       <fieldset id="field-composition" tabIndex={-1} className="flex flex-col gap-3">
-        <legend className="mb-2 text-sm font-medium">Composition</legend>
+        <legend className="mb-2 text-sm font-medium">{t("Composition")}</legend>
         {data.composition.map((row, i) => (
           <div key={i} className="flex flex-wrap items-end gap-3">
             <Select
-              label={`Material ${i + 1}`}
-              placeholder="Choose a material"
+              label={t("Material {value1}", { value1: i + 1 })}
+              placeholder={t("Choose a material")}
               options={MATERIALS.map((m) => ({ value: m, label: titleCase(m) }))}
               value={row.material}
               onChange={(e) =>
@@ -97,7 +103,7 @@ export function AttributesSection({ data, update, errors }: SectionProps) {
               className="min-w-48 flex-1"
             />
             <label className="flex flex-col gap-2 text-sm font-medium">
-              Percent
+              {t("Percent")}
               <input
                 type="number"
                 min={1}
@@ -123,7 +129,8 @@ export function AttributesSection({ data, update, errors }: SectionProps) {
               }
               className="min-h-11 text-sm underline underline-offset-4"
             >
-              Remove<span className="sr-only"> material {i + 1}</span>
+              {t("Remove")}
+              <span className="sr-only"> {t("material {i}", { i: i + 1 })}</span>
             </button>
           </div>
         ))}
@@ -132,10 +139,10 @@ export function AttributesSection({ data, update, errors }: SectionProps) {
           className={total === 100 ? "text-sm text-success" : "text-sm text-ink-soft"}
         >
           {data.composition.length === 0
-            ? "Add each material and its percentage."
+            ? t("Add each material and its percentage.")
             : total === 100
-              ? "Total 100%"
-              : `Total ${total}% — composition must add up to 100%`}
+              ? t("Total 100%")
+              : t("Total {total}% — composition must add up to 100%", { total: total })}
         </p>
         {errors["field-composition"] && (
           <p className="text-sm text-sale">{errors["field-composition"]}</p>
@@ -148,7 +155,7 @@ export function AttributesSection({ data, update, errors }: SectionProps) {
             }
             className="min-h-11 self-start text-sm underline underline-offset-4"
           >
-            Add a material
+            {t("Add a material")}
           </button>
         )}
       </fieldset>

@@ -1,7 +1,6 @@
 "use client";
 
-import { LOCALE, TIME_ZONE } from "@/config/locale";
-import NextLink from "next/link";
+import { TIME_ZONE } from "@/config/locale";
 import { useId, useState, type FormEvent } from "react";
 import { Rating } from "@/components/commerce/Rating";
 import { Modal } from "@/components/feedback/Modal";
@@ -13,6 +12,7 @@ import type { ReviewView } from "@/lib/catalog/pdp";
 import { submitReview, voteHelpful } from "@/lib/catalog/pdp-actions";
 import { fitLabel, type ReviewSummary } from "@/lib/catalog/variant-selection";
 import { cn } from "@/lib/utils/cn";
+import { Link as NextLink, useT } from "@/i18n/client";
 
 const PAGE = 5;
 const SORTS = {
@@ -24,30 +24,35 @@ const SORTS = {
 type ReviewSortKey = keyof typeof SORTS;
 
 const FIT_SCALE = ["Runs small", "Slightly small", "True to size", "Slightly large", "Runs large"];
-const dateFormat = new Intl.DateTimeFormat(LOCALE, {
+const dateFormat: Intl.DateTimeFormatOptions = {
   timeZone: TIME_ZONE,
   month: "long",
   day: "numeric",
   year: "numeric",
-});
+};
 
 const NO_VOTES: string[] = [];
 
 function FitMeter({ fit }: { fit: number }) {
+  const t = useT();
   const position = ((fit + 1) / 2) * 100;
   return (
     <div>
-      <p className="text-sm font-medium">How it fits</p>
-      <div className="relative mt-3 h-1 bg-line" role="img" aria-label={`Fit: ${fitLabel(fit)}`}>
+      <p className="text-sm font-medium">{t("How it fits")}</p>
+      <div
+        className="relative mt-3 h-1 bg-line"
+        role="img"
+        aria-label={t("Fit: {value}", { value: t(fitLabel(fit) ?? "") })}
+      >
         <span
-          className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink"
-          style={{ left: `${position}%` }}
+          className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink rtl:translate-x-1/2"
+          style={{ insetInlineStart: `${position}%` }}
         />
       </div>
       <div className="mt-2 flex justify-between text-xs text-ink-subtle" aria-hidden>
-        <span>Runs small</span>
-        <span>True to size</span>
-        <span>Runs large</span>
+        <span>{t("Runs small")}</span>
+        <span>{t("True to size")}</span>
+        <span>{t("Runs large")}</span>
       </div>
     </div>
   );
@@ -62,6 +67,7 @@ function ReviewForm({
   fitFamilies: string[];
   onDone: () => void;
 }) {
+  const t = useT();
   const id = useId();
   const [rating, setRating] = useState(0);
   const [title, setTitle] = useState("");
@@ -100,10 +106,10 @@ function ReviewForm({
     return (
       <div role="status" className="flex flex-col gap-4">
         <p className="flex items-center gap-2 text-success">
-          <CheckIcon /> Thank you. Your review will appear once it&apos;s been checked.
+          <CheckIcon /> {t("Thank you. Your review will appear once it's been checked.")}
         </p>
         <Button variant="secondary" onClick={onDone} className="self-start">
-          Close
+          {t("Close")}
         </Button>
       </div>
     );
@@ -113,13 +119,13 @@ function ReviewForm({
     return (
       <div className="flex flex-col gap-4">
         <p className="text-ink-soft">
-          Reviews come from signed-in customers so we can verify purchases.
+          {t("Reviews come from signed-in customers so we can verify purchases.")}
         </p>
         <NextLink
           href={`/auth/signin?next=${encodeURIComponent(window.location.pathname + "#reviews")}`}
           className="text-label underline underline-offset-4"
         >
-          Sign in to write a review
+          {t("Sign in to write a review")}
         </NextLink>
       </div>
     );
@@ -128,7 +134,7 @@ function ReviewForm({
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">Your rating</legend>
+        <legend className="mb-2 text-sm font-medium">{t("Your rating")}</legend>
         <div className="flex gap-1">
           {[1, 2, 3, 4, 5].map((n) => (
             <label key={n} className="cursor-pointer">
@@ -143,9 +149,7 @@ function ReviewForm({
                 }}
                 className="peer sr-only"
               />
-              <span className="sr-only">
-                {n} {n === 1 ? "star" : "stars"}
-              </span>
+              <span className="sr-only">{t.plural(n, "{count} star", "{count} stars")}</span>
               <svg
                 viewBox="0 0 24 24"
                 className={cn(
@@ -169,7 +173,7 @@ function ReviewForm({
         )}
       </fieldset>
       <Input
-        label="Title"
+        label={t("Title")}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         error={errors.title || undefined}
@@ -177,7 +181,7 @@ function ReviewForm({
       />
       <div className="flex flex-col gap-2">
         <label htmlFor={`${id}-body`} className="text-sm font-medium">
-          Review
+          {t("Review")}
         </label>
         <textarea
           id={`${id}-body`}
@@ -198,7 +202,7 @@ function ReviewForm({
         )}
       </div>
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">How does it fit?</legend>
+        <legend className="mb-2 text-sm font-medium">{t("How does it fit?")}</legend>
         <div className="grid grid-cols-5 gap-1">
           {FIT_SCALE.map((label, i) => (
             <label key={label} className="cursor-pointer">
@@ -223,7 +227,7 @@ function ReviewForm({
       </fieldset>
       {fitFamilies.length > 1 && (
         <Select
-          label="Fit family you bought"
+          label={t("Fit family you bought")}
           value={fitFamily}
           onChange={(e) => setFitFamily(e.target.value)}
           options={fitFamilies.map((f) => ({
@@ -238,7 +242,7 @@ function ReviewForm({
         </p>
       )}
       <Button type="submit" loading={state === "pending"} className="self-start">
-        Submit review
+        {t("Submit review")}
       </Button>
     </form>
   );
@@ -254,6 +258,7 @@ interface ReviewsProps {
 
 /** Aggregate, distribution, fit meter, filters, sort, helpful votes and the write form. */
 export function Reviews({ productId, productName, reviews, summary, fitFamilies }: ReviewsProps) {
+  const t = useT();
   const [ratingFilter, setRatingFilter] = useState<number | null>(null);
   const [fitFilter, setFitFilter] = useState<string>("all");
   const [sort, setSort] = useState<ReviewSortKey>("newest");
@@ -291,15 +296,17 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 id="reviews-title" className="font-display text-4xl">
-          Reviews
+          {t("Reviews")}
         </h2>
         <Button variant="secondary" onClick={() => setWriting(true)}>
-          Write a review
+          {t("Write a review")}
         </Button>
       </div>
 
       {summary.count === 0 ? (
-        <p className="mt-6 text-ink-soft">No reviews yet. Be the first to share how it fits.</p>
+        <p className="mt-6 text-ink-soft">
+          {t("No reviews yet. Be the first to share how it fits.")}
+        </p>
       ) : (
         <div className="mt-10 grid gap-12 lg:grid-cols-[18rem_1fr]">
           <aside className="flex flex-col gap-8">
@@ -307,10 +314,11 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
               <p className="font-display text-5xl tabular-nums">{summary.average.toFixed(1)}</p>
               <Rating value={summary.average} count={summary.count} size="md" className="mt-2" />
               <p className="mt-2 text-sm text-ink-soft">
-                {summary.recommendPercent}% would recommend
+                {summary.recommendPercent}
+                {t("% would recommend")}
               </p>
             </div>
-            <ul aria-label="Rating distribution" className="flex flex-col gap-2">
+            <ul aria-label={t("Rating distribution")} className="flex flex-col gap-2">
               {[5, 4, 3, 2, 1].map((star) => {
                 const count = summary.distribution[star - 1] ?? 0;
                 const pct = summary.count ? (count / summary.count) * 100 : 0;
@@ -326,7 +334,9 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
                       }}
                       className="flex w-full items-center gap-3 text-sm disabled:text-ink-subtle"
                     >
-                      <span className="w-12 text-left tabular-nums">{star} star</span>
+                      <span className="w-12 text-start tabular-nums">
+                        {t("{star} star", { star: star })}
+                      </span>
                       <span className="h-1.5 flex-1 bg-line">
                         <span
                           className={cn(
@@ -336,7 +346,7 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
                           style={{ width: `${pct}%` }}
                         />
                       </span>
-                      <span className="w-6 text-right text-ink-subtle tabular-nums">{count}</span>
+                      <span className="w-6 text-end text-ink-subtle tabular-nums">{count}</span>
                     </button>
                   </li>
                 );
@@ -347,19 +357,19 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
 
           <div>
             <div className="flex flex-wrap items-center gap-3 border-b border-line pb-4">
-              <p aria-live="polite" className="mr-auto text-sm text-ink-soft tabular-nums">
-                {filtered.length} {filtered.length === 1 ? "review" : "reviews"}
+              <p aria-live="polite" className="me-auto text-sm text-ink-soft tabular-nums">
+                {t.plural(filtered.length, "{count} review", "{count} reviews")}
               </p>
               {ratingFilter !== null && (
                 <Chip
                   variant="dismissible"
-                  label={`${ratingFilter} star`}
+                  label={t("{ratingFilter} star", { ratingFilter: ratingFilter })}
                   onClick={() => setRatingFilter(null)}
                 />
               )}
               {fitFamilies.length > 1 && (
                 <Select
-                  label="Filter by fit family"
+                  label={t("Filter by fit family")}
                   hideLabel
                   value={fitFilter}
                   onChange={(e) => setFitFilter(e.target.value)}
@@ -374,7 +384,7 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
                 />
               )}
               <Select
-                label="Sort reviews"
+                label={t("Sort reviews")}
                 hideLabel
                 value={sort}
                 onChange={(e) => setSort(e.target.value as ReviewSortKey)}
@@ -389,24 +399,37 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
                 const hasVoted = voted.includes(r.id);
                 return (
                   <li key={r.id} className="py-8">
-                    <article aria-label={`Review by ${r.displayName}`}>
+                    <article
+                      aria-label={t("Review by {displayName}", { displayName: r.displayName })}
+                    >
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <Rating value={r.rating} showCount={false} />
                         <h3 className="font-medium">{r.title}</h3>
                       </div>
                       <p className="mt-1 text-xs text-ink-subtle">
-                        {r.displayName} · {dateFormat.format(new Date(r.createdAt))}
+                        {r.displayName} · {t.date(new Date(r.createdAt), dateFormat)}
                         {r.verifiedPurchase && (
-                          <span className="ml-2 inline-flex items-center gap-1 text-success">
-                            <CheckIcon size={20} className="size-3.5" /> Verified purchase
+                          <span className="ms-2 inline-flex items-center gap-1 text-success">
+                            <CheckIcon size={20} className="size-3.5" /> {t("Verified purchase")}
                           </span>
                         )}
                       </p>
                       <p className="mt-3 max-w-prose text-ink-soft">{r.body}</p>
                       {(r.fit !== undefined || r.fitFamily) && (
                         <p className="mt-3 text-xs text-ink-subtle">
-                          {r.fit !== undefined && <>Fit: {FIT_SCALE[r.fit + 2]}</>}
-                          {r.fitFamily && <> · Wears {r.fitFamily}</>}
+                          {r.fit !== undefined && (
+                            <>{t("Fit: {fit}", { fit: t(FIT_SCALE[r.fit + 2] ?? "") })}</>
+                          )}
+                          {r.fitFamily && (
+                            <>
+                              {" "}
+                              {t("· Wears {fitFamily}", {
+                                fitFamily: t(
+                                  r.fitFamily.charAt(0).toUpperCase() + r.fitFamily.slice(1),
+                                ),
+                              })}
+                            </>
+                          )}
                         </p>
                       )}
                       <button
@@ -416,7 +439,7 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
                         aria-pressed={hasVoted}
                         className="mt-4 text-xs text-ink-soft underline underline-offset-4 disabled:no-underline"
                       >
-                        {hasVoted ? "Thanks for your feedback" : "Helpful?"}{" "}
+                        {hasVoted ? t("Thanks for your feedback") : t("Helpful?")}{" "}
                         <span className="tabular-nums">({count})</span>
                       </button>
                     </article>
@@ -430,7 +453,7 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
                 onClick={() => setShown((n) => n + PAGE)}
                 className="mt-4"
               >
-                Show more reviews
+                {t("Show more reviews")}
               </Button>
             )}
           </div>
@@ -440,7 +463,7 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
       <Modal
         open={writing}
         onOpenChange={setWriting}
-        title="Write a review"
+        title={t("Write a review")}
         description={productName}
       >
         <ReviewForm

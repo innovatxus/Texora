@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   type FieldValues,
@@ -26,6 +25,7 @@ import {
   merchantChangePasswordSchema,
   merchantNotificationSettingsSchema,
 } from "@/lib/validation/merchant";
+import { useRouter, useT } from "@/i18n/client";
 
 type ActionFailure = { message: string; fieldErrors?: Record<string, string[] | undefined> };
 
@@ -63,6 +63,7 @@ export function AccountForm({
   /** When the username can next change, if it's locked. */
   usernameNote?: string;
 }) {
+  const t = useT();
   const router = useRouter();
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -86,8 +87,10 @@ export function AccountForm({
         setStatus({
           tone: "success",
           text: emailChanged
-            ? `Saved. We sent a verification link to ${values.email.trim().toLowerCase()}.`
-            : "Saved.",
+            ? t("Saved. We sent a verification link to {value1}.", {
+                value1: values.email.trim().toLowerCase(),
+              })
+            : t("Saved."),
         });
         router.refresh();
         return;
@@ -114,37 +117,39 @@ export function AccountForm({
       <ErrorSummary errors={summary} />
       <Input
         id={ACCOUNT_IDS.displayName}
-        label="Display name"
+        label={t("Display name")}
         autoComplete="name"
         required
-        hint="Shown in the portal and to the Texora team. Shoppers see your shop name."
+        hint={t("Shown in the portal and to the Texora team. Shoppers see your shop name.")}
         error={errors.displayName?.message}
         {...register("displayName")}
       />
       <Input
         id={ACCOUNT_IDS.email}
-        label="Email"
+        label={t("Email")}
         type="email"
         autoComplete="email"
         required
-        hint="If you change it, you'll need to verify the new address before submitting or publishing."
+        hint={t(
+          "If you change it, you'll need to verify the new address before submitting or publishing.",
+        )}
         error={errors.email?.message}
         {...register("email")}
       />
       <Input
         id={ACCOUNT_IDS.username}
-        label="Username"
+        label={t("Username")}
         autoComplete="username"
         autoCapitalize="none"
         spellCheck={false}
         required
-        hint={usernameNote ?? "You can change your username once every 30 days."}
+        hint={usernameNote ?? t("You can change your username once every 30 days.")}
         error={errors.username?.message}
         {...register("username")}
       />
       {status && <FormMessage tone={status.tone}>{status.text}</FormMessage>}
       <Button type="submit" className="self-start" loading={isSubmitting}>
-        Save changes
+        {t("Save changes")}
       </Button>
     </form>
   );
@@ -160,6 +165,7 @@ type PasswordValues = z.input<typeof merchantChangePasswordSchema>;
 
 /** Settings › Security: change password. Other devices are signed out. */
 export function ChangePasswordForm({ userInputs }: { userInputs: string[] }) {
+  const t = useT();
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const {
@@ -185,7 +191,7 @@ export function ChangePasswordForm({ userInputs }: { userInputs: string[] }) {
         setSubmitted(false);
         setStatus({
           tone: "success",
-          text: "Password changed. You've been signed out on your other devices.",
+          text: t("Password changed. You've been signed out on your other devices."),
         });
         return;
       }
@@ -211,7 +217,7 @@ export function ChangePasswordForm({ userInputs }: { userInputs: string[] }) {
       <ErrorSummary errors={summary} />
       <PasswordField
         id={PASSWORD_IDS.currentPassword}
-        label="Current password"
+        label={t("Current password")}
         autoComplete="current-password"
         required
         error={errors.currentPassword?.message}
@@ -219,10 +225,10 @@ export function ChangePasswordForm({ userInputs }: { userInputs: string[] }) {
       />
       <PasswordField
         id={PASSWORD_IDS.newPassword}
-        label="New password"
+        label={t("New password")}
         autoComplete="new-password"
         required
-        hint="At least 12 characters. A short phrase is easiest to remember."
+        hint={t("At least 12 characters. A short phrase is easiest to remember.")}
         error={errors.newPassword?.message}
         meterId="settings-password-strength"
         meter={
@@ -236,7 +242,7 @@ export function ChangePasswordForm({ userInputs }: { userInputs: string[] }) {
       />
       <PasswordField
         id={PASSWORD_IDS.confirmPassword}
-        label="Confirm new password"
+        label={t("Confirm new password")}
         autoComplete="new-password"
         required
         error={errors.confirmPassword?.message}
@@ -244,7 +250,7 @@ export function ChangePasswordForm({ userInputs }: { userInputs: string[] }) {
       />
       {status && <FormMessage tone={status.tone}>{status.text}</FormMessage>}
       <Button type="submit" className="self-start" loading={isSubmitting}>
-        Change password
+        {t("Change password")}
       </Button>
     </form>
   );
@@ -252,6 +258,7 @@ export function ChangePasswordForm({ userInputs }: { userInputs: string[] }) {
 
 /** Settings › Security: signs out of every device, this one included. */
 export function SignOutEverywhereButton() {
+  const t = useT();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -274,7 +281,7 @@ export function SignOutEverywhereButton() {
           setError(result.error.message);
         }}
       >
-        Sign out everywhere
+        {t("Sign out everywhere")}
       </Button>
       {error && <FormMessage>{error}</FormMessage>}
     </div>
@@ -285,6 +292,7 @@ type NotificationValues = z.input<typeof merchantNotificationSettingsSchema>;
 
 /** Settings › Notifications. Shop status emails are always sent. */
 export function NotificationsForm({ defaults }: { defaults: NotificationValues }) {
+  const t = useT();
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const {
     register,
@@ -300,7 +308,7 @@ export function NotificationsForm({ defaults }: { defaults: NotificationValues }
     const result = await updateNotificationsAction(values);
     setStatus(
       result.ok
-        ? { tone: "success", text: "Saved." }
+        ? { tone: "success", text: t("Saved.") }
         : { tone: "error", text: result.error.message },
     );
   });
@@ -308,23 +316,23 @@ export function NotificationsForm({ defaults }: { defaults: NotificationValues }
   return (
     <form onSubmit={onSubmit} noValidate className="flex max-w-lg flex-col gap-6">
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-2 text-label">Email me when</legend>
+        <legend className="mb-2 text-label">{t("Email me when")}</legend>
         <Checkbox
           id="notify-new-orders"
-          label="A shopper orders one of my products"
-          hint="Includes what to ship and where."
+          label={t("A shopper orders one of my products")}
+          hint={t("Includes what to ship and where.")}
           {...register("newOrders")}
         />
         <Checkbox
           id="notify-product-reviews"
-          label="Texora reviews a product I submitted"
-          hint="Whether it's live or needs changes. You'll also see this on the product."
+          label={t("Texora reviews a product I submitted")}
+          hint={t("Whether it's live or needs changes. You'll also see this on the product.")}
           {...register("productReviews")}
         />
         <Checkbox
           id="notify-shop-status"
-          label="My shop is approved, needs changes or is suspended"
-          hint="Always on: these affect whether your shop can sell."
+          label={t("My shop is approved, needs changes or is suspended")}
+          hint={t("Always on: these affect whether your shop can sell.")}
           checked
           disabled
           readOnly
@@ -332,7 +340,7 @@ export function NotificationsForm({ defaults }: { defaults: NotificationValues }
       </fieldset>
       {status && <FormMessage tone={status.tone}>{status.text}</FormMessage>}
       <Button type="submit" className="self-start" loading={isSubmitting}>
-        Save preferences
+        {t("Save preferences")}
       </Button>
     </form>
   );

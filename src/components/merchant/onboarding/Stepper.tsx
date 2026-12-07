@@ -1,11 +1,10 @@
 "use client";
 
-import NextLink from "next/link";
-import { usePathname } from "next/navigation";
 import { CheckIcon } from "@/components/icons";
 import { STEP_LABELS } from "@/lib/merchant/onboarding";
 import { cn } from "@/lib/utils/cn";
 import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/validation/merchant";
+import { Link as NextLink, usePathname, useT } from "@/i18n/client";
 
 /**
  * Onboarding progress: an ordered list with the current step marked
@@ -19,14 +18,16 @@ export function Stepper({
   completed: readonly OnboardingStep[];
   hasShop: boolean;
 }) {
+  const t = useT();
   const pathname = usePathname() ?? "";
   const current = ONBOARDING_STEPS.find((s) => pathname.endsWith(`/onboarding/${s}`)) ?? "basics";
   const index = ONBOARDING_STEPS.indexOf(current);
 
   return (
-    <nav aria-label="Shop setup progress">
+    <nav aria-label={t("Shop setup progress")}>
       <p className="text-sm text-ink-soft md:hidden">
-        Step {index + 1} of {ONBOARDING_STEPS.length} — {STEP_LABELS[current]}
+        {t("Step {index} of", { index: index + 1 })} {ONBOARDING_STEPS.length} —{" "}
+        {t(STEP_LABELS[current])}
       </p>
       <ol className="hidden gap-2 md:grid md:grid-cols-5">
         {ONBOARDING_STEPS.map((step, i) => {
@@ -44,8 +45,8 @@ export function Stepper({
               >
                 {done ? <CheckIcon className="size-4" /> : i + 1}
               </span>
-              <span>{STEP_LABELS[step]}</span>
-              {done && <span className="sr-only"> (saved)</span>}
+              <span>{t(STEP_LABELS[step])}</span>
+              {done && <span className="sr-only"> {t("(saved)")}</span>}
             </>
           );
           return (

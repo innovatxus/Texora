@@ -1,18 +1,19 @@
 "use client";
 
 import { cityLine } from "@/config/locale";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AddressForm } from "@/components/checkout/AddressForm";
 import { FormMessage } from "@/components/merchant/forms/ErrorSummary";
 import { Badge, Button, Checkbox, Input } from "@/components/primitives";
 import { deleteAddressAction, saveAddressAction } from "@/lib/account/actions/account";
 import type { SavedAddress } from "@/lib/validation/customer";
+import { useRouter, useT } from "@/i18n/client";
 
 type Editing = { mode: "new" } | { mode: "edit"; address: SavedAddress } | null;
 
 /** Saved addresses: list, add, edit, remove and choose defaults. */
 export function AddressBook({ addresses }: { addresses: SavedAddress[] }) {
+  const t = useT();
   const router = useRouter();
   const [editing, setEditing] = useState<Editing>(addresses.length === 0 ? { mode: "new" } : null);
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
@@ -36,7 +37,7 @@ export function AddressBook({ addresses }: { addresses: SavedAddress[] }) {
     return (
       <section aria-labelledby="address-form-title" className="flex max-w-2xl flex-col gap-6">
         <h2 id="address-form-title" className="text-label">
-          {current ? "Edit address" : "Add an address"}
+          {current ? t("Edit address") : t("Add an address")}
         </h2>
         <AddressForm
           section="account"
@@ -55,7 +56,7 @@ export function AddressBook({ addresses }: { addresses: SavedAddress[] }) {
                 }
               : null
           }
-          submitLabel={current ? "Save address" : "Add address"}
+          submitLabel={current ? t("Save address") : t("Add address")}
           onSubmit={async (address) => {
             setStatus(null);
             const result = await saveAddressAction({
@@ -83,21 +84,21 @@ export function AddressBook({ addresses }: { addresses: SavedAddress[] }) {
         >
           <Input
             id="address-label"
-            label="Label (optional)"
-            hint="For example Home or Work."
+            label={t("Label (optional)")}
+            hint={t("For example Home or Work.")}
             maxLength={40}
             value={label}
             onChange={(e) => setLabel(e.target.value)}
           />
           <Checkbox
             id="address-default-shipping"
-            label="Use as my default shipping address"
+            label={t("Use as my default shipping address")}
             checked={defaultShipping}
             onChange={(e) => setDefaultShipping(e.target.checked)}
           />
           <Checkbox
             id="address-default-billing"
-            label="Use as my default billing address"
+            label={t("Use as my default billing address")}
             checked={defaultBilling}
             onChange={(e) => setDefaultBilling(e.target.checked)}
           />
@@ -114,9 +115,9 @@ export function AddressBook({ addresses }: { addresses: SavedAddress[] }) {
         {addresses.map((a) => (
           <li key={a.id} className="flex flex-col gap-3 bg-surface p-5">
             <div className="flex flex-wrap gap-2">
-              {a.label && <span className="font-medium">{a.label}</span>}
-              {a.isDefaultShipping && <Badge tone="muted">Default shipping</Badge>}
-              {a.isDefaultBilling && <Badge tone="muted">Default billing</Badge>}
+              {a.label && <span className="font-medium">{t(a.label)}</span>}
+              {a.isDefaultShipping && <Badge tone="muted">{t("Default shipping")}</Badge>}
+              {a.isDefaultBilling && <Badge tone="muted">{t("Default billing")}</Badge>}
             </div>
             <address className="text-sm not-italic">
               {a.firstName} {a.lastName}
@@ -138,7 +139,8 @@ export function AddressBook({ addresses }: { addresses: SavedAddress[] }) {
                 onClick={() => open({ mode: "edit", address: a })}
                 className="min-h-11 underline underline-offset-4"
               >
-                Edit<span className="sr-only"> {a.label ?? a.line1}</span>
+                {t("Edit")}
+                <span className="sr-only"> {a.label ?? a.line1}</span>
               </button>
               <button
                 type="button"
@@ -156,7 +158,8 @@ export function AddressBook({ addresses }: { addresses: SavedAddress[] }) {
                 }}
                 className="min-h-11 underline underline-offset-4 disabled:opacity-60"
               >
-                Remove<span className="sr-only"> {a.label ?? a.line1}</span>
+                {t("Remove")}
+                <span className="sr-only"> {a.label ?? a.line1}</span>
               </button>
             </div>
           </li>
@@ -168,7 +171,7 @@ export function AddressBook({ addresses }: { addresses: SavedAddress[] }) {
         className="self-start"
         onClick={() => open({ mode: "new" })}
       >
-        Add an address
+        {t("Add an address")}
       </Button>
     </div>
   );

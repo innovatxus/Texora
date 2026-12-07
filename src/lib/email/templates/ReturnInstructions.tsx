@@ -1,5 +1,4 @@
 import { Img, Section, Text } from "@react-email/components";
-import { formatMoney } from "@/lib/format/money";
 import {
   EMAIL_COLORS,
   EmailButton,
@@ -11,6 +10,7 @@ import {
   EmailSteps,
   EmailText,
 } from "./Layout";
+import { et } from "../locale";
 
 export const RETURN_STAGES = ["Approved", "Received", "Refunded"] as const;
 
@@ -39,11 +39,16 @@ export function ReturnInstructionsEmail(props: ReturnInstructionsProps) {
       preview={`Return ${returnNumber} is approved. Please send the items by ${props.deadline}.`}
       footer="Questions about your return? Reply to this email and our customer care team will help."
     >
-      <EmailHeading eyebrow={`Return ${returnNumber} · Order ${orderNumber}`}>
-        Your return is ready
+      <EmailHeading
+        eyebrow={et("Return {returnNumber} · Order {orderNumber}", {
+          returnNumber: returnNumber,
+          orderNumber: orderNumber,
+        })}
+      >
+        {et("Your return is ready")}
       </EmailHeading>
       <EmailText>
-        We&apos;ve approved your return. Here&apos;s what to do next; please send the items by{" "}
+        {et("We've approved your return. Here's what to do next; please send the items by")}{" "}
         <strong style={{ color: EMAIL_COLORS.ink }}>{props.deadline}</strong>.
       </EmailText>
       <EmailProgress stages={RETURN_STAGES} current={0} />
@@ -92,7 +97,7 @@ export function ReturnInstructionsEmail(props: ReturnInstructionsProps) {
           src={qrImageUrl}
           width="160"
           height="160"
-          alt={`QR code for return ${returnNumber}`}
+          alt={et("QR code for return {returnNumber}", { returnNumber: returnNumber })}
           style={{ display: "block", margin: "0 auto" }}
         />
         <Text
@@ -105,11 +110,11 @@ export function ReturnInstructionsEmail(props: ReturnInstructionsProps) {
             textTransform: "uppercase",
           }}
         >
-          Return {returnNumber}
+          {et("Return {returnNumber}", { returnNumber: returnNumber })}
         </Text>
       </Section>
-      <EmailButton href={returnUrl}>View your return</EmailButton>
-      <EmailItems title="Items to return" items={props.lines} />
+      <EmailButton href={returnUrl}>{et("View your return")}</EmailButton>
+      <EmailItems title={et("Items to return")} items={props.lines} />
       <EmailFacts
         rows={[
           [
@@ -117,7 +122,7 @@ export function ReturnInstructionsEmail(props: ReturnInstructionsProps) {
             props.refundTo === "store_credit" ? "Store credit" : "Your original payment method",
           ],
         ]}
-        total={["Expected refund", formatMoney(props.refundEstimate)]}
+        total={["Expected refund", et.money(props.refundEstimate)]}
       />
     </EmailLayout>
   );

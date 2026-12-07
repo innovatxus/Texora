@@ -1,4 +1,3 @@
-import NextLink from "next/link";
 import { connection } from "next/server";
 import { TrackListView } from "@/components/analytics/TrackListView";
 import { ProductCard } from "@/components/commerce/ProductCard";
@@ -23,6 +22,8 @@ import { requestTime } from "@/lib/time";
 import { DensityGrid, DensityToggle, SortMenu } from "./ListingControls";
 import { FilterDrawer } from "./FilterDrawer";
 import { FilterRail } from "./FilterRail";
+import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -47,10 +48,11 @@ export async function ProductListing({
   tiles = [],
   emptyScope,
 }: ProductListingProps) {
+  const t = await getT();
   const params = await searchParams;
   // Results depend on the request (filters, the "new" windows), never the prerender.
   await connection();
-  const resolved = await resolveScope(scope);
+  const resolved = await resolveScope(scope, t.locale);
   const defaultSort = resolved.defaultSort;
   const { filters, sort, page } = parseListingQuery(
     params,
@@ -93,7 +95,7 @@ export async function ProductListing({
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
           <p aria-live="polite" className="text-sm text-ink-soft tabular-nums">
-            {total} {total === 1 ? "product" : "products"}
+            {t.plural(total, "{count} product", "{count} products")}
           </p>
           <div className="flex items-center gap-2">
             <FilterDrawer
@@ -122,7 +124,7 @@ export async function ProductListing({
 
         {chips.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <h2 className="sr-only">Active filters</h2>
+            <h2 className="sr-only">{t("Active filters")}</h2>
             {chips.map((chip) => (
               <NextLink
                 key={`${chip.key}:${chip.value}`}
@@ -133,19 +135,19 @@ export async function ProductListing({
                   ),
                 )}
                 scroll={false}
-                aria-label={`Remove filter ${chip.label}`}
-                className="inline-flex h-9 items-center gap-1.5 rounded-chip bg-surface-muted pr-2 pl-3 text-sm hover:bg-line"
+                aria-label={t("Remove filter {label}", { label: chip.label })}
+                className="inline-flex h-9 items-center gap-1.5 rounded-chip bg-surface-muted ps-3 pe-2 text-sm hover:bg-line"
               >
-                {chip.label}
+                {t(chip.label)}
                 <CloseIcon size={20} className="size-4" />
               </NextLink>
             ))}
             <NextLink
               href={clearAll}
               scroll={false}
-              className="ml-1 text-label underline underline-offset-4"
+              className="ms-1 text-label underline underline-offset-4"
             >
-              Clear all
+              {t("Clear all")}
             </NextLink>
           </div>
         )}
@@ -153,8 +155,10 @@ export async function ProductListing({
         {items.length === 0 && resolved.products.length === 0 ? (
           // Nothing in this scope at all (not a filter result), e.g. a new collection.
           <ErrorState
-            title={emptyScope?.title ?? "Nothing here yet"}
-            description={emptyScope?.description ?? "New pieces are on their way. Check back soon."}
+            title={emptyScope?.title ?? t("Nothing here yet")}
+            description={
+              emptyScope?.description ?? t("New pieces are on their way. Check back soon.")
+            }
             actions={
               emptyScope ? undefined : (
                 <ButtonLink href="/" variant="secondary">
@@ -165,8 +169,8 @@ export async function ProductListing({
           />
         ) : items.length === 0 ? (
           <ErrorState
-            title="No products match these filters"
-            description="Try removing a filter or two to see more."
+            title={t("No products match these filters")}
+            description={t("Try removing a filter or two to see more.")}
             actions={
               <ButtonLink href={clearAll} variant="secondary">
                 Clear all filters
@@ -175,7 +179,7 @@ export async function ProductListing({
           />
         ) : (
           <div className="mt-8">
-            <h2 className="sr-only">Products</h2>
+            <h2 className="sr-only">{t("Products")}</h2>
             <TrackListView listName={basePath} items={items.map((p) => listingItem(p))} />
             <DensityGrid>
               {items.flatMap((product, i) => {
@@ -202,9 +206,9 @@ export async function ProductListing({
                             sizes="(min-width: 1024px) 25vw, 50vw"
                           />
                         </span>
-                        <span className="mt-3 text-label text-ink-subtle">{tile.eyebrow}</span>
+                        <span className="mt-3 text-label text-ink-subtle">{t(tile.eyebrow)}</span>
                         <span className="mt-1 font-display text-2xl group-hover:underline">
-                          {tile.title}
+                          {t(tile.title)}
                         </span>
                       </NextLink>
                     </li>,
@@ -216,7 +220,7 @@ export async function ProductListing({
 
             <div className="mt-14 flex flex-col items-center gap-4">
               <p className="text-sm text-ink-soft tabular-nums">
-                Showing {shown} of {total}
+                {t("Showing {shown} of", { shown: shown })} {total}
               </p>
               <div aria-hidden className="h-0.5 w-48 bg-line">
                 <div
@@ -226,7 +230,7 @@ export async function ProductListing({
               </div>
               {hasMore && (
                 <ButtonLink href={nextPage} scroll={false} variant="secondary" rel="next">
-                  Load more
+                  {t("Load more")}
                 </ButtonLink>
               )}
             </div>

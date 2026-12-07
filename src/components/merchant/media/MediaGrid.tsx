@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState, type DragEvent } from "react";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 export interface GridImage {
   mediaId: string;
@@ -69,13 +70,16 @@ export function MediaGrid({
   /** Removes a photo that couldn't be uploaded. */
   onDismiss?: (id: string) => void;
 }) {
+  const t = useT();
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState("");
 
   const move = (from: number, to: number) => {
     const next = moveItem(images, from, to);
     onReorder(next);
-    setAnnouncement(`Moved to position ${to + 1} of ${images.length}`);
+    setAnnouncement(
+      t("Moved to position {value1} of {length}", { value1: to + 1, length: images.length }),
+    );
   };
 
   const onDrop = (event: DragEvent, to: number) => {
@@ -123,9 +127,9 @@ export function MediaGrid({
                   ? { placeholder: "blur" as const, blurDataURL: image.blurDataURL }
                   : {})}
               />
-              {ROLE_LABELS[index] && (
-                <span className="absolute top-1 left-1 bg-ink px-2 py-0.5 text-xs text-surface">
-                  {ROLE_LABELS[index]}
+              {t(ROLE_LABELS[index]) && (
+                <span className="absolute start-1 top-1 bg-ink px-2 py-0.5 text-xs text-surface">
+                  {t(ROLE_LABELS[index])}
                 </span>
               )}
             </div>
@@ -134,27 +138,27 @@ export function MediaGrid({
                 type="button"
                 disabled={index === 0}
                 onClick={() => move(index, index - 1)}
-                aria-label={`Move image ${index + 1} earlier`}
+                aria-label={t("Move image {value1} earlier", { value1: index + 1 })}
                 className="min-h-11 border border-ink-subtle disabled:border-line disabled:text-ink-subtle"
               >
-                Earlier
+                {t("Earlier")}
               </button>
               <button
                 type="button"
                 disabled={index === images.length - 1}
                 onClick={() => move(index, index + 1)}
-                aria-label={`Move image ${index + 1} later`}
+                aria-label={t("Move image {value1} later", { value1: index + 1 })}
                 className="min-h-11 border border-ink-subtle disabled:border-line disabled:text-ink-subtle"
               >
-                Later
+                {t("Later")}
               </button>
               <button
                 type="button"
                 onClick={() => onRemove(image.mediaId)}
-                aria-label={`Remove image ${index + 1}`}
+                aria-label={t("Remove image {value1}", { value1: index + 1 })}
                 className="min-h-11 border border-ink-subtle text-sale"
               >
-                Remove
+                {t("Remove")}
               </button>
             </div>
           </li>
@@ -186,8 +190,8 @@ export function MediaGrid({
                 {item.error
                   ? item.error
                   : item.progress === undefined
-                    ? "Processing…"
-                    : `Uploading ${Math.round(item.progress * 100)}%`}
+                    ? t("Processing…")
+                    : t("Uploading {value1}%", { value1: Math.round(item.progress * 100) })}
               </span>
             </div>
             {item.error && onDismiss ? (
@@ -196,7 +200,8 @@ export function MediaGrid({
                 onClick={() => onDismiss(item.id)}
                 className="min-h-11 border border-ink-subtle text-xs"
               >
-                Remove<span className="sr-only"> {item.fileName}</span>
+                {t("Remove")}
+                <span className="sr-only"> {item.fileName}</span>
               </button>
             ) : (
               <p className="min-h-11 content-center truncate text-xs text-ink-soft">
@@ -228,9 +233,10 @@ export function MediaGrid({
 
 /** The four photo cards before there's anywhere to upload to (no colour yet). */
 export function PhotoSlotsPreview({ note }: { note: string }) {
+  const t = useT();
   return (
     <ol
-      aria-label="Product photos"
+      aria-label={t("Product photos")}
       className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
     >
       {PHOTO_SLOTS.map((slot, index) => (

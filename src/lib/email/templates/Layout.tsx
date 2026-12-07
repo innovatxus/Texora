@@ -15,7 +15,9 @@ import {
 } from "@react-email/components";
 import type { CSSProperties, ReactNode } from "react";
 import { brand } from "@/config/brand";
+import { localizePath } from "@/i18n/config";
 import { clientEnv } from "@/lib/env/client";
+import { et } from "../locale";
 
 /**
  * Email styles use literal values: mail clients can't read CSS variables. They
@@ -44,10 +46,17 @@ const C = EMAIL_COLORS;
 
 /** Display serif with safe fallbacks (Gmail and Outlook ignore web fonts). */
 export const EMAIL_DISPLAY = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";
-export const EMAIL_SANS = "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+export const EMAIL_SANS =
+  "Inter, 'Helvetica Neue', Helvetica, Arial, Tahoma, 'Segoe UI', 'Noto Sans Arabic', sans-serif";
 const EMAIL_MONO = "'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace";
 
-const site = (path: string) => new URL(path, clientEnv.NEXT_PUBLIC_SITE_URL).toString();
+/** Right to left (Arabic emails): amounts sit on the left, accent bars on the right. */
+const rtl = () => et.locale === "ar";
+const END = () => (rtl() ? "left" : "right");
+
+/** A site link in the email's language (`/ar/…` for Arabic). */
+const site = (path: string) =>
+  new URL(localizePath(path, et.locale), clientEnv.NEXT_PUBLIC_SITE_URL).toString();
 
 /** Who an email is for: sets the header tag, footer links and why they got it. */
 export type EmailAudience = "customer" | "merchant" | "staff";
@@ -64,26 +73,26 @@ const AUDIENCES: Record<
       ["Delivery", "/help/shipping"],
       ["Returns", "/help/returns"],
     ],
-    reason: "You're receiving this email about your account or an order.",
+    reason: et("You're receiving this email about your account or an order."),
   },
   merchant: {
-    tag: "Merchant portal",
+    tag: et("Merchant portal"),
     links: [
       ["Dashboard", "/merchant"],
       ["Orders", "/merchant/orders"],
       ["Products", "/merchant/products"],
       ["Shop settings", "/merchant/settings"],
     ],
-    reason: "You're receiving this email because you sell on the marketplace.",
+    reason: et("You're receiving this email because you sell on the marketplace."),
   },
   staff: {
-    tag: "Back office",
+    tag: et("Back office"),
     links: [
       ["Back office", "/admin"],
       ["Merchants", "/admin/merchants"],
       ["Orders", "/admin/orders"],
     ],
-    reason: "An internal email for the team. Please don't forward it.",
+    reason: et("An internal email for the team. Please don't forward it."),
   },
 };
 
@@ -129,7 +138,7 @@ export function EmailLayout({
 }) {
   const { tag, links, reason } = AUDIENCES[audience];
   return (
-    <Html lang="en" dir="ltr">
+    <Html lang={et.locale === "ar" ? "ar-EG" : "en"} dir={et.locale === "ar" ? "rtl" : "ltr"}>
       <Head>
         {/* Web fonts where the client allows them (Apple Mail, iOS); others use the fallbacks. */}
         {/* eslint-disable-next-line @next/next/no-page-custom-font -- an email, not a Next.js page */}
@@ -228,7 +237,7 @@ export function EmailLayout({
               {brand.tagline}
             </Text>
             <Text style={{ color: C.soft, fontSize: 12, lineHeight: "20px", margin: 0 }}>
-              Need a hand? Reply to this email or write to{" "}
+              {et("Need a hand? Reply to this email or write to")}{" "}
               <Link href={`mailto:${brand.support.email}`} style={{ color: C.brand }}>
                 {brand.support.email}
               </Link>
@@ -252,12 +261,12 @@ export function EmailLayout({
             <Text style={{ color: C.subtle, fontSize: 11, lineHeight: "18px", margin: 0 }}>
               {reason}
               <br />
-              {brandName} · Cairo, Egypt
+              {et("{brandName} · Cairo, Egypt", { brandName: brandName })}
             </Text>
             {unsubscribeUrl && (
               <Text style={{ fontSize: 11, lineHeight: "18px", margin: "8px 0 0" }}>
                 <Link href={unsubscribeUrl} style={{ color: C.subtle }}>
-                  Stop these emails
+                  {et("Stop these emails")}
                 </Link>
               </Text>
             )}
@@ -395,7 +404,7 @@ export function EmailButton({
 export function EmailLinkFallback({ href }: { href: string }) {
   return (
     <Text style={{ color: C.subtle, fontSize: 12, lineHeight: "19px", margin: "0 0 20px" }}>
-      Button not working? Copy this link into your browser:
+      {et("Button not working? Copy this link into your browser:")}
       <br />
       <Link href={href} style={{ color: C.brand, wordBreak: "break-all" }}>
         {href}
@@ -442,7 +451,7 @@ export function EmailNotice({
     <Section
       style={{
         backgroundColor: t.background,
-        borderLeft: `3px solid ${t.bar}`,
+        [rtl() ? "borderRight" : "borderLeft"]: `3px solid ${t.bar}`,
         margin: "8px 0 20px",
         padding: "14px 18px",
       }}
@@ -481,7 +490,7 @@ export function EmailReasons({
     <Section
       style={{
         backgroundColor: t.background,
-        borderLeft: `3px solid ${t.bar}`,
+        [rtl() ? "borderRight" : "borderLeft"]: `3px solid ${t.bar}`,
         margin: "8px 0 20px",
         padding: "14px 18px 6px",
       }}
@@ -520,7 +529,7 @@ export function EmailList({
             <div
               style={{ backgroundColor: marker, height: 6, width: 6, fontSize: 0, lineHeight: 0 }}
             >
-              &nbsp;
+              {et(" ")}
             </div>
           </Column>
           <Column style={{ verticalAlign: "top" }}>
@@ -611,7 +620,7 @@ export function EmailProgress({
             <Column
               key={stage}
               style={{
-                paddingRight: i < stages.length - 1 ? 4 : 0,
+                [rtl() ? "paddingLeft" : "paddingRight"]: i < stages.length - 1 ? 4 : 0,
                 verticalAlign: "top",
                 width: `${100 / stages.length}%`,
               }}
@@ -624,7 +633,7 @@ export function EmailProgress({
                   lineHeight: 0,
                 }}
               >
-                &nbsp;
+                {et(" ")}
               </div>
               <Text
                 style={{
@@ -748,7 +757,7 @@ export function EmailItems({ items, title }: { items: readonly EmailItem[]; titl
           </Column>
           {item.price && (
             <Column
-              align="right"
+              align={END()}
               style={{
                 color: C.ink,
                 fontSize: 14,
@@ -792,7 +801,7 @@ export function EmailFacts({
             {label}
           </Column>
           <Column
-            align="right"
+            align={END()}
             style={{
               color: C.ink,
               fontSize: 14,
@@ -816,7 +825,7 @@ export function EmailFacts({
               {total[0]}
             </Column>
             <Column
-              align="right"
+              align={END()}
               style={{
                 color: C.ink,
                 fontFamily: EMAIL_DISPLAY,
@@ -847,9 +856,9 @@ export function EmailSignoff({ brandName, from = "team" }: { brandName: string; 
         margin: "24px 0 0",
       }}
     >
-      With care,
+      {et("With care,")}
       <br />
-      The {brandName} {from}
+      {et("The")} {brandName} {from}
     </Text>
   );
 }

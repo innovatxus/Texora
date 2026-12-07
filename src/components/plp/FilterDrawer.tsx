@@ -19,6 +19,7 @@ import {
 import type { ListingScope } from "@/lib/catalog/scope";
 import { FacetControls } from "./FacetControls";
 import { useListingNavigation } from "./useListingNavigation";
+import { useT } from "@/i18n/client";
 
 interface FilterDrawerProps {
   scope: ListingScope;
@@ -46,6 +47,7 @@ export function FilterDrawer({
   extraParams,
   defaultSort,
 }: FilterDrawerProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [staged, setStaged] = useState<ListingFilters>(filters);
   const [count, setCount] = useState<{ query: string; total: number } | null>(null);
@@ -85,9 +87,10 @@ export function FilterDrawer({
           setOpen(true);
         }}
       >
-        <FilterIcon /> Filter{active > 0 ? ` (${active})` : ""}
+        <FilterIcon /> {t("Filter")}
+        {active > 0 ? ` (${active})` : ""}
       </Button>
-      <Drawer open={open} onOpenChange={setOpen} side="left" title="Filter">
+      <Drawer open={open} onOpenChange={setOpen} side="left" title={t("Filter")}>
         <div className="flex-1 overflow-y-auto px-4">
           <Accordion.Root type="multiple" defaultValue={facets.slice(0, 3).map((f) => f.key)}>
             {facets
@@ -96,7 +99,7 @@ export function FilterDrawer({
                 <Accordion.Item key={facet.key} value={facet.key} className="border-b border-line">
                   <Accordion.Header>
                     <Accordion.Trigger className="group flex w-full items-center justify-between py-4 text-label">
-                      {facet.label}
+                      {t(facet.label)}
                       <ChevronDownIcon
                         size={20}
                         className="size-4 transition-transform duration-fast group-data-[state=open]:rotate-180"
@@ -122,7 +125,7 @@ export function FilterDrawer({
         </div>
         <div className="grid grid-cols-2 gap-3 border-t border-line p-4">
           <Button variant="secondary" onClick={() => setStaged(EMPTY_FILTERS)}>
-            Clear all
+            {t("Clear all")}
           </Button>
           <Button
             onClick={() => {
@@ -131,7 +134,9 @@ export function FilterDrawer({
             }}
           >
             <span aria-live="polite">
-              {liveTotal === null ? "Show results" : `Show ${liveTotal} results`}
+              {liveTotal === null
+                ? t("Show results")
+                : t("Show {liveTotal} results", { liveTotal: liveTotal })}
             </span>
           </Button>
         </div>

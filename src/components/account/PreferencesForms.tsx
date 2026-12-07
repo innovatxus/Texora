@@ -11,6 +11,7 @@ import {
 } from "@/lib/account/actions/account";
 import { FIT_LABELS, type FitFamily, type SizeType } from "@/lib/validation/common";
 import { usePreferencesStore } from "@/stores/preferences";
+import { useT } from "@/i18n/client";
 
 type Sizes = Partial<Record<SizeType, string>>;
 
@@ -46,6 +47,7 @@ export function SizePreferencesForm({
   fitFamily: FitFamily | null;
   savedSizes: Sizes;
 }) {
+  const t = useT();
   const store = usePreferencesStore((s) => s.set);
   const [fit, setFit] = useState<string>(fitFamily ?? "");
   const [sizes, setSizes] = useState<Sizes>(savedSizes);
@@ -64,7 +66,7 @@ export function SizePreferencesForm({
     setPending(false);
     if (result.ok) {
       store({ fitFamily: savedFit, savedSizes: sizes });
-      setStatus({ tone: "success", text: "Saved. We'll pre-select these on product pages." });
+      setStatus({ tone: "success", text: t("Saved. We'll pre-select these on product pages.") });
     } else {
       setStatus({ tone: "error", text: result.error.message });
     }
@@ -74,8 +76,8 @@ export function SizePreferencesForm({
     <form onSubmit={onSubmit} className="flex max-w-xl flex-col gap-6">
       <Select
         id="pref-fit"
-        label="Fit family"
-        hint="Where a product comes in several fits, we'll start with this one."
+        label={t("Fit family")}
+        hint={t("Where a product comes in several fits, we'll start with this one.")}
         value={fit}
         onChange={(e) => setFit(e.target.value)}
         options={[
@@ -111,7 +113,7 @@ export function SizePreferencesForm({
       ))}
       {status && <FormMessage tone={status.tone}>{status.text}</FormMessage>}
       <Button type="submit" className="self-start" loading={pending}>
-        Save sizes
+        {t("Save sizes")}
       </Button>
     </form>
   );
@@ -125,6 +127,7 @@ export function CommunicationForm({
   marketingEmail: boolean;
   marketingSms: boolean;
 }) {
+  const t = useT();
   const [email, setEmail] = useState(marketingEmail);
   const [sms, setSms] = useState(marketingSms);
   const [pending, setPending] = useState(false);
@@ -138,7 +141,7 @@ export function CommunicationForm({
     setPending(false);
     setStatus(
       result.ok
-        ? { tone: "success", text: "Saved." }
+        ? { tone: "success", text: t("Saved.") }
         : { tone: "error", text: result.error.message },
     );
   };
@@ -146,27 +149,27 @@ export function CommunicationForm({
   return (
     <form onSubmit={onSubmit} className="flex max-w-xl flex-col gap-6">
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-2 text-label">Tell me about new arrivals and offers by</legend>
+        <legend className="mb-2 text-label">{t("Tell me about new arrivals and offers by")}</legend>
         <Checkbox
           id="pref-marketing-email"
-          label="Email"
+          label={t("Email")}
           checked={email}
           onChange={(e) => setEmail(e.target.checked)}
         />
         <Checkbox
           id="pref-marketing-sms"
-          label="Text message"
-          hint="Add a phone number to your account details first."
+          label={t("Text message")}
+          hint={t("Add a phone number to your account details first.")}
           checked={sms}
           onChange={(e) => setSms(e.target.checked)}
         />
       </fieldset>
       <p className="text-sm text-ink-soft">
-        Order updates, receipts and account emails are always sent.
+        {t("Order updates, receipts and account emails are always sent.")}
       </p>
       {status && <FormMessage tone={status.tone}>{status.text}</FormMessage>}
       <Button type="submit" className="self-start" loading={pending}>
-        Save preferences
+        {t("Save preferences")}
       </Button>
     </form>
   );
@@ -184,6 +187,7 @@ export function DetailsForm({
   phone: string;
   email: string;
 }) {
+  const t = useT();
   const [values, setValues] = useState({ firstName, lastName, phone });
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [pending, setPending] = useState(false);
@@ -207,7 +211,7 @@ export function DetailsForm({
     });
     setPending(false);
     if (result.ok) {
-      setStatus({ tone: "success", text: "Saved." });
+      setStatus({ tone: "success", text: t("Saved.") });
       return;
     }
     const fieldErrors = result.error.fieldErrors ?? {};
@@ -220,14 +224,14 @@ export function DetailsForm({
       <div className="grid gap-6 sm:grid-cols-2">
         <Input
           id="details-first"
-          label="First name"
+          label={t("First name")}
           autoComplete="given-name"
           required
           {...field("firstName")}
         />
         <Input
           id="details-last"
-          label="Last name"
+          label={t("Last name")}
           autoComplete="family-name"
           required
           {...field("lastName")}
@@ -235,17 +239,17 @@ export function DetailsForm({
       </div>
       <Input
         id="details-phone"
-        label="Phone (optional)"
+        label={t("Phone (optional)")}
         type="tel"
         autoComplete="tel"
         {...field("phone")}
       />
       <p className="text-sm text-ink-soft">
-        Signed in as <strong>{email}</strong>.
+        {t("Signed in as")} <strong>{email}</strong>.
       </p>
       {status && <FormMessage tone={status.tone}>{status.text}</FormMessage>}
       <Button type="submit" className="self-start" loading={pending}>
-        Save details
+        {t("Save details")}
       </Button>
     </form>
   );

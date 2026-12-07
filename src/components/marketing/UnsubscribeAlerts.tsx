@@ -4,19 +4,21 @@ import { useState } from "react";
 import { CheckIcon } from "@/components/icons";
 import { Button } from "@/components/primitives";
 import { unsubscribeAlerts } from "@/lib/notifications/actions";
+import { useT } from "@/i18n/client";
 
 /**
  * Confirm step for unsubscribe links. Done on a button press rather than on
  * page load, so link scanners in mail clients can't unsubscribe people.
  */
 export function UnsubscribeAlerts({ email, token }: { email: string; token: string }) {
+  const t = useT();
   const [state, setState] = useState<"idle" | "pending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
 
   if (state === "done") {
     return (
       <p role="status" className="flex items-center gap-2">
-        <CheckIcon /> Done. We won&apos;t send {email} any more product alerts.
+        <CheckIcon /> {t("Done. We won't send {email} any more product alerts.", { email: email })}
       </p>
     );
   }
@@ -35,7 +37,7 @@ export function UnsubscribeAlerts({ email, token }: { email: string; token: stri
           setError(result.error.message);
         }}
       >
-        Stop product alerts
+        {t("Stop product alerts")}
       </Button>
       {error && (
         <p role="alert" className="text-sm text-sale">

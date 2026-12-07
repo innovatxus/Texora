@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/primitives";
 import type { ActionResult } from "@/lib/actions/run-action";
+import { useRouter } from "@/i18n/client";
 
 export interface DecisionOption {
   value: string;

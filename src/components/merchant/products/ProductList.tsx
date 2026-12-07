@@ -1,16 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import NextLink from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FormMessage } from "@/components/merchant/forms/ErrorSummary";
 import { Button, ButtonLink } from "@/components/primitives";
-import { formatMoney } from "@/lib/format/money";
 import { PRODUCT_STATUS_LABELS, PRODUCT_STATUS_TONES } from "@/lib/catalog/product-status";
 import { bulkProductAction, updateStockAction } from "@/lib/merchant/actions/products";
 import type { DraftListItem } from "@/lib/merchant/product-service";
 import { cn } from "@/lib/utils/cn";
+import { Link as NextLink, useRouter, useT } from "@/i18n/client";
+import type { Translator } from "@/i18n/translate";
 
 const TONE_CLASSES = {
   neutral: "border-line text-ink",
@@ -19,12 +18,12 @@ const TONE_CLASSES = {
   danger: "border-sale text-sale",
 } as const;
 
-function price(item: DraftListItem): string {
+function price(t: Translator, item: DraftListItem): string {
   const { priceMin, priceMax } = item.summary;
-  if (priceMin === null) return "No price";
+  if (priceMin === null) return t("No price");
   return priceMin === priceMax || priceMax === null
-    ? formatMoney(priceMin)
-    : `${formatMoney(priceMin)}–${formatMoney(priceMax)}`;
+    ? t.money(priceMin)
+    : `${t.money(priceMin)}–${t.money(priceMax)}`;
 }
 
 /** Inline stock for one variant at one location: optimistic, rolled back if the server refuses. */
@@ -35,6 +34,7 @@ function StockEditor({
   item: DraftListItem;
   locations: ReadonlyArray<{ id: string; name: string }>;
 }) {
+  const t = useT();
   const [rows, setRows] = useState(item.rows);
   const [key, setKey] = useState(item.rows[0]?.key ?? "");
   const [location, setLocation] = useState(locations[0]?.id ?? "");
@@ -47,7 +47,7 @@ function StockEditor({
   const save = async () => {
     const quantity = Number(value);
     if (!Number.isInteger(quantity) || quantity < 0) {
-      setMessage({ tone: "error", text: "Enter a whole number" });
+      setMessage({ tone: "error", text: t("Enter a whole number") });
       return;
     }
     const before = rows;
@@ -60,22 +60,26 @@ function StockEditor({
       locationId: location,
       quantity,
     });
-    if (result.ok) setMessage({ tone: "success", text: "Stock saved" });
+    if (result.ok) setMessage({ tone: "success", text: t("Stock saved") });
     else {
       setRows(before);
       setValue(String(before.find((r) => r.key === key)?.stock[location] ?? 0));
-      setMessage({ tone: "error", text: `Stock not saved — ${result.error.message}` });
+      setMessage({
+        tone: "error",
+        text: t("Stock not saved — {message}", { message: result.error.message }),
+      });
     }
   };
 
   return (
     <details className="text-sm">
       <summary className="min-h-11 cursor-pointer content-center underline underline-offset-4">
-        Edit stock<span className="sr-only"> for {item.summary.name}</span>
+        {t("Edit stock")}
+        <span className="sr-only"> {t("for {name}", { name: item.summary.name })}</span>
       </summary>
       <div className="mt-2 flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1">
-          Variant
+          {t("Variant")}
           <select
             value={key}
             onChange={(e) => {
@@ -86,13 +90,16 @@ function StockEditor({
           >
             {rows.map((r) => (
               <option key={r.key} value={r.key}>
-                {r.label}
+                {r.label
+                  .split(" · ")
+                  .map((part) => t(part.charAt(0).toUpperCase() + part.slice(1)))
+                  .join(" · ")}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          Location
+          {t("Location")}
           <select
             value={location}
             onChange={(e) => {
@@ -109,7 +116,7 @@ function StockEditor({
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          Units
+          {t("Units")}
           <input
             inputMode="numeric"
             value={value}
@@ -118,7 +125,7 @@ function StockEditor({
           />
         </label>
         <Button type="button" variant="secondary" onClick={() => void save()}>
-          Save stock
+          {t("Save stock")}
         </Button>
       </div>
       {message && (
@@ -148,6 +155,7 @@ export function ProductList({
   locations: ReadonlyArray<{ id: string; name: string }>;
   showingArchived: boolean;
 }) {
+  const t = useT();
   const router = useRouter();
   const [view, setView] = useState<"table" | "grid">("table");
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -197,10 +205,10 @@ export function ProductList({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p aria-live="polite" className="text-sm text-ink-soft">
-          {total} product{total === 1 ? "" : "s"}
-          {selected.size > 0 && ` · ${selected.size} selected`}
+          {t.plural(total, "{count} product", "{count} products")}
+          {selected.size > 0 && t(" · {size} selected", { size: selected.size })}
         </p>
-        <div role="group" aria-label="View" className="flex">
+        <div role="group" aria-label={t("View")} className="flex">
           {(["table", "grid"] as const).map((v) => (
             <button
               key={v}
@@ -212,7 +220,7 @@ export function ProductList({
                 view === v && "bg-ink text-surface",
               )}
             >
-              {v === "table" ? "Table" : "Grid"}
+              {v === "table" ? t("Table") : t("Grid")}
             </button>
           ))}
         </div>
@@ -221,7 +229,7 @@ export function ProductList({
       {selected.size > 0 && (
         <div
           role="group"
-          aria-label="Bulk actions"
+          aria-label={t("Bulk actions")}
           className="flex flex-wrap gap-3 border border-line bg-surface-muted p-3"
         >
           {showingArchived ? (
@@ -231,7 +239,7 @@ export function ProductList({
               loading={pending}
               onClick={() => run("restore")}
             >
-              Restore
+              {t("Restore")}
             </Button>
           ) : (
             <Button
@@ -240,7 +248,7 @@ export function ProductList({
               loading={pending}
               onClick={() => run("archive")}
             >
-              Archive
+              {t("Archive")}
             </Button>
           )}
           {!showingArchived && (
@@ -251,7 +259,7 @@ export function ProductList({
                 loading={pending}
                 onClick={() => run("publish")}
               >
-                Publish
+                {t("Publish")}
               </Button>
               <Button
                 type="button"
@@ -259,7 +267,7 @@ export function ProductList({
                 loading={pending}
                 onClick={() => run("unpublish")}
               >
-                Unpublish
+                {t("Unpublish")}
               </Button>
             </>
           )}
@@ -269,7 +277,7 @@ export function ProductList({
             loading={pending}
             onClick={() => run("duplicate")}
           >
-            Duplicate
+            {t("Duplicate")}
           </Button>
         </div>
       )}
@@ -279,16 +287,16 @@ export function ProductList({
         <div
           className="overflow-x-auto border border-line"
           role="region"
-          aria-label="Products"
+          aria-label={t("Products")}
           tabIndex={0}
         >
-          <table className="w-full border-collapse text-left text-sm">
+          <table className="w-full border-collapse text-start text-sm">
             <thead className="bg-surface">
               <tr className="border-b border-line">
                 <th scope="col" className="w-12 px-3 py-2">
                   <input
                     type="checkbox"
-                    aria-label="Select all products shown"
+                    aria-label={t("Select all products shown")}
                     className="size-5 accent-ink"
                     checked={allSelected}
                     onChange={() =>
@@ -297,19 +305,19 @@ export function ProductList({
                   />
                 </th>
                 <th scope="col" className="px-3 py-2 font-medium">
-                  Product
+                  {t("Product")}
                 </th>
                 <th scope="col" className="px-3 py-2 font-medium">
-                  Status
+                  {t("Status")}
                 </th>
                 <th scope="col" className="px-3 py-2 font-medium">
-                  Price
+                  {t("Price")}
                 </th>
                 <th scope="col" className="px-3 py-2 font-medium">
-                  Stock
+                  {t("Stock")}
                 </th>
                 <th scope="col" className="px-3 py-2 font-medium">
-                  Variants
+                  {t("Variants")}
                 </th>
               </tr>
             </thead>
@@ -319,7 +327,7 @@ export function ProductList({
                   <td className="px-3 py-3">
                     <input
                       type="checkbox"
-                      aria-label={`Select ${item.summary.name}`}
+                      aria-label={t("Select {name}", { name: item.summary.name })}
                       className="size-5 accent-ink"
                       checked={selected.has(item.id)}
                       onChange={(e) => toggle(item.id, e.target.checked)}
@@ -343,7 +351,7 @@ export function ProductList({
                           href={`/merchant/products/${item.id}`}
                           className="font-medium underline-offset-4 hover:underline"
                         >
-                          {item.summary.name}
+                          {t(item.summary.name)}
                         </NextLink>
                         {item.styleId && (
                           <span className="text-xs text-ink-soft">{item.styleId}</span>
@@ -359,14 +367,14 @@ export function ProductList({
                         TONE_CLASSES[PRODUCT_STATUS_TONES[item.status]],
                       )}
                     >
-                      {PRODUCT_STATUS_LABELS[item.status]}
+                      {t(PRODUCT_STATUS_LABELS[item.status])}
                     </span>
                   </td>
-                  <td className="px-3 py-3 tabular-nums">{price(item)}</td>
+                  <td className="px-3 py-3 tabular-nums">{price(t, item)}</td>
                   <td className="px-3 py-3 tabular-nums">
                     {item.summary.stock}
                     {item.summary.lowStock && (
-                      <span className="ml-2 text-xs text-warning">Low</span>
+                      <span className="ms-2 text-xs text-warning">{t("Low")}</span>
                     )}
                   </td>
                   <td className="px-3 py-3 tabular-nums">{item.summary.variants}</td>
@@ -386,8 +394,8 @@ export function ProductList({
                   checked={selected.has(item.id)}
                   onChange={(e) => toggle(item.id, e.target.checked)}
                 />
-                <span className="sr-only">Select {item.summary.name}</span>
-                {PRODUCT_STATUS_LABELS[item.status]}
+                <span className="sr-only">{t("Select {name}", { name: item.summary.name })}</span>
+                {t(PRODUCT_STATUS_LABELS[item.status])}
               </label>
               <div className="relative aspect-[3/4] overflow-hidden bg-surface-muted">
                 {item.summary.image && (
@@ -404,10 +412,10 @@ export function ProductList({
                 href={`/merchant/products/${item.id}`}
                 className="font-medium hover:underline"
               >
-                {item.summary.name}
+                {t(item.summary.name)}
               </NextLink>
               <p className="text-sm text-ink-soft">
-                {price(item)} · {item.summary.stock} in stock
+                {price(t, item)} · {item.summary.stock} {t("in stock")}
               </p>
             </li>
           ))}
@@ -416,7 +424,7 @@ export function ProductList({
 
       {nextHref && (
         <ButtonLink href={nextHref} variant="secondary" className="self-center" scroll={false}>
-          Load more
+          {t("Load more")}
         </ButtonLink>
       )}
     </div>

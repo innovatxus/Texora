@@ -1,9 +1,8 @@
 "use client";
 
-import NextLink from "next/link";
-import { usePathname } from "next/navigation";
 import type { AdminNavGroup } from "@/config/admin-nav";
 import { cn } from "@/lib/utils/cn";
+import { Link as NextLink, usePathname } from "@/i18n/client";
 
 /** Sidebar links, already filtered to what the signed-in role can open. */
 export function AdminNav({ groups }: { groups: readonly AdminNavGroup[] }) {

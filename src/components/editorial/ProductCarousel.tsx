@@ -6,13 +6,15 @@ import type { ListingProduct } from "@/lib/catalog/listing-types";
 import { getListingIndex, getProductsForIds } from "@/lib/catalog/queries";
 import type { productCarouselSchema } from "@/lib/cms/modules";
 import { CarouselTrack } from "./CarouselTrack";
+import { getLocale } from "@/i18n/server";
 
 type CarouselSource = z.infer<typeof productCarouselSchema>["source"];
 
 /** Resolves a manual or rule-based carousel source against the live catalogue. */
 export async function resolveCarouselProducts(source: CarouselSource): Promise<ListingProduct[]> {
-  if (source.type === "manual") return getProductsForIds(source.productIds);
-  const index = await getListingIndex();
+  const locale = await getLocale();
+  if (source.type === "manual") return getProductsForIds(source.productIds, locale);
+  const index = await getListingIndex(locale);
   const inScope = index.filter((p) => {
     const key = p.categoryPath.join("/");
     const scoped =

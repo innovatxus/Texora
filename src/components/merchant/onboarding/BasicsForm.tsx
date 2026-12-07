@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
@@ -18,6 +17,7 @@ import { saveShopBasicsAction } from "@/lib/merchant/actions/shop";
 import { cn } from "@/lib/utils/cn";
 import { shopBasicsSchema, suggestShopSlug } from "@/lib/validation/merchant";
 import { SlugField } from "./SlugField";
+import { useRouter, useT } from "@/i18n/client";
 
 type Values = z.input<typeof shopBasicsSchema>;
 
@@ -43,6 +43,7 @@ export function BasicsForm({
   defaults?: Values;
   categories: readonly CategoryOption[];
 }) {
+  const t = useT();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -110,9 +111,9 @@ export function BasicsForm({
       <div className="grid gap-6 lg:grid-cols-2">
         <Input
           id={IDS.name}
-          label="Shop name"
+          label={t("Shop name")}
           required
-          hint="This is how shoppers will see you."
+          hint={t("This is how shoppers will see you.")}
           maxLength={S.nameMax}
           error={errors.name?.message}
           {...nameField}
@@ -136,9 +137,12 @@ export function BasicsForm({
       </div>
       <Textarea
         id={IDS.description}
-        label="About your shop"
+        label={t("About your shop")}
         rows={6}
-        hint={`Plain text; line breaks are kept. ${description.length}/${S.descriptionMax}`}
+        hint={t("Plain text; line breaks are kept. {length}/{descriptionMax}", {
+          length: description.length,
+          descriptionMax: S.descriptionMax,
+        })}
         maxLength={S.descriptionMax}
         error={errors.description?.message}
         {...register("description")}
@@ -150,10 +154,10 @@ export function BasicsForm({
         aria-describedby={errors.departments ? `${IDS.departments}-error` : undefined}
         className="flex flex-col gap-3"
       >
-        <legend className="mb-3 text-sm font-medium">Departments</legend>
+        <legend className="mb-3 text-sm font-medium">{t("Departments")}</legend>
         <div className="flex flex-wrap gap-6">
-          <Checkbox label="Women" value="women" {...register("departments")} />
-          <Checkbox label="Men" value="men" {...register("departments")} />
+          <Checkbox label={t("Women")} value="women" {...register("departments")} />
+          <Checkbox label={t("Men")} value="men" {...register("departments")} />
         </div>
         {errors.departments && (
           <p id={`${IDS.departments}-error`} className="text-sm text-sale">
@@ -168,16 +172,16 @@ export function BasicsForm({
         aria-describedby={errors.categoryKeys ? `${IDS.categoryKeys}-error` : undefined}
         className="flex flex-col gap-3"
       >
-        <legend className="mb-3 text-sm font-medium">What you sell</legend>
+        <legend className="mb-3 text-sm font-medium">{t("What you sell")}</legend>
         {visibleCategories.length === 0 ? (
-          <p className="text-sm text-ink-soft">Choose a department to see its categories.</p>
+          <p className="text-sm text-ink-soft">{t("Choose a department to see its categories.")}</p>
         ) : (
           (["women", "men"] as const)
             .filter((d) => departments.includes(d))
             .map((department) => (
               <div key={department} className="flex flex-col gap-2">
                 <p className="text-label text-ink-soft">
-                  {department === "women" ? "Women" : "Men"}
+                  {department === "women" ? t("Women") : t("Men")}
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {visibleCategories
@@ -202,7 +206,7 @@ export function BasicsForm({
       </fieldset>
 
       <fieldset id={IDS.shopType} className="flex flex-col gap-3">
-        <legend className="mb-3 text-sm font-medium">Shop type</legend>
+        <legend className="mb-3 text-sm font-medium">{t("Shop type")}</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {SHOP_TYPES.map((type) => (
             <label
@@ -219,8 +223,8 @@ export function BasicsForm({
                 {...register("shopType")}
               />
               <span>
-                <span className="block font-medium">{type.label}</span>
-                <span className="block text-sm text-ink-soft">{type.description}</span>
+                <span className="block font-medium">{t(type.label)}</span>
+                <span className="block text-sm text-ink-soft">{t(type.description)}</span>
               </span>
             </label>
           ))}

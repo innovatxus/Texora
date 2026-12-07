@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/primitives";
 import { receiveReturnAction } from "@/lib/admin/sales-actions";
 import { adminControl } from "./ui";
+import { useRouter } from "@/i18n/client";
 
 /** Marks each returned item resellable or damaged, and where resellable stock goes back. */
 export function ReceiveReturnForm({

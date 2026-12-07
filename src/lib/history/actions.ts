@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { getRequestLocale } from "@/i18n/request";
 import { runAction } from "@/lib/actions/run-action";
 import { getSession } from "@/lib/auth/session";
 import { clientIp, consumeRateLimit } from "@/lib/security/rate-limit";
@@ -70,7 +71,7 @@ export async function mergeHistoryAction(input: unknown) {
     handler: async ({ entries }, { session }) => {
       if (!signedIn(session) || !(await personalisationAllowed())) return null;
       const merged = await mergeIntoAccount(session.uid, await visitorId(), entries);
-      return toClientHistory(merged);
+      return toClientHistory(merged, await getRequestLocale());
     },
   });
 }
@@ -82,7 +83,10 @@ export async function getHistoryAction(input: unknown) {
     access: { authenticated: true },
     handler: async (_input, { session }) => {
       if (!signedIn(session) || !(await personalisationAllowed())) return null;
-      return toClientHistory(await getHistory({ kind: "account", uid: session.uid }));
+      return toClientHistory(
+        await getHistory({ kind: "account", uid: session.uid }),
+        await getRequestLocale(),
+      );
     },
   });
 }

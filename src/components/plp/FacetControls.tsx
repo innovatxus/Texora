@@ -3,6 +3,7 @@
 import { CheckIcon } from "@/components/icons";
 import type { Facet } from "@/lib/catalog/listing";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 interface FacetControlsProps {
   facet: Facet;
@@ -12,6 +13,7 @@ interface FacetControlsProps {
 
 /** The options of one facet group, rendered by type (list, swatch, size, toggle). */
 export function FacetControls({ facet, onToggle, idPrefix }: FacetControlsProps) {
+  const t = useT();
   if (facet.type === "size") {
     return (
       <ul className="grid grid-cols-4 gap-1.5">
@@ -20,7 +22,7 @@ export function FacetControls({ facet, onToggle, idPrefix }: FacetControlsProps)
             <button
               type="button"
               aria-pressed={o.selected}
-              aria-label={`Size ${o.label}, ${o.count} products`}
+              aria-label={t("Size {label}, {count} products", { label: o.label, count: o.count })}
               onClick={() => onToggle(facet.key, o.value)}
               className={cn(
                 "h-10 w-full border text-xs tabular-nums transition-colors duration-fast",
@@ -29,7 +31,7 @@ export function FacetControls({ facet, onToggle, idPrefix }: FacetControlsProps)
                   : "border-ink-subtle hover:border-ink",
               )}
             >
-              {o.label}
+              {t(o.label)}
             </button>
           </li>
         ))}
@@ -46,7 +48,7 @@ export function FacetControls({ facet, onToggle, idPrefix }: FacetControlsProps)
               type="button"
               aria-pressed={o.selected}
               onClick={() => onToggle(facet.key, o.value)}
-              className="flex w-full items-center gap-2.5 text-left text-sm"
+              className="flex w-full items-center gap-2.5 text-start text-sm"
             >
               <span
                 className={cn(
@@ -65,8 +67,8 @@ export function FacetControls({ facet, onToggle, idPrefix }: FacetControlsProps)
                   />
                 )}
               </span>
-              <span className={cn(o.selected && "font-medium")}>{o.label}</span>
-              <span className="ml-auto text-xs text-ink-subtle tabular-nums">{o.count}</span>
+              <span className={cn(o.selected && "font-medium")}>{t(o.label)}</span>
+              <span className="ms-auto text-xs text-ink-subtle tabular-nums">{o.count}</span>
             </button>
           </li>
         ))}
@@ -96,8 +98,8 @@ export function FacetControls({ facet, onToggle, idPrefix }: FacetControlsProps)
                 disabled && "cursor-not-allowed text-ink-subtle",
               )}
             >
-              {o.label}
-              <span className="ml-auto text-xs text-ink-subtle tabular-nums">{o.count}</span>
+              {t(o.label)}
+              <span className="ms-auto text-xs text-ink-subtle tabular-nums">{o.count}</span>
             </label>
           </li>
         );

@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { AuthorizationError, requirePermission, requireSession } from "@/lib/auth/guard";
 import type { Permission } from "@/lib/auth/rbac";
 import type { Session } from "@/lib/auth/session";
+import { getRequestT } from "@/i18n/request";
 import { logger } from "@/lib/observability/logger";
 
 export type ActionErrorCode =
@@ -49,6 +50,31 @@ interface ActionDefinition<S extends z.ZodType, R> {
  *   export async function doThing(input: unknown) { return runAction(input, def) }
  */
 export async function runAction<S extends z.ZodType, R>(
+  rawInput: unknown,
+  definition: ActionDefinition<S, R>,
+): Promise<ActionResult<R>> {
+  const result = await run(rawInput, definition);
+  if (result.ok) return result;
+  // Errors are written in English; the visitor reads them in the page's language.
+  const t = await getRequestT();
+  const { fieldErrors, ...error } = result.error;
+  return {
+    ok: false,
+    error: {
+      ...error,
+      message: t(error.message),
+      ...(fieldErrors
+        ? {
+            fieldErrors: Object.fromEntries(
+              Object.entries(fieldErrors).map(([k, v]) => [k, v.map((m) => t(m))]),
+            ),
+          }
+        : {}),
+    },
+  };
+}
+
+async function run<S extends z.ZodType, R>(
   rawInput: unknown,
   definition: ActionDefinition<S, R>,
 ): Promise<ActionResult<R>> {

@@ -19,6 +19,7 @@ import {
   revokeSessions,
 } from "./people-service";
 import { savePage, updateSettings, updateStore } from "./site-service";
+import { translateProducts, translateSiteContent } from "@/lib/site-translations/translate-site";
 
 const id = z.string().min(1).max(128);
 const dollars = z.coerce
@@ -324,6 +325,23 @@ export async function updateStoreAction(input: unknown) {
 }
 
 // ------------------------------------------------------------- content
+
+/**
+ * Translates what has no Arabic yet: the team's copy (pages, categories,
+ * collections) and products. Products go a batch at a time, so one click
+ * never runs too long; the button shows how many are left.
+ */
+export async function translateToArabicAction(input: unknown) {
+  return runAction(input, {
+    schema: z.object({}),
+    access: { permission: "content.write" },
+    handler: async () => {
+      const content = await translateSiteContent();
+      const products = await translateProducts({ limit: 15 });
+      return { content, products };
+    },
+  });
+}
 
 /** Saves a CMS page: details plus its validated, ordered modules. */
 export async function savePageAction(input: unknown) {

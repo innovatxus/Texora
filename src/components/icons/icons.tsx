@@ -1,4 +1,5 @@
 import { Icon, type IconProps } from "./Icon";
+import { cn } from "@/lib/utils/cn";
 
 /** Magnifying glass: search. */
 export function SearchIcon(props: IconProps) {
@@ -95,18 +96,20 @@ export function ChevronUpIcon(props: IconProps) {
 }
 
 /** Chevron pointing left: previous. */
-export function ChevronLeftIcon(props: IconProps) {
+export function ChevronLeftIcon({ className, ...props }: IconProps) {
+  // Previous/next point the other way in right-to-left (Arabic) pages.
   return (
-    <Icon {...props}>
+    <Icon {...props} className={cn("rtl:-scale-x-100", className)}>
       <path d="m15 6-6 6 6 6" />
     </Icon>
   );
 }
 
 /** Chevron pointing right: next. */
-export function ChevronRightIcon(props: IconProps) {
+export function ChevronRightIcon({ className, ...props }: IconProps) {
+  // Previous/next point the other way in right-to-left (Arabic) pages.
   return (
-    <Icon {...props}>
+    <Icon {...props} className={cn("rtl:-scale-x-100", className)}>
       <path d="m9 6 6 6-6 6" />
     </Icon>
   );

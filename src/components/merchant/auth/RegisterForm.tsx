@@ -1,8 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import NextLink from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { useForm, useWatch, type FieldErrors, type Path } from "react-hook-form";
 import type { z } from "zod";
@@ -17,16 +15,18 @@ import {
 import type { ActionResult } from "@/lib/actions/run-action";
 import { registerMerchantAction, upgradeToMerchantAction } from "@/lib/merchant/actions/account";
 import { merchantRegisterSchema, merchantUpgradeSchema } from "@/lib/validation/merchant";
+import { Link as NextLink, useRouter, useT } from "@/i18n/client";
+import { rich } from "@/i18n/rich";
+import type { Translator } from "@/i18n/translate";
 
-const TERMS_LABEL = (
-  <>
-    I agree to the{" "}
-    <NextLink href="/help/merchants/terms" className="underline underline-offset-4">
-      Merchant terms
-    </NextLink>
-    .
-  </>
-);
+const termsLabel = (t: Translator) =>
+  rich(t("I agree to the {terms}."), {
+    terms: (
+      <NextLink href="/help/merchants/terms" className="underline underline-offset-4">
+        {t("Merchant terms")}
+      </NextLink>
+    ),
+  });
 
 /** Field ids, so the error summary can link to each control. */
 const IDS = {
@@ -70,6 +70,7 @@ function applyServerErrors<T extends Record<string, unknown>>(
 
 /** New merchant registration: email, username, password with meter, terms. */
 export function RegisterForm() {
+  const t = useT();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -104,7 +105,7 @@ export function RegisterForm() {
     async (values) => {
       setFormError(null);
       if (usernameTaken) {
-        setError("username", { message: "That username is taken" });
+        setError("username", { message: t("That username is taken") });
         return;
       }
       const result = await registerMerchantAction(values);
@@ -126,11 +127,11 @@ export function RegisterForm() {
       <ErrorSummary errors={summary} />
       <Input
         id={IDS.email}
-        label="Email"
+        label={t("Email")}
         type="email"
         autoComplete="email"
         required
-        hint="We'll send a verification link here."
+        hint={t("We'll send a verification link here.")}
         error={errors.email?.message}
         {...register("email")}
       />
@@ -144,10 +145,10 @@ export function RegisterForm() {
       />
       <PasswordField
         id={IDS.password}
-        label="Password"
+        label={t("Password")}
         autoComplete="new-password"
         required
-        hint="At least 12 characters. A short phrase is easiest to remember."
+        hint={t("At least 12 characters. A short phrase is easiest to remember.")}
         error={errors.password?.message}
         meterId="register-password-strength"
         meter={
@@ -161,7 +162,7 @@ export function RegisterForm() {
       />
       <PasswordField
         id={IDS.confirmPassword}
-        label="Confirm password"
+        label={t("Confirm password")}
         autoComplete="new-password"
         required
         error={errors.confirmPassword?.message}
@@ -169,13 +170,13 @@ export function RegisterForm() {
       />
       <Checkbox
         id={IDS.acceptTerms}
-        label={TERMS_LABEL}
+        label={termsLabel(t)}
         error={errors.acceptTerms?.message}
         {...register("acceptTerms")}
       />
       {formError && <FormMessage>{formError}</FormMessage>}
       <Button type="submit" size="lg" loading={isSubmitting}>
-        {isSubmitting ? "Creating your account…" : "Create merchant account"}
+        {isSubmitting ? t("Creating your account…") : t("Create merchant account")}
       </Button>
     </form>
   );
@@ -183,6 +184,7 @@ export function RegisterForm() {
 
 /** Signed-in shoppers add a shop to their existing account: username and terms only. */
 export function UpgradeForm({ email }: { email: string }) {
+  const t = useT();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -208,7 +210,7 @@ export function UpgradeForm({ email }: { email: string }) {
     async (values) => {
       setFormError(null);
       if (usernameTaken) {
-        setError("username", { message: "That username is taken" });
+        setError("username", { message: t("That username is taken") });
         return;
       }
       const result = await upgradeToMerchantAction(values);
@@ -227,7 +229,7 @@ export function UpgradeForm({ email }: { email: string }) {
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       <ErrorSummary errors={submitted ? summaryOf(errors) : []} />
       <p className="text-sm text-ink-soft">
-        Signed in as <strong className="text-ink">{email}</strong>
+        {t("Signed in as")} <strong className="text-ink">{email}</strong>
       </p>
       <UsernameField
         id={IDS.username}
@@ -239,13 +241,13 @@ export function UpgradeForm({ email }: { email: string }) {
       />
       <Checkbox
         id={IDS.acceptTerms}
-        label={TERMS_LABEL}
+        label={termsLabel(t)}
         error={errors.acceptTerms?.message}
         {...register("acceptTerms")}
       />
       {formError && <FormMessage>{formError}</FormMessage>}
       <Button type="submit" size="lg" loading={isSubmitting}>
-        Become a merchant
+        {t("Become a merchant")}
       </Button>
     </form>
   );

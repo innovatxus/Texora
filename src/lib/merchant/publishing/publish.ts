@@ -25,6 +25,7 @@ import {
 } from "@/lib/validation/merchant";
 import { counterDelta } from "../product-service";
 import { refreshDraftKeywordsQuietly } from "../product-keywords";
+import { refreshDraftTranslationQuietly } from "../product-translation";
 import { onlineStock } from "../variants/matrix";
 import { listLocations, shipFromLocations } from "../repositories/locations";
 import { getMerchant } from "../repositories/merchants";
@@ -34,6 +35,8 @@ import { assertProductTransition, TransitionError, type Actor } from "../status"
 import { suggestProductSlug } from "../editor";
 import { chooseSlug, toStorefrontDocs } from "./storefront-docs";
 import { publishProblems, type PublishProblem } from "./validate";
+import { localizePath } from "@/i18n/config";
+import { emailTranslator } from "@/lib/email/locale";
 
 const db = () => getFirebaseAdmin().db;
 const draftRef = (id: string) => db().collection("productDrafts").doc(id);
@@ -259,8 +262,9 @@ export async function submitProduct(
   const problems = await draftPublishProblems(draft);
   if (problems.length > 0) throw new PublishBlockedError(problems);
 
-  // Fresh AI keywords from the final details and photos, stored before anything is published.
-  await refreshDraftKeywordsQuietly(draft);
+  // Fresh AI keywords and the Arabic text from the final details, stored before anything is
+  // published (in parallel: neither waits for the other).
+  await Promise.all([refreshDraftKeywordsQuietly(draft), refreshDraftTranslationQuietly(draft)]);
 
   const data = productDraftDataSchema.parse(draft.data);
   if (merchant.trustLevel === "trusted") {
@@ -343,18 +347,25 @@ export async function reviewProduct(
   });
   // Merchants can turn review-decision emails off in settings.
   if (merchant && merchant.notifications.productReviews) {
+    const locale = merchant.locale ?? "en";
     try {
       await sendEmail({
         to: merchant.email,
-        subject:
-          decision === "approve" ? `${data.name} is live` : `Changes needed for ${data.name}`,
+        locale,
+        subject: emailTranslator(locale)(
+          decision === "approve" ? "{name} is live" : "Changes needed for {name}",
+          { name: data.name },
+        ),
         template: createElement(ProductDecisionEmail, {
           brandName: brand.name,
           productName: data.name,
           decision: decision === "approve" ? "approved" : "changes_requested",
           reasons,
           link: siteUrl(
-            decision === "approve" ? "/merchant/products" : `/merchant/products/${productId}`,
+            localizePath(
+              decision === "approve" ? "/merchant/products" : `/merchant/products/${productId}`,
+              locale,
+            ),
           ),
         }),
         kind: "merchant_product_decision",

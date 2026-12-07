@@ -1,8 +1,8 @@
-import NextLink from "next/link";
 import type { ComponentProps } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils/cn";
 import { VisuallyHidden } from "./VisuallyHidden";
+import { Link as NextLink, T } from "@/i18n/client";
 
 /** Link styles: inline (underlined), quiet and inverse. */
 export const linkVariants = cva("transition-colors duration-fast ease-atelier", {
@@ -40,7 +40,12 @@ export function Link({ variant, external, className, children, ...props }: LinkP
       {...props}
     >
       {children}
-      {opensNewTab && <VisuallyHidden> (opens in a new tab)</VisuallyHidden>}
+      {opensNewTab && (
+        <VisuallyHidden>
+          {" "}
+          <T>{"(opens in a new tab)"}</T>
+        </VisuallyHidden>
+      )}
     </NextLink>
   );
 }

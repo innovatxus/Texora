@@ -1,7 +1,5 @@
 "use client";
 
-import NextLink from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { OrderSummary } from "@/components/bag/BagParts";
 import { useBagPricing } from "@/components/bag/useBagPricing";
@@ -10,7 +8,6 @@ import { ProductImage } from "@/components/commerce/ProductImage";
 import { ChevronDownIcon } from "@/components/icons";
 import { Skeleton } from "@/components/primitives";
 import { isAvailableLine, type BagView } from "@/lib/bag/types";
-import { formatMoney } from "@/lib/format/money";
 import { cn } from "@/lib/utils/cn";
 import { useBagHydrated, useBagStore } from "@/stores/bag";
 import {
@@ -19,6 +16,7 @@ import {
   useCheckoutStore,
   type CheckoutStep,
 } from "@/stores/checkout";
+import { Link as NextLink, useRouter, useT } from "@/i18n/client";
 
 const STEPS: Array<{ id: Exclude<CheckoutStep, "contact">; label: string; href: string }> = [
   { id: "shipping", label: "Shipping", href: "/checkout/shipping" },
@@ -29,9 +27,10 @@ const STEPS: Array<{ id: Exclude<CheckoutStep, "contact">; label: string; href: 
 const ORDER: CheckoutStep[] = ["contact", "shipping", "delivery", "payment", "review"];
 
 function Stepper({ current, reached }: { current: CheckoutStep; reached: CheckoutStep }) {
+  const t = useT();
   const reachedIndex = ORDER.indexOf(reached);
   return (
-    <nav aria-label="Checkout steps">
+    <nav aria-label={t("Checkout steps")}>
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-label">
         {STEPS.map((step, i) => {
           const index = ORDER.indexOf(step.id);
@@ -42,7 +41,7 @@ function Stepper({ current, reached }: { current: CheckoutStep; reached: Checkou
             <li key={step.id} className="flex items-center gap-2">
               {reachable ? (
                 <NextLink href={step.href} className="underline-offset-4 hover:underline">
-                  {step.label}
+                  {t(step.label)}
                 </NextLink>
               ) : (
                 <span
@@ -51,7 +50,7 @@ function Stepper({ current, reached }: { current: CheckoutStep; reached: Checkou
                     isCurrent ? "text-ink" : done ? "text-ink-soft" : "text-ink-subtle",
                   )}
                 >
-                  {step.label}
+                  {t(step.label)}
                 </span>
               )}
               {i < STEPS.length - 1 && (
@@ -74,7 +73,7 @@ function SummaryLines({ bag }: { bag: BagView }) {
         <li key={line.sku} className="flex gap-3 text-sm">
           <span className="relative aspect-3/4 w-16 shrink-0">
             <ProductImage src={line.image} alt={line.name} fill sizes="64px" />
-            <span className="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full bg-ink text-xs text-surface tabular-nums">
+            <span className="absolute -end-2 -top-2 flex size-5 items-center justify-center rounded-full bg-ink text-xs text-surface tabular-nums">
               {line.quantity}
             </span>
           </span>
@@ -107,6 +106,7 @@ interface CheckoutFrameProps {
  * first incomplete step, or to the bag when it's empty.
  */
 export function CheckoutFrame({ step, title, children }: CheckoutFrameProps) {
+  const t = useT();
   const router = useRouter();
   const summaryId = useId();
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -146,15 +146,13 @@ export function CheckoutFrame({ step, title, children }: CheckoutFrameProps) {
           className="flex w-full items-center justify-between py-4 text-sm"
         >
           <span className="flex items-center gap-2">
-            {summaryOpen ? "Hide" : "Show"} order summary
+            {summaryOpen ? t("Hide order summary") : t("Show order summary")}
             <ChevronDownIcon
               size={20}
               className={cn("size-4 transition-transform", summaryOpen && "rotate-180")}
             />
           </span>
-          <span className="font-medium tabular-nums">
-            {bag ? formatMoney(bag.totals.total) : "…"}
-          </span>
+          <span className="font-medium tabular-nums">{bag ? t.money(bag.totals.total) : "…"}</span>
         </button>
         <div id={summaryId} hidden={!summaryOpen} className="pb-4">
           {bag && (
@@ -174,7 +172,7 @@ export function CheckoutFrame({ step, title, children }: CheckoutFrameProps) {
         </div>
         <aside
           className="hidden lg:sticky lg:top-24 lg:block lg:self-start"
-          aria-label="Order summary"
+          aria-label={t("Order summary")}
         >
           {bag ? (
             <div className="bg-surface p-6">

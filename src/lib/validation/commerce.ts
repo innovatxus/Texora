@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LOCALES } from "@/i18n/config";
 import { roleSchema } from "./customer";
 import {
   addressSchema,
@@ -93,6 +94,8 @@ export const orderSchema = z.object({
   number: z.string().regex(/^TX-\d{6,}$/),
   userId: idSchema.nullable(),
   email: z.email(),
+  /** The language the customer ordered in: their emails use it (English when absent). */
+  locale: z.enum(LOCALES).optional(),
   status: orderStatusSchema,
   currency: currencySchema,
   lines: z.array(orderLineSchema).min(1),
@@ -185,6 +188,8 @@ export const RETURN_REASON_VALUES = [
 /** A return: items, method, refund choice, label and status history. */
 export const returnSchema = z.object({
   id: idSchema,
+  /** The order's language, for the customer's return emails. */
+  locale: z.enum(LOCALES).optional(),
   /** Human-facing reference, e.g. TX-100482-R1. */
   number: z.string().regex(/^TX-\d{6,}-R\d+$/),
   orderId: idSchema,
@@ -283,6 +288,8 @@ export type GiftCard = z.infer<typeof giftCardSchema>;
 /** An e-gift card bought online. The card itself is issued (and its code emailed) on delivery. */
 export const giftCardPurchaseSchema = z.object({
   id: idSchema,
+  /** The buyer's language: the receipt and the recipient's card use it. */
+  locale: z.enum(LOCALES).optional(),
   amount: moneySchema,
   currency: currencySchema,
   purchaserEmail: z.email(),

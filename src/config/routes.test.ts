@@ -17,7 +17,11 @@ function staticTopLevelFolders(dir: string): string[] {
 describe("route allow-list", () => {
   it("matches the static route folders in src/app", () => {
     // A folder can appear in more than one route group (e.g. merchant auth vs portal).
-    const folders = [...new Set(staticTopLevelFolders(join(process.cwd(), "src", "app")))].sort();
+    // Pages live under app/[lang]; route handlers (api, media) at the app root.
+    const app = join(process.cwd(), "src", "app");
+    const folders = [
+      ...new Set([...staticTopLevelFolders(app), ...staticTopLevelFolders(join(app, "[lang]"))]),
+    ].sort();
     expect([...STATIC_TOP_LEVEL_ROUTES].sort()).toEqual(folders);
   });
 

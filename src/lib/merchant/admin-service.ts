@@ -15,6 +15,8 @@ import { syncShopProducts } from "./publishing/publish";
 import { getMerchant } from "./repositories/merchants";
 import { getShop } from "./repositories/shops";
 import { assertShopTransition, TransitionError } from "./status";
+import { localizePath } from "@/i18n/config";
+import { emailTranslator } from "@/lib/email/locale";
 
 type Reviewer = AuditEntry["actor"];
 export type ShopDecision = "approve" | "changes" | "reject" | "suspend" | "reinstate";
@@ -112,22 +114,31 @@ export async function decideShop(
 
   const merchant = await getMerchant(shop.vendorId);
   if (merchant) {
+    const locale = merchant.locale ?? "en";
+    const t = emailTranslator(locale);
     try {
       await sendEmail({
         to: merchant.email,
-        subject: {
-          approve: `Your shop is live on ${brand.name}`,
-          changes: "A few changes before your shop goes live",
-          reject: "We can't approve your shop yet",
-          suspend: `Your ${brand.name} shop has been paused`,
-          reinstate: "Your shop is live again",
-        }[decision],
+        locale,
+        subject: t(
+          {
+            approve: "Your shop is live on {brand}",
+            changes: "A few changes before your shop goes live",
+            reject: "We can't approve your shop yet",
+            suspend: "Your {brand} shop has been paused",
+            reinstate: "Your shop is live again",
+          }[decision],
+          { brand: brand.name },
+        ),
         template: createElement(ShopDecisionEmail, {
           brandName: brand.name,
           shopName: shop.name,
           decision: NOTE[decision],
           reasons: cleaned,
-          link: new URL("/merchant", clientEnv.NEXT_PUBLIC_SITE_URL).toString(),
+          link: new URL(
+            localizePath("/merchant", locale),
+            clientEnv.NEXT_PUBLIC_SITE_URL,
+          ).toString(),
         }),
         kind: "merchant_shop_decision",
         ref: shop.id,

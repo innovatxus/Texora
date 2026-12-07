@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { IconButton } from "@/components/primitives";
+import { useT } from "@/i18n/client";
 
 /**
  * Horizontal scroller with snap points and previous/next controls. Native
@@ -10,6 +11,7 @@ import { IconButton } from "@/components/primitives";
  * page by one viewport and disable at the ends.
  */
 export function CarouselTrack({ label, children }: { label: string; children: ReactNode }) {
+  const t = useT();
   const ref = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -17,8 +19,9 @@ export function CarouselTrack({ label, children }: { label: string; children: Re
     const el = ref.current;
     if (!el) return;
     setEdges({
-      start: el.scrollLeft <= 2,
-      end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2,
+      // Right to left, scrollLeft runs from 0 down to negative values.
+      start: Math.abs(el.scrollLeft) <= 2,
+      end: Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 2,
     });
   }, []);
 
@@ -33,7 +36,8 @@ export function CarouselTrack({ label, children }: { label: string; children: Re
   const page = (direction: 1 | -1) => {
     const el = ref.current;
     if (!el) return;
-    el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: "smooth" });
+    const sign = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+    el.scrollBy({ left: sign * direction * el.clientWidth * 0.9, behavior: "smooth" });
   };
 
   return (
@@ -48,7 +52,7 @@ export function CarouselTrack({ label, children }: { label: string; children: Re
       </ul>
       <div className="mt-6 hidden justify-end gap-2 md:flex">
         <IconButton
-          label={`Previous ${label}`}
+          label={t("Previous {label}", { label: label })}
           icon={<ChevronLeftIcon />}
           variant="outline"
           size="sm"
@@ -56,7 +60,7 @@ export function CarouselTrack({ label, children }: { label: string; children: Re
           onClick={() => page(-1)}
         />
         <IconButton
-          label={`Next ${label}`}
+          label={t("Next {label}", { label: label })}
           icon={<ChevronRightIcon />}
           variant="outline"
           size="sm"

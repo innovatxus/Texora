@@ -15,6 +15,7 @@ import type { ProductDraftData } from "@/lib/validation/merchant";
 import { useUploadStore } from "@/stores/uploads";
 import { AI_BUTTON } from "./AiSuggest";
 import type { SectionProps } from "./types";
+import { useT } from "@/i18n/client";
 
 /** Wait this long after the last photo lands before studying them. */
 const SETTLE_MS = 1500;
@@ -30,6 +31,7 @@ const photoCount = (data: ProductDraftData) =>
  * optional. "Analyse again" re-checks after the merchant adds details.
  */
 export function AiAnalyze({ data, update, context }: SectionProps) {
+  const t = useT();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState("");
@@ -114,19 +116,23 @@ export function AiAnalyze({ data, update, context }: SectionProps) {
           <span aria-hidden="true" className="text-brand">
             ✦
           </span>
-          Fill in from your photos
+          {t("Fill in from your photos")}
         </h3>
         <p className="text-sm text-ink-soft">
           {photos === 0
-            ? "Add a photo and Texora's AI will study it, then fill in the name, description, category, details and search information for you."
-            : "Texora's AI studies your photos with everything you've entered. It fills empty fields, and flags anything your photos contradict for you to check."}
+            ? t(
+                "Add a photo and Texora's AI will study it, then fill in the name, description, category, details and search information for you.",
+              )
+            : t(
+                "Texora's AI studies your photos with everything you've entered. It fills empty fields, and flags anything your photos contradict for you to check.",
+              )}
         </p>
       </div>
 
       <div aria-live="polite" className="flex flex-col gap-4 text-sm">
         {pending && (
           <p className="flex items-center gap-2 text-ink-soft">
-            <Spinner /> Studying your photos and details…
+            <Spinner /> {t("Studying your photos and details…")}
           </p>
         )}
         {error && <p className="text-sale">{error}</p>}
@@ -134,8 +140,8 @@ export function AiAnalyze({ data, update, context }: SectionProps) {
         {!pending && plan && (
           <>
             {summary && (
-              <p className="border-l-2 border-brand bg-surface px-3 py-2 text-ink">
-                <span className="font-medium">What the AI sees: </span>
+              <p className="border-s-2 border-brand bg-surface px-3 py-2 text-ink">
+                <span className="font-medium">{t("What the AI sees:")} </span>
                 {summary}
               </p>
             )}
@@ -143,10 +149,13 @@ export function AiAnalyze({ data, update, context }: SectionProps) {
             {plan.filled.length > 0 && (
               <div className="flex flex-col gap-2">
                 <p className="font-medium text-success">
-                  Filled {plan.filled.length} {plan.filled.length === 1 ? "field" : "fields"} for
-                  you. Check them below and edit anything you like.
+                  {t.plural(
+                    plan.filled.length,
+                    "Filled {count} field for you. Check them below and edit anything you like.",
+                    "Filled {count} fields for you. Check them below and edit anything you like.",
+                  )}
                 </p>
-                <ul className="flex flex-wrap gap-2" aria-label="Filled by AI">
+                <ul className="flex flex-wrap gap-2" aria-label={t("Filled by AI")}>
                   {plan.filled.map((c) => (
                     <li key={c.id} className="border border-line bg-surface px-2.5 py-1 text-xs">
                       {c.label}
@@ -163,7 +172,7 @@ export function AiAnalyze({ data, update, context }: SectionProps) {
                     }}
                     className="min-h-11 self-start underline underline-offset-4"
                   >
-                    Undo what the AI filled
+                    {t("Undo what the AI filled")}
                   </button>
                 )}
               </div>
@@ -173,8 +182,11 @@ export function AiAnalyze({ data, update, context }: SectionProps) {
               <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-medium text-warning">
-                    Your photos suggest{" "}
-                    {corrections.length === 1 ? "a change" : `${corrections.length} changes`}
+                    {t.plural(
+                      corrections.length,
+                      "Your photos suggest a change",
+                      "Your photos suggest {count} changes",
+                    )}
                   </p>
                   {corrections.length > 1 && (
                     <button
@@ -182,7 +194,7 @@ export function AiAnalyze({ data, update, context }: SectionProps) {
                       onClick={() => accept(corrections)}
                       className="min-h-11 underline underline-offset-4"
                     >
-                      Use all
+                      {t("Use all")}
                     </button>
                   )}
                 </div>
@@ -202,8 +214,11 @@ export function AiAnalyze({ data, update, context }: SectionProps) {
             {improvements.length > 0 && (
               <details className="group border border-line bg-surface">
                 <summary className="flex min-h-11 cursor-pointer items-center px-3 font-medium">
-                  Optional: {improvements.length} wording{" "}
-                  {improvements.length === 1 ? "suggestion" : "suggestions"}
+                  {t.plural(
+                    improvements.length,
+                    "Optional: {count} wording suggestion",
+                    "Optional: {count} wording suggestions",
+                  )}
                 </summary>
                 <ul className="flex flex-col gap-2 border-t border-line p-3">
                   {improvements.map((c) => (
@@ -225,7 +240,9 @@ export function AiAnalyze({ data, update, context }: SectionProps) {
             ))}
 
             {plan.filled.length === 0 && corrections.length === 0 && improvements.length === 0 && (
-              <p className="text-ink-soft">Everything matches your photos. Nothing to change.</p>
+              <p className="text-ink-soft">
+                {t("Everything matches your photos. Nothing to change.")}
+              </p>
             )}
           </>
         )}
@@ -241,12 +258,12 @@ export function AiAnalyze({ data, update, context }: SectionProps) {
         >
           {pending ? <Spinner /> : <span aria-hidden="true">✦</span>}
           {pending
-            ? "Analysing…"
+            ? t("Analysing…")
             : uploading
-              ? "Waiting for uploads…"
+              ? t("Waiting for uploads…")
               : plan
-                ? "Analyse again with my latest details"
-                : "Fill in from my photos"}
+                ? t("Analyse again with my latest details")
+                : t("Fill in from my photos")}
         </button>
       )}
     </section>
@@ -263,6 +280,7 @@ function ChangeRow({
   onUse: () => void;
   onKeep: () => void;
 }) {
+  const t = useT();
   return (
     <li className="flex flex-col gap-2 border border-line bg-surface p-3">
       <p className="font-medium">{change.label}</p>
@@ -270,13 +288,13 @@ function ChangeRow({
       <dl className="grid gap-1 sm:grid-cols-[6.5rem_minmax(0,1fr)]">
         {change.current && (
           <>
-            <dt className="text-ink-subtle">You entered</dt>
+            <dt className="text-ink-subtle">{t("You entered")}</dt>
             <dd className="whitespace-pre-line text-ink-soft line-through decoration-line">
               {change.current}
             </dd>
           </>
         )}
-        <dt className="text-ink-subtle">AI suggests</dt>
+        <dt className="text-ink-subtle">{t("AI suggests")}</dt>
         <dd className="whitespace-pre-line text-ink">{change.proposed}</dd>
       </dl>
       <div className="flex flex-wrap gap-x-4">
@@ -285,10 +303,12 @@ function ChangeRow({
           onClick={onUse}
           className="min-h-11 font-medium text-brand underline underline-offset-4"
         >
-          Use this<span className="sr-only">: {change.label}</span>
+          {t("Use this")}
+          <span className="sr-only">: {change.label}</span>
         </button>
         <button type="button" onClick={onKeep} className="min-h-11 underline underline-offset-4">
-          Keep mine<span className="sr-only">: {change.label}</span>
+          {t("Keep mine")}
+          <span className="sr-only">: {change.label}</span>
         </button>
       </div>
     </li>

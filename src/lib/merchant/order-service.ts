@@ -16,6 +16,8 @@ import { orderAccessToken } from "@/lib/orders/token";
 import { orderSchema } from "@/lib/validation/commerce";
 import { merchantOrderView, statusAfterShipment, type MerchantOrderView } from "./orders";
 import type { MerchantActor } from "./shop-service";
+import { localizePath } from "@/i18n/config";
+import { emailTranslator } from "@/lib/email/locale";
 
 const orders = () => getFirebaseAdmin().db.collection("orders");
 
@@ -110,11 +112,17 @@ export async function markShipped(
   });
 
   try {
-    const url = new URL(`/orders/${orderId}`, clientEnv.NEXT_PUBLIC_SITE_URL);
+    // To the customer, in the language they ordered in.
+    const locale = result.order.locale ?? "en";
+    const url = new URL(localizePath(`/orders/${orderId}`, locale), clientEnv.NEXT_PUBLIC_SITE_URL);
     url.searchParams.set("t", orderAccessToken(orderId));
     await sendEmail({
       to: result.order.email,
-      subject: `Part of your ${brand.name} order ${result.order.number} has shipped`,
+      locale,
+      subject: emailTranslator(locale)("Part of your {brand} order {number} has shipped", {
+        brand: brand.name,
+        number: result.order.number,
+      }),
       kind: "merchant_shipped",
       ref: orderId,
       template: createElement(MerchantShippedEmail, {

@@ -36,6 +36,8 @@ import { getLocation, listLocations } from "./repositories/locations";
 import { getMerchant } from "./repositories/merchants";
 import { claimShopSlug, getOwnedShop, getShop, ShopSlugTakenError } from "./repositories/shops";
 import { assertShopTransition, isShopEditable, TransitionError } from "./status";
+import { localizePath } from "@/i18n/config";
+import { emailTranslator } from "@/lib/email/locale";
 
 /** The merchant acting, as derived from the session (never from client input). */
 export interface MerchantActor {
@@ -541,11 +543,12 @@ async function notifySubmission(shop: Shop, merchant: Merchant): Promise<void> {
     await Promise.all([
       sendEmail({
         to: merchant.email,
-        subject: "We've received your shop",
+        locale: merchant.locale ?? "en",
+        subject: emailTranslator(merchant.locale ?? "en")("We've received your shop"),
         template: createElement(ShopSubmittedEmail, {
           brandName: brand.name,
           shopName: shop.name,
-          link: siteUrl("/merchant"),
+          link: siteUrl(localizePath("/merchant", merchant.locale ?? "en")),
         }),
         kind: "merchant_shop_submitted",
         ref: shop.id,

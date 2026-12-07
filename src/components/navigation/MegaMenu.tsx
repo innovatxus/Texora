@@ -1,11 +1,11 @@
 "use client";
 
-import NextLink from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ProductImage } from "@/components/commerce/ProductImage";
 import { ChevronDownIcon } from "@/components/icons";
 import type { NavDepartment } from "@/config/navigation";
 import { cn } from "@/lib/utils/cn";
+import { Link as NextLink, useT } from "@/i18n/client";
 
 const HOVER_INTENT_MS = 150;
 
@@ -21,6 +21,7 @@ interface MegaMenuProps {
  * and Escape, outside clicks or tabbing away close them.
  */
 export function MegaMenu({ items, onOpenChange }: MegaMenuProps) {
+  const t = useT();
   const [openId, setOpenId] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const navRef = useRef<HTMLElement>(null);
@@ -66,7 +67,7 @@ export function MegaMenu({ items, onOpenChange }: MegaMenuProps) {
   return (
     <nav
       ref={navRef}
-      aria-label="Main"
+      aria-label={t("Main")}
       className="hidden lg:block"
       onPointerLeave={() => schedule(null)}
       onBlur={(event) => {
@@ -92,7 +93,7 @@ export function MegaMenu({ items, onOpenChange }: MegaMenuProps) {
                 )}
                 data-active={isOpen}
               >
-                {item.label}
+                {t(item.label)}
               </NextLink>
               {item.menu && (
                 <>
@@ -103,7 +104,7 @@ export function MegaMenu({ items, onOpenChange }: MegaMenuProps) {
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    aria-label={`${item.label} menu`}
+                    aria-label={t("{label} menu", { label: item.label })}
                     onClick={() => setOpen(isOpen ? null : item.id)}
                     onKeyDown={(event) => {
                       if (event.key === "ArrowDown") {
@@ -118,7 +119,7 @@ export function MegaMenu({ items, onOpenChange }: MegaMenuProps) {
                       }
                       if (event.key === "Escape") setOpen(null);
                     }}
-                    className="relative z-10 -ml-2 inline-flex size-6 items-center justify-center text-ink-soft"
+                    className="relative z-10 -ms-2 inline-flex size-6 items-center justify-center text-ink-soft"
                   >
                     <ChevronDownIcon
                       size={20}
@@ -137,7 +138,7 @@ export function MegaMenu({ items, onOpenChange }: MegaMenuProps) {
                     <div className="container-page grid grid-cols-12 gap-10 py-10">
                       {item.menu.columns.map((column) => (
                         <div key={column.title} className="col-span-2">
-                          <p className="text-label text-ink-subtle">{column.title}</p>
+                          <p className="text-label text-ink-subtle">{t(column.title)}</p>
                           <ul className="mt-4 flex flex-col gap-3">
                             {column.links.map((link) => (
                               <li key={link.href + link.label}>
@@ -149,7 +150,7 @@ export function MegaMenu({ items, onOpenChange }: MegaMenuProps) {
                                     link.tone === "sale" ? "text-sale" : "text-ink",
                                   )}
                                 >
-                                  {link.label}
+                                  {t(link.label)}
                                 </NextLink>
                               </li>
                             ))}
@@ -172,13 +173,13 @@ export function MegaMenu({ items, onOpenChange }: MegaMenuProps) {
                         </span>
                         <span className="pb-2">
                           <span className="text-label text-ink-subtle">
-                            {item.menu.feature.eyebrow}
+                            {t(item.menu.feature.eyebrow)}
                           </span>
                           <span className="mt-2 block font-display text-2xl">
-                            {item.menu.feature.title}
+                            {t(item.menu.feature.title)}
                           </span>
                           <span className="mt-4 inline-block text-label underline underline-offset-4">
-                            Shop now
+                            {t("Shop now")}
                           </span>
                         </span>
                       </NextLink>

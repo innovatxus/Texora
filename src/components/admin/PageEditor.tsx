@@ -1,12 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/primitives";
 import { savePageAction } from "@/lib/admin/ops-actions";
 import type { CmsModule, CmsModuleType, CmsPage } from "@/lib/cms/modules";
 import { AUDIENCES } from "@/lib/validation";
 import { AdminField, adminControl } from "./ui";
+import { useRouter } from "@/i18n/client";
 
 const TYPE_LABELS: Record<CmsModuleType, string> = {
   hero: "Hero banner",

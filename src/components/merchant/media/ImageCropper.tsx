@@ -4,6 +4,7 @@ import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "
 import { Modal } from "@/components/feedback/Modal";
 import { Button } from "@/components/primitives";
 import { clampCrop, defaultCrop, type CropRect } from "@/lib/merchant/media/rules";
+import { useT } from "@/i18n/client";
 
 const MIN_SCALE = 0.2;
 
@@ -40,6 +41,7 @@ export function ImageCropper({
   title: string;
   onConfirm: (crop: CropRect) => void;
 }) {
+  const t = useT();
   const helpId = useId();
   const base = defaultCrop(width, height, aspect);
   const [scale, setScale] = useState(1);
@@ -113,7 +115,14 @@ export function ImageCropper({
           <div
             role="group"
             tabIndex={0}
-            aria-label={`Crop area: ${Math.round(crop.x * 100)}% from the left, ${Math.round(crop.y * 100)}% from the top, ${Math.round(scale * 100)}% size`}
+            aria-label={t(
+              "Crop area: {value1}% from the left, {value2}% from the top, {value3}% size",
+              {
+                value1: Math.round(crop.x * 100),
+                value2: Math.round(crop.y * 100),
+                value3: Math.round(scale * 100),
+              },
+            )}
             aria-describedby={helpId}
             onKeyDown={onKeyDown}
             onPointerDown={onPointerDown}
@@ -130,11 +139,12 @@ export function ImageCropper({
           />
         </div>
         <p id={helpId} className="text-sm text-ink-soft">
-          Drag the frame, or focus it and use the arrow keys to move it (hold Shift to move faster)
-          and + or − to resize.
+          {t(
+            "Drag the frame, or focus it and use the arrow keys to move it (hold Shift to move faster) and + or − to resize.",
+          )}
         </p>
         <label className="flex items-center gap-4 text-sm">
-          <span className="shrink-0 font-medium">Zoom</span>
+          <span className="shrink-0 font-medium">{t("Zoom")}</span>
           <input
             type="range"
             min={MIN_SCALE}
@@ -147,9 +157,9 @@ export function ImageCropper({
         </label>
         <div className="flex flex-wrap justify-end gap-3">
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("Cancel")}
           </Button>
-          <Button onClick={() => onConfirm(crop)}>Use this crop</Button>
+          <Button onClick={() => onConfirm(crop)}>{t("Use this crop")}</Button>
         </div>
       </div>
     </Modal>

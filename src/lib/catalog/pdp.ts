@@ -7,6 +7,8 @@ import {
 } from "@/lib/data/products";
 import { listApprovedReviews } from "@/lib/data/reviews";
 import { ONLINE_LOCATION, type Product } from "@/lib/validation";
+import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
+import { localizeProduct } from "./localize";
 import { getCategory } from "./queries";
 import { summariseReviews, type PdpVariant, type ReviewSummary } from "./variant-selection";
 
@@ -32,19 +34,23 @@ export interface PdpData {
   summary: ReviewSummary;
 }
 
-/** Everything the product page needs, cached per product and retagged on catalog saves. */
-export async function getPdpData(slug: string): Promise<PdpData | null> {
+/** Everything the product page needs in a language, cached per product and retagged on catalog saves. */
+export async function getPdpData(
+  slug: string,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<PdpData | null> {
   "use cache";
   cacheTag("products", "inventory", "reviews", `product:${slug}`);
   cacheLife("hours");
 
-  const product = await getLiveProductBySlug(slug);
-  if (!product) return null;
+  const stored = await getLiveProductBySlug(slug);
+  if (!stored) return null;
+  const product = localizeProduct(stored, locale);
 
   const [variants, reviewPage, category] = await Promise.all([
     getVariantsForProduct(product.id),
     listApprovedReviews(product.id, { sort: "newest", limit: 200 }),
-    getCategory(product.categoryPath),
+    getCategory(product.categoryPath, locale),
   ]);
 
   const reviews: ReviewView[] = reviewPage.items.map((r) => ({

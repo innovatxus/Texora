@@ -1,7 +1,6 @@
 "use client";
 
 import { CURRENCY } from "@/config/locale";
-import NextLink from "next/link";
 import { useRef, useState } from "react";
 import { Badge } from "@/components/primitives";
 import { dollars, track } from "@/lib/analytics/events";
@@ -15,6 +14,7 @@ import { PriceDisplay } from "./PriceDisplay";
 import { ProductImage } from "./ProductImage";
 import { Rating } from "./Rating";
 import { WishlistButton } from "./WishlistButton";
+import { Link as NextLink, useT } from "@/i18n/client";
 
 const MAX_SWATCHES = 5;
 
@@ -42,6 +42,7 @@ export function ProductCard({
   listName = "Product list",
   className,
 }: ProductCardProps) {
+  const t = useT();
   const [colorIndex, setColorIndex] = useState(() =>
     Math.max(
       0,
@@ -57,7 +58,7 @@ export function ProductCard({
   if (!color) return null;
 
   const href = `/product/${product.slug}?color=${color.code}`;
-  const badge = primaryBadge(product.badges, product.price, product.compareAtPrice);
+  const badge = primaryBadge(product.badges, product.price, product.compareAtPrice, t);
   const slides = [color.image, ...(color.altImage ? [color.altImage] : [])];
   const extraColors = product.colors.length - MAX_SWATCHES;
 
@@ -103,7 +104,7 @@ export function ProductCard({
           ref={trackRef}
           onScroll={(e) => {
             const el = e.currentTarget;
-            setSlide(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+            setSlide(Math.round(Math.abs(el.scrollLeft) / Math.max(1, el.clientWidth)));
           }}
           className={cn(
             "relative flex aspect-3/4 snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overflow-y-hidden bg-surface-muted [&::-webkit-scrollbar]:hidden",
@@ -152,8 +153,8 @@ export function ProductCard({
         )}
 
         {badge && (
-          <Badge tone={badge.tone} className="pointer-events-none absolute top-2 left-2">
-            {badge.label}
+          <Badge tone={badge.tone} className="pointer-events-none absolute start-2 top-2">
+            {t(badge.label)}
           </Badge>
         )}
 
@@ -162,7 +163,7 @@ export function ProductCard({
           productName={product.name}
           color={color.code}
           price={product.price}
-          className="absolute top-2 right-2 z-10"
+          className="absolute end-2 top-2 z-10"
         />
 
         {quickAdd && color.sizes.length > 0 && (
@@ -173,7 +174,9 @@ export function ProductCard({
               "[@media(hover:hover)]:group-focus-within/card:block [@media(hover:hover)]:group-hover/card:block",
             )}
           >
-            <p className="text-label text-ink-soft">Quick add · {color.name}</p>
+            <p className="text-label text-ink-soft">
+              {t("Quick add · {name}", { name: color.name })}
+            </p>
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {color.sizes.map((s) => (
                 <li key={s.sku}>
@@ -181,7 +184,12 @@ export function ProductCard({
                     type="button"
                     disabled={!s.inStock}
                     onClick={() => onQuickAdd(s.size, s.sku)}
-                    aria-label={`Add ${product.name}, ${color.name}, size ${s.size} to bag${s.inStock ? "" : " (out of stock)"}`}
+                    aria-label={t("Add {name}, {name2}, size {size} to bag{value4}", {
+                      name: product.name,
+                      name2: color.name,
+                      size: s.size,
+                      value4: s.inStock ? "" : ` ${t("(out of stock)")}`,
+                    })}
                     className={cn(
                       "h-8 min-w-10 border px-2 text-xs tabular-nums transition-colors duration-fast",
                       s.inStock
@@ -199,7 +207,10 @@ export function ProductCard({
       </div>
 
       {product.colors.length > 1 && (
-        <ul aria-label={`Colours for ${product.name}`} className="mt-3 flex items-center gap-1.5">
+        <ul
+          aria-label={t("Colours for {name}", { name: product.name })}
+          className="mt-3 flex items-center gap-1.5"
+        >
           {product.colors.slice(0, MAX_SWATCHES).map((c, i) => (
             <li key={c.code}>
               <button
@@ -226,7 +237,7 @@ export function ProductCard({
               <NextLink
                 href={href}
                 className="text-xs text-ink-subtle hover:text-brand"
-                aria-label={`${extraColors} more colours`}
+                aria-label={t("{extraColors} more colours", { extraColors: extraColors })}
               >
                 +{extraColors}
               </NextLink>

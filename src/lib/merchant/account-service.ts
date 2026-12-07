@@ -32,6 +32,9 @@ import {
   releaseUsername,
   UsernameTakenError,
 } from "./repositories/merchants";
+import { localizePath, type Locale } from "@/i18n/config";
+import { getRequestLocale } from "@/i18n/request";
+import { emailTranslator } from "@/lib/email/locale";
 
 const USERNAME_TAKEN = "That username is taken";
 const EMAIL_TAKEN = "An account with this email already exists. Sign in to add a shop to it.";
@@ -72,6 +75,7 @@ async function attachMerchant(
         displayName: username,
         status: "onboarding",
         emailVerified: false,
+        locale: await getRequestLocale(),
         trustLevel: "standard",
         shopIds: [],
         notifications: { newOrders: true, productReviews: true },
@@ -106,15 +110,22 @@ async function attachMerchant(
 /** Sends (or re-sends) the verification link. Failures are logged; the merchant can resend. */
 export async function sendMerchantVerification(email: string, username: string): Promise<void> {
   try {
+    const locale = await getRequestLocale();
     const link = await getFirebaseAdmin().auth.generateEmailVerificationLink(email, {
-      url: siteUrl("/merchant"),
+      url: siteUrl(localizePath("/merchant", locale)),
     });
     const ours = siteUrl(
-      `/merchant/verify-email?oobCode=${encodeURIComponent(oobCodeFromLink(link))}`,
+      localizePath(
+        `/merchant/verify-email?oobCode=${encodeURIComponent(oobCodeFromLink(link))}`,
+        locale,
+      ),
     );
     await sendEmail({
       to: email,
-      subject: `Verify your email to open your ${brand.name} shop`,
+      locale,
+      subject: emailTranslator(locale)("Verify your email to open your {brand} shop", {
+        brand: brand.name,
+      }),
       template: createElement(MerchantVerifyEmail, { brandName: brand.name, username, link: ours }),
       kind: "merchant_verify_email",
     });
@@ -328,13 +339,20 @@ export async function requestMerchantPasswordReset(email: string, ip: string): P
   } catch {
     return;
   }
-  const link = await auth.generatePasswordResetLink(email, { url: siteUrl("/merchant/sign-in") });
+  const locale = await getRequestLocale();
+  const link = await auth.generatePasswordResetLink(email, {
+    url: siteUrl(localizePath("/merchant/sign-in", locale)),
+  });
   const ours = siteUrl(
-    `/merchant/reset-password?oobCode=${encodeURIComponent(oobCodeFromLink(link))}`,
+    localizePath(
+      `/merchant/reset-password?oobCode=${encodeURIComponent(oobCodeFromLink(link))}`,
+      locale,
+    ),
   );
   await sendEmail({
     to: email,
-    subject: `Reset your ${brand.name} merchant password`,
+    locale,
+    subject: emailTranslator(locale)("Reset your {brand} merchant password", { brand: brand.name }),
     template: createElement(MerchantPasswordResetEmail, { brandName: brand.name, link: ours }),
     kind: "merchant_password_reset",
   });
@@ -376,4 +394,13 @@ export async function resetMerchantPassword(oobCode: string, password: string): 
     action: "merchants.reset_password",
     target: { type: "user", id: user.uid },
   });
+}
+
+/** The merchant's portal language, for their emails. Best effort: never blocks signing in. */
+export async function rememberMerchantLocale(vendorId: string, locale: Locale): Promise<void> {
+  try {
+    await getFirebaseAdmin().db.collection("merchants").doc(vendorId).update({ locale });
+  } catch (error) {
+    logger.warn("merchant.locale_not_saved", { vendorId, error });
+  }
 }

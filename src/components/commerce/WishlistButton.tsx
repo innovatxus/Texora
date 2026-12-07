@@ -4,6 +4,7 @@ import { useState } from "react";
 import { HeartIcon } from "@/components/icons";
 import { cn } from "@/lib/utils/cn";
 import { useWishlistStore } from "@/stores/wishlist";
+import { useT } from "@/i18n/client";
 
 export interface WishlistButtonProps {
   productId: string;
@@ -23,6 +24,7 @@ export function WishlistButton({
   variant = "overlay",
   className,
 }: WishlistButtonProps) {
+  const t = useT();
   const saved = useWishlistStore((s) => s.items.some((i) => i.productId === productId));
   const toggle = useWishlistStore((s) => s.toggle);
   const [pulse, setPulse] = useState(false);
@@ -31,7 +33,11 @@ export function WishlistButton({
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={saved ? `Remove ${productName} from wishlist` : `Save ${productName} to wishlist`}
+      aria-label={
+        saved
+          ? t("Remove {productName} from wishlist", { productName: productName })
+          : t("Save {productName} to wishlist", { productName: productName })
+      }
       onClick={() => {
         const added = toggle({ productId, ...(color ? { color } : {}), priceAtAdd: price });
         setPulse(added);

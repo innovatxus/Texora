@@ -1,7 +1,6 @@
 "use client";
 
-import { LOCALE, cityLine, governorateName } from "@/config/locale";
-import NextLink from "next/link";
+import { cityLine, governorateName } from "@/config/locale";
 import { useId, useState } from "react";
 import { StoreIcon } from "@/components/icons";
 import { Button, Chip, Input, Link } from "@/components/primitives";
@@ -9,6 +8,7 @@ import { SERVICE_ORDER, STORE_SERVICES } from "@/config/store-services";
 import { directionsUrl, distanceMiles } from "@/lib/stores/hours";
 import type { Store } from "@/lib/validation";
 import { StoreOpenStatus } from "./StoreOpenStatus";
+import { Link as NextLink, useT } from "@/i18n/client";
 
 type Service = Store["services"][number];
 type Position = { lat: number; lng: number };
@@ -28,6 +28,7 @@ const matches = (store: Store, query: string) => {
  * button; nothing leaves the device).
  */
 export function StoreLocator({ stores }: { stores: Store[] }) {
+  const t = useT();
   const id = useId();
   const [query, setQuery] = useState("");
   const [services, setServices] = useState<Service[]>([]);
@@ -71,27 +72,27 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
         <Input
           id={`${id}-search`}
           type="search"
-          label="City or governorate"
+          label={t("City or governorate")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="sm:max-w-sm sm:flex-1"
         />
         <Button variant="secondary" onClick={locate} loading={locating === "pending"}>
-          Use my location
+          {t("Use my location")}
         </Button>
       </div>
       {locating === "denied" && (
         <p className="text-sm text-ink-soft">
-          Location access is turned off. Search by city or governorate instead.
+          {t("Location access is turned off. Search by city or governorate instead.")}
         </p>
       )}
       {locating === "unavailable" && (
         <p className="text-sm text-ink-soft">
-          We couldn&apos;t find your location. Search by city or governorate instead.
+          {t("We couldn't find your location. Search by city or governorate instead.")}
         </p>
       )}
 
-      <div role="group" aria-label="Filter by service" className="flex flex-wrap gap-2">
+      <div role="group" aria-label={t("Filter by service")} className="flex flex-wrap gap-2">
         {SERVICE_ORDER.map((service) => (
           <Chip
             key={service}
@@ -104,8 +105,14 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
 
       <p aria-live="polite" className="text-sm text-ink-soft">
         {results.length === 0
-          ? "No stores match. Try a different search or fewer filters."
-          : `${results.length} ${results.length === 1 ? "store" : "stores"}${position ? ", nearest first" : ""}`}
+          ? t("No stores match. Try a different search or fewer filters.")
+          : position
+            ? t.plural(
+                results.length,
+                "{count} store, nearest first",
+                "{count} stores, nearest first",
+              )
+            : t.plural(results.length, "{count} store", "{count} stores")}
       </p>
 
       <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -117,7 +124,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
               </h2>
               {miles !== null && (
                 <span className="shrink-0 text-sm text-ink-soft tabular-nums">
-                  {miles < 10 ? miles.toFixed(1) : Math.round(miles).toLocaleString(LOCALE)} mi
+                  {miles < 10 ? miles.toFixed(1) : t.number(Math.round(miles))} {t("mi")}
                 </span>
               )}
             </div>
@@ -128,18 +135,23 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
             </address>
             <StoreOpenStatus store={store} />
             <p className="text-sm text-ink-soft">
-              {store.services.map((s) => STORE_SERVICES[s].label).join(" · ")}
+              {store.services.map((s) => t(STORE_SERVICES[s].label)).join(" · ")}
             </p>
             <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-2 text-sm">
               <NextLink
                 href={`/stores/${store.slug}`}
                 className="font-medium underline underline-offset-4"
               >
-                Store details<span className="sr-only">: {store.name}</span>
+                {t("Store details")}
+                <span className="sr-only">: {store.name}</span>
               </NextLink>
               <Link href={`tel:${store.phone.replace(/[^\d+]/g, "")}`}>{store.phone}</Link>
               <Link href={directionsUrl(store)} target="_blank" rel="noopener noreferrer">
-                Directions<span className="sr-only"> to {store.name} (opens in a new tab)</span>
+                {t("Directions")}
+                <span className="sr-only">
+                  {" "}
+                  {t("to {name} (opens in a new tab)", { name: store.name })}
+                </span>
               </Link>
             </div>
           </li>

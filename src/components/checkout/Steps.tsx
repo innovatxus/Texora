@@ -5,12 +5,9 @@ import {
   CURRENCY,
   DELIVERY_ZONE_LABELS,
   deliveryZoneFor,
-  LOCALE,
   TIME_ZONE,
 } from "@/config/locale";
 import { zodResolver } from "@hookform/resolvers/zod";
-import NextLink from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -19,7 +16,6 @@ import { useBagPricing } from "@/components/bag/useBagPricing";
 import { TruckIcon } from "@/components/icons";
 import { Button, ButtonLink, Checkbox, Input, Link, Skeleton } from "@/components/primitives";
 import { estimateDelivery } from "@/lib/catalog/variant-selection";
-import { formatMoney } from "@/lib/format/money";
 import { saveAddressAction } from "@/lib/account/actions/account";
 import { dollars, track } from "@/lib/analytics/events";
 import { getCheckoutOptions, submitOrder } from "@/lib/orders/actions";
@@ -28,6 +24,7 @@ import { useBagStore } from "@/stores/bag";
 import { useCheckoutStore, type DeliveryChoice } from "@/stores/checkout";
 import { paymentLinkItem } from "@/lib/storage/items";
 import { AddressForm } from "./AddressForm";
+import { Link as NextLink, useRouter, useT } from "@/i18n/client";
 
 type CheckoutOptions = Extract<
   Awaited<ReturnType<typeof getCheckoutOptions>>,
@@ -49,12 +46,12 @@ function useCheckoutOptions(): CheckoutOptions | null {
   return options;
 }
 
-const dateFormat = new Intl.DateTimeFormat(LOCALE, {
+const dateFormat: Intl.DateTimeFormatOptions = {
   timeZone: TIME_ZONE,
   weekday: "short",
   month: "short",
   day: "numeric",
-});
+};
 
 // ------------------------------------------------------------------ contact
 
@@ -65,6 +62,7 @@ const contactSchema = z.object({
 
 /** Contact step: email (prefilled when signed in), marketing opt-in and a sign-in prompt for guests. */
 export function ContactStep() {
+  const t = useT();
   const router = useRouter();
   const options = useCheckoutOptions();
   const lines = useBagStore((s) => s.lines);
@@ -105,7 +103,7 @@ export function ContactStep() {
     <div className="grid gap-10 md:grid-cols-2">
       <section aria-labelledby="guest-title">
         <h2 id="guest-title" className="text-label">
-          {options?.signedIn ? "Your email" : "Continue as guest"}
+          {options?.signedIn ? t("Your email") : t("Continue as guest")}
         </h2>
         <form
           noValidate
@@ -117,33 +115,33 @@ export function ContactStep() {
         >
           <Input
             id="checkout-email"
-            label="Email"
+            label={t("Email")}
             type="email"
             autoComplete="email"
             required
-            hint="We'll send your order confirmation here."
+            hint={t("We'll send your order confirmation here.")}
             error={errors.email?.message}
             {...register("email")}
           />
           <Checkbox
-            label="Email me about new arrivals and offers"
+            label={t("Email me about new arrivals and offers")}
             {...register("marketingOptIn")}
           />
           <Button type="submit" size="lg">
-            Continue to shipping
+            {t("Continue to shipping")}
           </Button>
         </form>
       </section>
       {!options?.signedIn && (
         <section aria-labelledby="signin-title" className="bg-surface p-6">
           <h2 id="signin-title" className="text-label">
-            Have an account?
+            {t("Have an account?")}
           </h2>
           <p className="mt-3 text-sm text-ink-soft">
-            Sign in to check out faster, use saved addresses and earn rewards.
+            {t("Sign in to check out faster, use saved addresses and earn rewards.")}
           </p>
           <ButtonLink href="/auth/signin?next=/checkout" variant="secondary" className="mt-5">
-            Sign in
+            {t("Sign in")}
           </ButtonLink>
         </section>
       )}
@@ -159,6 +157,7 @@ export function ContactStep() {
  * form. Validated with the server's schema either way.
  */
 export function ShippingStep() {
+  const t = useT();
   const router = useRouter();
   const name = useId();
   const options = useCheckoutOptions();
@@ -181,7 +180,7 @@ export function ShippingStep() {
       key={pick?.id ?? "new"}
       section="shipping"
       defaultValues={pick ? pick.address : shippingAddress}
-      submitLabel="Continue to delivery"
+      submitLabel={t("Continue to delivery")}
       onSubmit={async (address) => {
         if (options.signedIn && saveNew && !pick) {
           // Saving is a convenience: checkout continues even if it fails.
@@ -192,7 +191,7 @@ export function ShippingStep() {
     >
       {options.signedIn && !pick && (
         <Checkbox
-          label="Save this address to my account"
+          label={t("Save this address to my account")}
           checked={saveNew}
           onChange={(e) => setSaveNew(e.target.checked)}
         />
@@ -206,7 +205,7 @@ export function ShippingStep() {
   return (
     <div className="flex flex-col gap-8">
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-label">Ship to</legend>
+        <legend className="mb-2 text-label">{t("Ship to")}</legend>
         {saved.map((a) => (
           <label
             key={a.id}
@@ -226,7 +225,7 @@ export function ShippingStep() {
             <span>
               <span className="font-medium">
                 {a.label ?? `${a.address.firstName} ${a.address.lastName}`}
-                {a.isDefaultShipping ? " · Default" : ""}
+                {a.isDefaultShipping ? t(" · Default") : ""}
               </span>
               <span className="block text-ink-soft">
                 {a.address.line1}
@@ -249,18 +248,18 @@ export function ShippingStep() {
             onChange={() => setChoice("new")}
             className="size-5 accent-ink"
           />
-          <span className="font-medium">Use a new address</span>
+          <span className="font-medium">{t("Use a new address")}</span>
         </label>
       </fieldset>
       {pick && phone ? (
         <Button size="lg" className="self-start" onClick={() => go({ ...pick.address, phone })}>
-          Continue to delivery
+          {t("Continue to delivery")}
         </Button>
       ) : (
         <>
           {pick && (
             <p className="text-sm text-ink-soft">
-              Add a phone number for delivery updates, then continue.
+              {t("Add a phone number for delivery updates, then continue.")}
             </p>
           )}
           {form}
@@ -274,6 +273,7 @@ export function ShippingStep() {
 
 /** Delivery step: standard or express, with arrival dates and prices. */
 export function DeliveryStep() {
+  const t = useT();
   const router = useRouter();
   const name = useId();
   const options = useCheckoutOptions();
@@ -293,8 +293,8 @@ export function DeliveryStep() {
   const window = (method: "standard" | "express") => {
     const { from, to } = estimateDelivery(method, now, zone);
     return from.toDateString() === to.toDateString()
-      ? dateFormat.format(from)
-      : `${dateFormat.format(from)} – ${dateFormat.format(to)}`;
+      ? t.date(from, dateFormat)
+      : `${t.date(from, dateFormat)} – ${t.date(to, dateFormat)}`;
   };
 
   const option = (
@@ -338,27 +338,28 @@ export function DeliveryStep() {
       className="flex flex-col gap-4"
     >
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-label">Delivery method</legend>
+        <legend className="mb-2 text-label">{t("Delivery method")}</legend>
         <p className="-mt-1 mb-1 text-sm text-ink-soft">
-          Prices for {DELIVERY_ZONE_LABELS[zone]}. Couriers deliver Saturday to Thursday.
+          {t("Prices for")} {t(DELIVERY_ZONE_LABELS[zone])}
+          {t(". Couriers deliver Saturday to Thursday.")}
         </p>
         {option(
           "standard",
           "Standard",
           `Arrives ${window("standard")}`,
-          freeStandard ? "Free" : formatMoney(rates.standard),
+          freeStandard ? "Free" : t.money(rates.standard),
           <TruckIcon />,
         )}
         {option(
           "express",
           "Express",
           `Arrives ${window("express")}`,
-          formatMoney(rates.express),
+          t.money(rates.express),
           <TruckIcon />,
         )}
       </fieldset>
       <Button type="submit" size="lg" className="mt-4 self-start">
-        Continue to payment
+        {t("Continue to payment")}
       </Button>
     </form>
   );
@@ -368,6 +369,7 @@ export function DeliveryStep() {
 
 /** Payment step: method, gift card and rewards, and billing address. */
 export function PaymentStep() {
+  const t = useT();
   const router = useRouter();
   const name = useId();
   const options = useCheckoutOptions();
@@ -390,14 +392,20 @@ export function PaymentStep() {
   if (!options) return <Skeleton className="h-64" />;
   const methods = [
     ...(options.cardPayments
-      ? [{ value: "card" as const, title: "Credit or debit card", detail: "Secure card payment." }]
+      ? [
+          {
+            value: "card" as const,
+            title: t("Credit or debit card"),
+            detail: t("Secure card payment."),
+          },
+        ]
       : []),
     ...(options.cashOnDelivery
       ? [
           {
             value: "cod" as const,
-            title: "Pay on delivery",
-            detail: "Pay by card or cash when your order arrives.",
+            title: t("Pay on delivery"),
+            detail: t("Pay by card or cash when your order arrives."),
           },
         ]
       : []),
@@ -406,7 +414,7 @@ export function PaymentStep() {
 
   const next = (billing: typeof billingAddress) => {
     if (!chosen) {
-      setError("Choose a payment method");
+      setError(t("Choose a payment method"));
       return;
     }
     track({
@@ -424,9 +432,9 @@ export function PaymentStep() {
   return (
     <div className="flex flex-col gap-10">
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-label">Payment method</legend>
+        <legend className="mb-2 text-label">{t("Payment method")}</legend>
         {methods.length === 0 && (
-          <p className="text-sm text-sale">No payment methods are available right now.</p>
+          <p className="text-sm text-sale">{t("No payment methods are available right now.")}</p>
         )}
         {methods.map((m) => (
           <label
@@ -444,21 +452,21 @@ export function PaymentStep() {
               className="mt-1 size-5 shrink-0 cursor-pointer appearance-none rounded-full border border-ink-subtle checked:border-[6px] checked:border-ink"
             />
             <span className="flex flex-col gap-1 text-sm">
-              <span className="font-medium">{m.title}</span>
+              <span className="font-medium">{t(m.title)}</span>
               <span className="text-ink-soft">{m.detail}</span>
             </span>
           </label>
         ))}
         {chosen === "card" && (
           <p className="text-sm text-ink-soft">
-            You&apos;ll enter your card details securely on the next step.
+            {t("You'll enter your card details securely on the next step.")}
           </p>
         )}
       </fieldset>
 
       <section aria-labelledby="redeem-title">
         <h2 id="redeem-title" className="text-label">
-          Gift card and rewards
+          {t("Gift card and rewards")}
         </h2>
         <div className="mt-4">
           <Redemptions bag={bag} />
@@ -467,10 +475,10 @@ export function PaymentStep() {
 
       <section aria-labelledby="billing-title" className="flex flex-col gap-5">
         <h2 id="billing-title" className="text-label">
-          Billing address
+          {t("Billing address")}
         </h2>
         <Checkbox
-          label="Same as shipping address"
+          label={t("Same as shipping address")}
           checked={sameAsShipping}
           onChange={(e) => setSameAsShipping(e.target.checked)}
         />
@@ -481,13 +489,13 @@ export function PaymentStep() {
         )}
         {sameAsShipping && shippingAddress ? (
           <Button size="lg" className="self-start" onClick={() => next(shippingAddress)}>
-            Review order
+            {t("Review order")}
           </Button>
         ) : (
           <AddressForm
             section="billing"
             defaultValues={billingAddress}
-            submitLabel="Review order"
+            submitLabel={t("Review order")}
             onSubmit={(address) => next(address)}
           />
         )}
@@ -515,12 +523,13 @@ function AddressBlock({
   };
   editHref: string;
 }) {
+  const t = useT();
   return (
     <div className="text-sm">
       <div className="flex items-baseline justify-between">
         <h3 className="text-label">{title}</h3>
         <Link href={editHref} className="text-xs">
-          Edit
+          {t("Edit")}
         </Link>
       </div>
       <address className="mt-2 text-ink-soft not-italic">
@@ -542,6 +551,7 @@ function AddressBlock({
 
 /** Review step: summary of every choice and the Place order button. */
 export function ReviewStep() {
+  const t = useT();
   const router = useRouter();
   const checkout = useCheckoutStore();
   const lines = useBagStore((s) => s.lines);
@@ -593,37 +603,43 @@ export function ReviewStep() {
       <div className="grid gap-8 sm:grid-cols-2">
         <div className="text-sm">
           <div className="flex items-baseline justify-between">
-            <h3 className="text-label">Contact</h3>
+            <h3 className="text-label">{t("Contact")}</h3>
             <Link href="/checkout" className="text-xs">
-              Edit
+              {t("Edit")}
             </Link>
           </div>
           <p className="mt-2 text-ink-soft">{email}</p>
         </div>
         <div className="text-sm">
           <div className="flex items-baseline justify-between">
-            <h3 className="text-label">Delivery</h3>
+            <h3 className="text-label">{t("Delivery")}</h3>
             <Link href="/checkout/delivery" className="text-xs">
-              Edit
+              {t("Edit")}
             </Link>
           </div>
           <p className="mt-2 text-ink-soft">
-            {delivery?.method === "express" ? "Express delivery" : "Standard delivery"}
+            {delivery?.method === "express" ? t("Express delivery") : t("Standard delivery")}
           </p>
         </div>
         {shippingAddress && (
-          <AddressBlock title="Ship to" address={shippingAddress} editHref="/checkout/shipping" />
+          <AddressBlock
+            title={t("Ship to")}
+            address={shippingAddress}
+            editHref="/checkout/shipping"
+          />
         )}
-        {billing && <AddressBlock title="Billing" address={billing} editHref="/checkout/payment" />}
+        {billing && (
+          <AddressBlock title={t("Billing")} address={billing} editHref="/checkout/payment" />
+        )}
         <div className="text-sm">
           <div className="flex items-baseline justify-between">
-            <h3 className="text-label">Payment</h3>
+            <h3 className="text-label">{t("Payment")}</h3>
             <Link href="/checkout/payment" className="text-xs">
-              Edit
+              {t("Edit")}
             </Link>
           </div>
           <p className="mt-2 text-ink-soft">
-            {paymentMethod === "card" ? "Credit or debit card" : "Pay on delivery"}
+            {paymentMethod === "card" ? t("Credit or debit card") : t("Pay on delivery")}
           </p>
         </div>
       </div>
@@ -633,7 +649,7 @@ export function ReviewStep() {
           {error.message}{" "}
           {error.reviewBag && (
             <NextLink href="/bag" className="text-ink underline underline-offset-4">
-              Review your bag
+              {t("Review your bag")}
             </NextLink>
           )}
         </div>
@@ -641,11 +657,12 @@ export function ReviewStep() {
 
       <div className="flex flex-col gap-3">
         <Button size="lg" onClick={place} loading={state === "placing"} className="self-start">
-          Place order
+          {t("Place order")}
         </Button>
         <p className="text-xs text-ink-subtle">
-          By placing your order you agree to our <Link href="/help/terms">terms of sale</Link> and{" "}
-          <Link href="/help/privacy">privacy policy</Link>.
+          {t("By placing your order you agree to our")}{" "}
+          <Link href="/help/terms">{t("terms of sale")}</Link> {t("and")}{" "}
+          <Link href="/help/privacy">{t("privacy policy")}</Link>.
         </p>
       </div>
     </div>

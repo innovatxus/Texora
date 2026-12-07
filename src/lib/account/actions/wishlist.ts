@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { runAction } from "@/lib/actions/run-action";
 import { getListingIndex } from "@/lib/catalog/queries";
+import { getRequestLocale } from "@/i18n/request";
 
 /**
  * Current card data for saved products, in the order given. Public: guests'
@@ -14,7 +15,7 @@ export async function getWishlistProducts(input: unknown) {
     schema: z.object({ ids: z.array(z.string().min(1).max(128)).max(200) }),
     access: { public: true },
     handler: async ({ ids }) => {
-      const index = await getListingIndex();
+      const index = await getListingIndex(await getRequestLocale());
       const byId = new Map(index.map((p) => [p.id, p]));
       return { products: ids.flatMap((id) => byId.get(id) ?? []) };
     },

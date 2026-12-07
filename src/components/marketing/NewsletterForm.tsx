@@ -5,6 +5,7 @@ import { CheckIcon } from "@/components/icons";
 import { Button, Checkbox, Input } from "@/components/primitives";
 import { subscribe } from "@/lib/marketing/actions";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 interface NewsletterFormProps {
   source: "footer" | "modal";
@@ -21,6 +22,7 @@ export function NewsletterForm({
   onSubscribed,
   className,
 }: NewsletterFormProps) {
+  const t = useT();
   const id = useId();
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
@@ -56,7 +58,7 @@ export function NewsletterForm({
           className,
         )}
       >
-        <CheckIcon /> Thank you. Look out for our next letter.
+        <CheckIcon /> {t("Thank you. Look out for our next letter.")}
       </p>
     );
   }
@@ -68,11 +70,11 @@ export function NewsletterForm({
       <div className="flex items-start gap-2">
         <Input
           id={`${id}-email`}
-          label="Email address"
+          label={t("Email address")}
           hideLabel
           type="email"
           autoComplete="email"
-          placeholder="Your email address"
+          placeholder={t("Your email address")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           error={errors.email || undefined}
@@ -87,12 +89,12 @@ export function NewsletterForm({
           loading={status === "pending"}
           variant={inverse ? "inverse" : "primary"}
         >
-          Sign up
+          {t("Sign up")}
         </Button>
       </div>
       <Checkbox
         id={`${id}-consent`}
-        label="Yes, email me about new arrivals, offers and events. Unsubscribe anytime."
+        label={t("Yes, email me about new arrivals, offers and events. Unsubscribe anytime.")}
         checked={consent}
         onChange={(e) => setConsent(e.target.checked)}
         error={errors.consent || undefined}

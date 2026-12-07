@@ -8,6 +8,16 @@ import {
   type ProductAnalysis,
 } from "./product-analysis";
 import {
+  buildTextsMessages,
+  buildTranslationMessages,
+  parseTexts,
+  parseTranslation,
+  TEXTS_SCHEMA,
+  TRANSLATION_SCHEMA,
+  type ProductTextArabic,
+  type ProductTextSource,
+} from "./product-translation";
+import {
   buildKeywordMessages,
   buildMessages,
   buildSeoMessages,
@@ -119,6 +129,37 @@ export async function generateProductKeywords(
   const keywords = parseKeywords(raw);
   if (keywords.length === 0) throw new ActionError("conflict", NOTHING_GOOD);
   return keywords;
+}
+
+/** The product's text in Egyptian Arabic, for Arabic shoppers. */
+export async function translateProductToArabic(
+  source: ProductTextSource,
+  timeoutMs = 40_000,
+): Promise<ProductTextArabic> {
+  const raw = await chatJson(buildTranslationMessages(source), {
+    model: textModel(),
+    schema: TRANSLATION_SCHEMA,
+    timeoutMs,
+    maxTokens: 2000,
+  });
+  const arabic = parseTranslation(raw, source);
+  if (!arabic)
+    throw new ActionError("conflict", "The AI couldn't translate this product. Try again.");
+  return arabic;
+}
+
+/** Short site texts (banners, names, labels) in Egyptian Arabic, English → Arabic. */
+export async function translateTextsToArabic(
+  texts: readonly string[],
+): Promise<Record<string, string>> {
+  if (texts.length === 0) return {};
+  const raw = await chatJson(buildTextsMessages(texts), {
+    model: textModel(),
+    schema: TEXTS_SCHEMA,
+    timeoutMs: 60_000,
+    maxTokens: 4000,
+  });
+  return parseTexts(raw, texts);
 }
 
 /** A search title, description and keywords for the product, from its details and photos. */

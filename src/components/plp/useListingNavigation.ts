@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toSearchParams, type ListingFilters, type SortKey } from "@/lib/catalog/listing";
+import { useRouter } from "@/i18n/client";
 
 /**
  * Pushes a new filter/sort state into the URL (shareable, back-button safe)

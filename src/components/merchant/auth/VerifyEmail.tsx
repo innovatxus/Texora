@@ -7,6 +7,7 @@ import {
   verifyMerchantEmailAction,
 } from "@/lib/merchant/actions/account";
 import { MERCHANT_LIMITS } from "@/config/merchant";
+import { useT } from "@/i18n/client";
 
 type State = "working" | "verified" | "invalid" | "error";
 
@@ -16,6 +17,7 @@ type State = "working" | "verified" | "invalid" | "error";
  * never use up the one-time code.
  */
 export function VerifyEmailRunner({ oobCode, signedIn }: { oobCode: string; signedIn: boolean }) {
+  const t = useT();
   const [state, setState] = useState<State>("working");
   const started = useRef(false);
 
@@ -30,16 +32,16 @@ export function VerifyEmailRunner({ oobCode, signedIn }: { oobCode: string; sign
   if (state === "working") {
     return (
       <p role="status" className="flex items-center gap-3">
-        <Spinner /> Verifying your email…
+        <Spinner /> {t("Verifying your email…")}
       </p>
     );
   }
   if (state === "verified") {
     return (
       <div role="status" className="flex flex-col items-start gap-6">
-        <p className="text-lg">Email verified. You can now submit your shop.</p>
+        <p className="text-lg">{t("Email verified. You can now submit your shop.")}</p>
         <ButtonLink href={signedIn ? "/merchant" : "/merchant/sign-in"} size="lg">
-          {signedIn ? "Go to your dashboard" : "Sign in"}
+          {signedIn ? t("Go to your dashboard") : t("Sign in")}
         </ButtonLink>
       </div>
     );
@@ -48,14 +50,14 @@ export function VerifyEmailRunner({ oobCode, signedIn }: { oobCode: string; sign
     <div role="alert" className="flex flex-col items-start gap-6">
       <p className="text-lg">
         {state === "invalid"
-          ? "That link has expired or was already used. Send a new one from your dashboard."
-          : "Something went wrong on our side. Try opening the link again."}
+          ? t("That link has expired or was already used. Send a new one from your dashboard.")
+          : t("Something went wrong on our side. Try opening the link again.")}
       </p>
       {signedIn ? (
         <ResendVerificationButton />
       ) : (
         <ButtonLink href="/merchant/sign-in" size="lg">
-          Sign in
+          {t("Sign in")}
         </ButtonLink>
       )}
     </div>
@@ -64,6 +66,7 @@ export function VerifyEmailRunner({ oobCode, signedIn }: { oobCode: string; sign
 
 /** "Resend link" with the 60-second cooldown shown as a countdown. */
 export function ResendVerificationButton() {
+  const t = useT();
   const [cooldown, setCooldown] = useState(0);
   const [message, setMessage] = useState<{ tone: "status" | "alert"; text: string } | null>(null);
   const [pending, setPending] = useState(false);
@@ -80,7 +83,7 @@ export function ResendVerificationButton() {
     setPending(false);
     if (result.ok) {
       setCooldown(MERCHANT_LIMITS.timing.verifyResendCooldownSeconds);
-      setMessage({ tone: "status", text: "Sent. Check your inbox." });
+      setMessage({ tone: "status", text: t("Sent. Check your inbox.") });
     } else {
       setMessage({ tone: "alert", text: result.error.message });
     }
@@ -94,7 +97,11 @@ export function ResendVerificationButton() {
         disabled={pending || cooldown > 0}
         className="min-h-11 text-sm font-medium underline underline-offset-4 disabled:text-ink-subtle disabled:no-underline"
       >
-        {cooldown > 0 ? `Resend in ${cooldown}s` : pending ? "Sending…" : "Resend link"}
+        {cooldown > 0
+          ? t("Resend in {cooldown}s", { cooldown: cooldown })
+          : pending
+            ? t("Sending…")
+            : t("Resend link")}
       </button>
       <p role={message?.tone ?? "status"} className="text-sm">
         {message?.text}

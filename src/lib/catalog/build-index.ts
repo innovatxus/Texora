@@ -73,6 +73,7 @@ export function buildListingProducts(
       inStockOnline: sizesInStock.length > 0,
       storesInStock,
       ...(p.shop ? { shop: { id: p.shop.id, slug: p.shop.slug, name: p.shop.name } } : {}),
+      ...(p.i18n?.ar ? { ar: { name: p.i18n.ar.name, colors: p.i18n.ar.colors } } : {}),
     };
   });
 }

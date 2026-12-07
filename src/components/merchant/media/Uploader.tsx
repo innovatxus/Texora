@@ -8,6 +8,7 @@ import type { CropRect } from "@/lib/merchant/media/rules";
 import { cn } from "@/lib/utils/cn";
 import { useUploadStore } from "@/stores/uploads";
 import { ImageCropper } from "./ImageCropper";
+import { useT } from "@/i18n/client";
 
 interface PendingCrop {
   file: File;
@@ -45,6 +46,7 @@ export function Uploader({
   /** Id for the file input, so a label elsewhere (a photo card) can open the picker. */
   inputId?: string;
 }) {
+  const t = useT();
   const generatedId = useId();
   const inputId = givenInputId ?? generatedId;
   const errorId = useId();
@@ -105,12 +107,12 @@ export function Uploader({
         )}
       >
         <p>
-          Drag {multiple ? "files" : "a file"} here or{" "}
+          {multiple ? t("Drag files here or") : t("Drag a file here or")}{" "}
           <label
             htmlFor={inputId}
             className="cursor-pointer font-medium underline underline-offset-4"
           >
-            choose {multiple ? "files" : "a file"}
+            {multiple ? t("choose files") : t("choose a file")}
           </label>
           .
         </p>
@@ -121,7 +123,7 @@ export function Uploader({
             onClick={() => cameraRef.current?.click()}
             className="min-h-11 px-3 font-medium underline underline-offset-4 md:hidden"
           >
-            Take a photo
+            {t("Take a photo")}
           </button>
         )}
         <input
@@ -166,7 +168,7 @@ export function Uploader({
           width={pending.width}
           height={pending.height}
           aspect={aspect}
-          title={cropTitle ?? "Crop your image"}
+          title={cropTitle ?? t("Crop your image")}
           onConfirm={(crop) => {
             add(pending.file, crop);
             closeCropper();

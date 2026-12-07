@@ -234,7 +234,7 @@ export const SIZE_RUNS: Readonly<Record<SizeType, readonly SizeRun[]>> = {
 
 /** Commission and fee summary shown on the landing page and in the terms. */
 export const MERCHANT_FEES = {
-  commissionPercent: 15,
+  commissionPercent: 5,
   monthlyFee: 0,
   listingFee: 0,
 } as const;

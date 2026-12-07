@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from "react";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 interface RadioGroupShellProps {
   legend: string;
@@ -31,7 +32,7 @@ function RadioGroupShell({
       <fieldset className="min-w-0" aria-describedby={error ? errorId : undefined}>
         <legend className="mb-3 text-sm">
           <span className="font-medium">{legend}</span>
-          {value && <span className="ml-2 text-ink-soft">{value}</span>}
+          {value && <span className="ms-2 text-ink-soft">{value}</span>}
         </legend>
         {children}
         {error && (
@@ -40,7 +41,7 @@ function RadioGroupShell({
           </p>
         )}
       </fieldset>
-      {action && <div className="absolute top-0 right-0">{action}</div>}
+      {action && <div className="absolute end-0 top-0">{action}</div>}
     </div>
   );
 }
@@ -63,12 +64,13 @@ export function SwatchPicker({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const t = useT();
   const selected = options.find((o) => o.value === value);
   return (
-    <RadioGroupShell legend="Colour" value={selected?.label}>
+    <RadioGroupShell legend={t("Colour")} value={t(selected?.label)}>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <label key={o.value} className="cursor-pointer" title={o.label}>
+          <label key={o.value} className="cursor-pointer" title={t(o.label)}>
             <input
               type="radio"
               name={name}
@@ -77,7 +79,7 @@ export function SwatchPicker({
               onChange={() => onChange(o.value)}
               className="peer sr-only"
             />
-            <span className="sr-only">{o.label}</span>
+            <span className="sr-only">{t(o.label)}</span>
             <span
               aria-hidden
               className={cn(
@@ -119,9 +121,10 @@ export function FitTabs({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const t = useT();
   if (fits.length < 2) return null;
   return (
-    <RadioGroupShell legend="Fit">
+    <RadioGroupShell legend={t("Fit")}>
       <div className="inline-flex border border-ink-subtle">
         {fits.map((fit) => (
           <label key={fit} className="cursor-pointer">
@@ -140,7 +143,7 @@ export function FitTabs({
                 fit === value ? "bg-ink text-surface" : "text-ink hover:bg-surface-muted",
               )}
             >
-              {FIT_LABELS[fit] ?? fit}
+              {t(FIT_LABELS[fit]) ?? fit}
             </span>
           </label>
         ))}
@@ -170,9 +173,15 @@ export function SizePicker({
   error?: string | undefined;
   action?: ReactNode;
 }) {
+  const t = useT();
   const wide = options.some((o) => o.size.includes("x"));
   return (
-    <RadioGroupShell legend="Size" value={value?.replace("x", " × ")} action={action} error={error}>
+    <RadioGroupShell
+      legend={t("Size")}
+      value={value?.replace("x", " × ")}
+      action={action}
+      error={error}
+    >
       <div
         className={cn(
           "grid gap-2",
@@ -202,7 +211,7 @@ export function SizePicker({
               )}
             >
               {o.size.replace("x", " × ")}
-              {!o.inStock && <span className="sr-only"> (out of stock, notify me)</span>}
+              {!o.inStock && <span className="sr-only"> {t("(out of stock, notify me)")}</span>}
             </span>
           </label>
         ))}
@@ -225,6 +234,7 @@ export function QuantityStepper({
   max?: number;
   label?: string;
 }) {
+  const t = useT();
   const id = useId();
   return (
     <div className="inline-flex flex-col gap-2">
@@ -234,7 +244,7 @@ export function QuantityStepper({
       <div className="inline-flex h-12 items-center border border-ink-subtle">
         <button
           type="button"
-          aria-label="Decrease quantity"
+          aria-label={t("Decrease quantity")}
           disabled={value <= min}
           onClick={() => onChange(Math.max(min, value - 1))}
           className="flex size-12 items-center justify-center disabled:text-ink-subtle"
@@ -253,7 +263,7 @@ export function QuantityStepper({
         />
         <button
           type="button"
-          aria-label="Increase quantity"
+          aria-label={t("Increase quantity")}
           disabled={value >= max}
           onClick={() => onChange(Math.min(max, value + 1))}
           className="flex size-12 items-center justify-center disabled:text-ink-subtle"

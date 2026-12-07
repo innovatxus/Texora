@@ -1,10 +1,10 @@
 "use client";
 
-import NextLink from "next/link";
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 import { Button } from "@/components/primitives";
 import type { ActionResult } from "@/lib/actions/run-action";
 import { formatTime } from "@/lib/stores/hours";
+import { Link as NextLink, useT } from "@/i18n/client";
 
 /** Whether a form is part of onboarding (save and continue) or shop settings (save in place). */
 export type FormMode = "onboarding" | "settings";
@@ -56,6 +56,7 @@ export function StepFooter({
   savedTime: string | null;
   submitLabel?: string;
 }) {
+  const t = useT();
   return (
     <div className="sticky bottom-16 z-10 -mx-4 flex flex-wrap items-center justify-between gap-4 border-t border-line bg-canvas/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:bottom-0">
       <div className="flex items-center gap-4">
@@ -64,15 +65,15 @@ export function StepFooter({
             href={backHref}
             className="min-h-11 content-center underline underline-offset-4"
           >
-            Back
+            {t("Back")}
           </NextLink>
         )}
         <p role="status" className="text-sm text-ink-soft">
-          {savedTime ? `Saved ${savedTime}` : ""}
+          {savedTime ? t("Saved {savedTime}", { savedTime: savedTime }) : ""}
         </p>
       </div>
       <Button type="submit" loading={pending}>
-        {submitLabel ?? (mode === "onboarding" ? "Save and continue" : "Save changes")}
+        {submitLabel ?? (mode === "onboarding" ? t("Save and continue") : t("Save changes"))}
       </Button>
     </div>
   );

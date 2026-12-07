@@ -5,11 +5,13 @@ import { CheckIcon } from "@/components/icons";
 import { Button, Input, Select, Textarea } from "@/components/primitives";
 import { CONTACT_TOPICS } from "@/config/help";
 import { submitContactRequest } from "@/lib/help/actions";
+import { useT } from "@/i18n/client";
 
 type Field = "name" | "email" | "topic" | "orderNumber" | "message";
 
 /** Customer care form; confirms with a reference number once sent. */
 export function ContactForm() {
+  const t = useT();
   const id = useId();
   const [values, setValues] = useState<Record<Field, string>>({
     name: "",
@@ -48,11 +50,11 @@ export function ContactForm() {
     return (
       <div role="status" className="bg-surface p-6">
         <p className="flex items-center gap-2 font-medium">
-          <CheckIcon /> Thanks, we&apos;ve got your message
+          <CheckIcon /> {t("Thanks, we've got your message")}
         </p>
         <p className="mt-2 text-sm text-ink-soft">
-          We reply within one business day to {values.email}. Your reference is{" "}
-          <strong className="text-ink">{state.reference}</strong>.
+          {t("We reply within one business day to")} {values.email}
+          {t(". Your reference is")} <strong className="text-ink">{state.reference}</strong>.
         </p>
       </div>
     );
@@ -62,7 +64,7 @@ export function ContactForm() {
     <form onSubmit={onSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
       <Input
         id={`${id}-name`}
-        label="Name"
+        label={t("Name")}
         required
         autoComplete="name"
         value={values.name}
@@ -71,7 +73,7 @@ export function ContactForm() {
       />
       <Input
         id={`${id}-email`}
-        label="Email"
+        label={t("Email")}
         type="email"
         required
         autoComplete="email"
@@ -81,9 +83,9 @@ export function ContactForm() {
       />
       <Select
         id={`${id}-topic`}
-        label="What's it about?"
+        label={t("What's it about?")}
         required
-        placeholder="Choose a topic"
+        placeholder={t("Choose a topic")}
         options={CONTACT_TOPICS}
         value={values.topic}
         onChange={(e) => set("topic")(e.target.value)}
@@ -91,8 +93,8 @@ export function ContactForm() {
       />
       <Input
         id={`${id}-order`}
-        label="Order number (optional)"
-        placeholder="TX-100482"
+        label={t("Order number (optional)")}
+        placeholder={t("TX-100482")}
         autoComplete="off"
         value={values.orderNumber}
         onChange={(e) => set("orderNumber")(e.target.value)}
@@ -100,7 +102,7 @@ export function ContactForm() {
       />
       <Textarea
         id={`${id}-message`}
-        label="Message"
+        label={t("Message")}
         required
         maxLength={2000}
         showCount
@@ -115,7 +117,7 @@ export function ContactForm() {
         </p>
       )}
       <Button type="submit" size="lg" loading={state === "pending"} className="self-start">
-        Send message
+        {t("Send message")}
       </Button>
     </form>
   );

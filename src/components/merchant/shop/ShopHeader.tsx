@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { MerchantImage } from "@/lib/validation/merchant";
+import { getT } from "@/i18n/server";
 
 export interface ShopHeaderData {
   name: string;
@@ -13,7 +14,7 @@ export interface ShopHeaderData {
  * the same frame. Used by `/shops/[slug]` and by the merchant's review-step
  * preview, so the preview is exactly the real thing.
  */
-export function ShopHeader({
+export async function ShopHeader({
   shop,
   headingLevel = 1,
   priority = false,
@@ -22,6 +23,7 @@ export function ShopHeader({
   headingLevel?: 1 | 2;
   priority?: boolean;
 }) {
+  const t = await getT();
   const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
     <header className="flex flex-col">
@@ -31,7 +33,7 @@ export function ShopHeader({
             <div className="relative size-20 shrink-0 overflow-hidden border-2 border-surface bg-surface sm:size-28">
               <Image
                 src={shop.logo.url}
-                alt={`${shop.name} logo`}
+                alt={t("{name} logo", { name: shop.name })}
                 fill
                 sizes="112px"
                 className="object-cover"

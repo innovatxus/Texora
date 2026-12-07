@@ -1,3 +1,5 @@
+import { Tx } from "@/i18n/client";
+
 /**
  * Error summary shown after a failed submit: a boxed alert that stays in view
  * (floating at the side of the screen on wide screens, pinned to the top of
@@ -15,7 +17,7 @@ export function ErrorSummary({
   return (
     <div
       role="alert"
-      className="shadow-lg sticky top-2 z-30 border-2 border-sale bg-surface p-4 text-sm lg:fixed lg:top-24 lg:right-6 lg:w-80"
+      className="shadow-lg sticky top-2 z-30 border-2 border-sale bg-surface p-4 text-sm lg:fixed lg:end-6 lg:top-24 lg:w-80"
     >
       <p className="flex items-center gap-2 font-medium text-sale">
         <span
@@ -24,13 +26,13 @@ export function ErrorSummary({
         >
           !
         </span>
-        {title}
+        <Tx>{title}</Tx>
       </p>
-      <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
+      <ul className="mt-2 flex list-disc flex-col gap-1 ps-5">
         {errors.map((e) => (
           <li key={e.fieldId}>
             <a href={`#${e.fieldId}`} className="underline underline-offset-4">
-              {e.message}
+              <Tx>{e.message}</Tx>
             </a>
           </li>
         ))}
@@ -52,7 +54,7 @@ export function FormMessage({
       role={tone === "error" ? "alert" : "status"}
       className={tone === "error" ? "text-sm text-sale" : "text-sm text-success"}
     >
-      {children}
+      <Tx>{children}</Tx>
     </p>
   );
 }

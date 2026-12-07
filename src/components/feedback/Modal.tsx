@@ -5,6 +5,7 @@ import { useRef, type ReactNode } from "react";
 import { CloseIcon } from "@/components/icons";
 import { IconButton } from "@/components/primitives";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 export interface ModalProps {
   open: boolean;
@@ -30,6 +31,7 @@ export function Modal({
   size = "md",
   className,
 }: ModalProps) {
+  const t = useT();
   const large = size === "lg";
   const returnFocus = useRef<HTMLElement | null>(null);
   return (
@@ -60,7 +62,11 @@ export function Modal({
           {aside && <div className={large ? "block" : "hidden md:block"}>{aside}</div>}
           <div className={cn("relative p-6 md:p-10", large && "md:self-center lg:p-14")}>
             <Dialog.Close asChild>
-              <IconButton label="Close" icon={<CloseIcon />} className="absolute end-2 top-2" />
+              <IconButton
+                label={t("Close")}
+                icon={<CloseIcon />}
+                className="absolute end-2 top-2"
+              />
             </Dialog.Close>
             <Dialog.Title
               className={cn("pe-8 font-display text-3xl", large && "md:text-4xl lg:text-5xl")}

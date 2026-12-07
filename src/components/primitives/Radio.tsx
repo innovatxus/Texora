@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { describedBy, FieldError, FieldHint, useFieldIds } from "./Field";
+import { Tx } from "@/i18n/client";
 
 export interface RadioProps extends Omit<ComponentProps<"input">, "type"> {
   label: ReactNode;
@@ -36,7 +37,7 @@ export function Radio({ id, label, hint, disabled, className, ...props }: RadioP
             disabled ? "cursor-not-allowed text-ink-subtle" : "cursor-pointer text-ink",
           )}
         >
-          {label}
+          <Tx>{label}</Tx>
         </label>
         {hint && <FieldHint id={ids.hint}>{hint}</FieldHint>}
       </span>
@@ -83,7 +84,7 @@ export function RadioGroup({
       <legend className={cn("mb-3 text-sm font-medium text-ink", hideLegend && "sr-only")}>
         {legend}
         {required && (
-          <span aria-hidden className="ml-0.5 text-ink-subtle">
+          <span aria-hidden className="ms-0.5 text-ink-subtle">
             *
           </span>
         )}

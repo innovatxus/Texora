@@ -1,24 +1,31 @@
 import { TAX_LABEL } from "@/lib/pricing/tax";
-import { LOCALE, TIME_ZONE, cityLine } from "@/config/locale";
+import { TIME_ZONE, cityLine } from "@/config/locale";
 import { PriceDisplay } from "@/components/commerce/PriceDisplay";
 import { ProductImage } from "@/components/commerce/ProductImage";
 import { CheckIcon } from "@/components/icons";
-import { formatMoney } from "@/lib/format/money";
 import { cn } from "@/lib/utils/cn";
 import type { Order } from "@/lib/validation";
+import { getT } from "@/i18n/server";
 
-const dayFormat = new Intl.DateTimeFormat(LOCALE, {
+const dayFormat: Intl.DateTimeFormatOptions = {
   timeZone: TIME_ZONE,
   weekday: "short",
   month: "short",
   day: "numeric",
-});
+};
 
 /** Shows waist × inseam sizes ("32x30") with a proper multiplication sign. */
 export const formatSize = (size: string) => size.replace("x", " × ");
 
 /** The snapshotted lines of an order. */
-export function OrderLineList({ lines, className }: { lines: Order["lines"]; className?: string }) {
+export async function OrderLineList({
+  lines,
+  className,
+}: {
+  lines: Order["lines"];
+  className?: string;
+}) {
+  const t = await getT();
   return (
     <ul className={cn("flex flex-col divide-y divide-line border-y border-line", className)}>
       {lines.map((line) => (
@@ -29,9 +36,10 @@ export function OrderLineList({ lines, className }: { lines: Order["lines"]; cla
           <span className="flex flex-1 flex-col gap-1">
             <span className="font-medium">{line.name}</span>
             <span className="text-ink-soft">
-              {line.colorName} · Size {formatSize(line.size)} · Qty {line.quantity}
+              {line.colorName} {t("· Size {size} · Qty", { size: formatSize(line.size) })}{" "}
+              {line.quantity}
             </span>
-            {line.finalSale && <span className="text-xs text-sale">Final sale</span>}
+            {line.finalSale && <span className="text-xs text-sale">{t("Final sale")}</span>}
           </span>
           <PriceDisplay size="sm" price={line.lineTotal} showPercent={false} />
         </li>
@@ -41,21 +49,20 @@ export function OrderLineList({ lines, className }: { lines: Order["lines"]; cla
 }
 
 /** Subtotal through total, with the redemptions that applied. */
-export function OrderTotals({ order }: { order: Pick<Order, "totals" | "payments"> }) {
+export async function OrderTotals({ order }: { order: Pick<Order, "totals" | "payments"> }) {
+  const t = await getT();
   const { totals } = order;
   const rows: Array<[string, string]> = [
-    ["Subtotal", formatMoney(totals.subtotal)],
+    ["Subtotal", t.money(totals.subtotal)],
     ...(totals.discount > 0
-      ? [["Discounts", `−${formatMoney(totals.discount)}`] as [string, string]]
+      ? [["Discounts", `−${t.money(totals.discount)}`] as [string, string]]
       : []),
-    ["Shipping", totals.shipping === 0 ? "Free" : formatMoney(totals.shipping)],
-    [TAX_LABEL, formatMoney(totals.tax)],
+    ["Shipping", totals.shipping === 0 ? "Free" : t.money(totals.shipping)],
+    [TAX_LABEL, t.money(totals.tax)],
     ...(totals.giftCard > 0
-      ? [["Gift card", `−${formatMoney(totals.giftCard)}`] as [string, string]]
+      ? [["Gift card", `−${t.money(totals.giftCard)}`] as [string, string]]
       : []),
-    ...(totals.rewards > 0
-      ? [["Rewards", `−${formatMoney(totals.rewards)}`] as [string, string]]
-      : []),
+    ...(totals.rewards > 0 ? [["Rewards", `−${t.money(totals.rewards)}`] as [string, string]] : []),
   ];
   return (
     <div className="flex flex-col gap-3 bg-surface p-6 text-sm">
@@ -67,12 +74,12 @@ export function OrderTotals({ order }: { order: Pick<Order, "totals" | "payments
           </div>
         ))}
         <div className="flex justify-between border-t border-line pt-3 text-base font-medium">
-          <dt>Total</dt>
-          <dd className="tabular-nums">{formatMoney(totals.total)}</dd>
+          <dt>{t("Total")}</dt>
+          <dd className="tabular-nums">{t.money(totals.total)}</dd>
         </div>
       </dl>
       {order.payments.some((p) => p.provider === "cod") && (
-        <p className="text-xs text-ink-soft">Pay by card or cash on delivery.</p>
+        <p className="text-xs text-ink-soft">{t("Pay by card or cash on delivery.")}</p>
       )}
     </div>
   );
@@ -118,7 +125,8 @@ export interface TimelineStep {
  * Vertical progress list. Completed steps show a check and their date; the
  * current step is marked with aria-current so screen readers announce it.
  */
-export function TrackingTimeline({ steps }: { steps: readonly TimelineStep[] }) {
+export async function TrackingTimeline({ steps }: { steps: readonly TimelineStep[] }) {
+  const t = await getT();
   return (
     <ol className="flex flex-col">
       {steps.map((step, i) => {
@@ -133,7 +141,7 @@ export function TrackingTimeline({ steps }: { steps: readonly TimelineStep[] }) 
               <span
                 aria-hidden
                 className={cn(
-                  "absolute top-7 bottom-1 left-2.75 w-px",
+                  "absolute start-2.75 top-7 bottom-1 w-px",
                   step.state === "done" ? "bg-ink" : "bg-line",
                 )}
               />
@@ -155,16 +163,16 @@ export function TrackingTimeline({ steps }: { steps: readonly TimelineStep[] }) 
             </span>
             <span className="flex flex-col pt-0.5 text-sm">
               <span className={cn(step.state === "upcoming" ? "text-ink-subtle" : "font-medium")}>
-                {step.label}
+                {t(step.label)}
                 <span className="sr-only">
                   {step.state === "done"
-                    ? " (completed)"
+                    ? t(" (completed)")
                     : step.state === "current"
-                      ? " (current step)"
-                      : " (not started)"}
+                      ? t(" (current step)")
+                      : t(" (not started)")}
                 </span>
               </span>
-              {step.at && <span className="text-ink-soft">{dayFormat.format(step.at)}</span>}
+              {step.at && <span className="text-ink-soft">{t.date(step.at, dayFormat)}</span>}
             </span>
           </li>
         );

@@ -1,13 +1,12 @@
 "use client";
 
-import NextLink from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/primitives";
 import { setProductStatusAction } from "@/lib/admin/catalog-actions";
 import { PRODUCT_STATUS_LABELS, PRODUCT_STATUS_TONES } from "@/lib/catalog/product-status";
 import type { ProductStatus } from "@/lib/validation/catalog";
 import { StatusPill } from "./ui";
+import { Link as NextLink, useRouter } from "@/i18n/client";
 
 export interface ProductRow {
   id: string;
@@ -112,7 +111,7 @@ export function ProductBulkTable({
         <table className="w-full text-sm">
           <caption className="sr-only">Products</caption>
           <thead>
-            <tr className="border-b border-line text-left text-xs text-ink-subtle">
+            <tr className="border-b border-line text-start text-xs text-ink-subtle">
               {canPublish && (
                 <th scope="col" className="w-10 px-3 py-2">
                   <input
@@ -130,10 +129,10 @@ export function ProductBulkTable({
               <th scope="col" className="px-3 py-2 font-medium">
                 Category
               </th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">
+              <th scope="col" className="px-3 py-2 text-end font-medium">
                 Colours
               </th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">
+              <th scope="col" className="px-3 py-2 text-end font-medium">
                 Price
               </th>
               <th scope="col" className="px-3 py-2 font-medium">
@@ -162,8 +161,8 @@ export function ProductBulkTable({
                   <span className="font-mono block text-xs text-ink-subtle">{row.id}</span>
                 </td>
                 <td className="px-3 py-2">{row.category}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{row.colors}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{row.price}</td>
+                <td className="px-3 py-2 text-end tabular-nums">{row.colors}</td>
+                <td className="px-3 py-2 text-end tabular-nums">{row.price}</td>
                 <td className="px-3 py-2">
                   <StatusPill tone={PRODUCT_STATUS_TONES[row.status]}>
                     {PRODUCT_STATUS_LABELS[row.status]}

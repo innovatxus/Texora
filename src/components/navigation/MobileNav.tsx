@@ -1,6 +1,5 @@
 "use client";
 
-import NextLink from "next/link";
 import { useRef, useState } from "react";
 import { ProductImage } from "@/components/commerce/ProductImage";
 import { PriceDisplay } from "@/components/commerce/PriceDisplay";
@@ -19,6 +18,8 @@ import { cn } from "@/lib/utils/cn";
 import { useRecentlyViewedStore } from "@/stores/recentlyViewed";
 import { useUiStore } from "@/stores/ui";
 import { Logo } from "./Logo";
+import { Link as NextLink, useT } from "@/i18n/client";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const SHORTCUTS = [
   { label: "Sign in or create an account", href: "/account", icon: AccountIcon },
@@ -28,6 +29,7 @@ const SHORTCUTS = [
 
 /** Full-height drawer with drill-down panels per department. */
 export function MobileNav() {
+  const t = useT();
   const isOpen = useUiStore((s) => s.panel === "mobile-nav");
   const setOpen = useUiStore((s) => s.setOpen);
   const close = useUiStore((s) => s.close);
@@ -54,41 +56,41 @@ export function MobileNav() {
         if (!open) setActive(null);
       }}
       side="left"
-      title="Menu"
+      title={t("Menu")}
       hideHeader
     >
       <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
         <Logo compact />
         <IconButton
-          label="Close menu"
+          label={t("Close menu")}
           icon={<CloseIcon size={24} />}
           onClick={close}
-          className="-mr-2"
+          className="-me-2"
         />
       </div>
 
       <div className="flex-1 overflow-y-auto">
         {active?.menu ? (
-          <nav aria-label={active.label} className="animate-fade-in">
+          <nav aria-label={t(active.label)} className="animate-fade-in">
             <button
               ref={backRef}
               type="button"
               onClick={closePanel}
               className="flex h-14 w-full items-center gap-2 border-b border-line px-4 text-label"
             >
-              <ChevronLeftIcon /> All departments
+              <ChevronLeftIcon /> {t("All departments")}
             </button>
-            <p className="px-4 pt-6 font-display text-3xl">{active.label}</p>
+            <p className="px-4 pt-6 font-display text-3xl">{t(active.label)}</p>
             <NextLink
               href={active.href}
               onClick={close}
               className="block px-4 pt-2 pb-4 text-sm underline underline-offset-4"
             >
-              Shop all {active.label.toLowerCase()}
+              {t("Shop all {toLowerCase}", { toLowerCase: active.label.toLowerCase() })}
             </NextLink>
             {active.menu.columns.map((column) => (
               <section key={column.title} className="border-t border-line px-4 py-5">
-                <h2 className="text-label text-ink-subtle">{column.title}</h2>
+                <h2 className="text-label text-ink-subtle">{t(column.title)}</h2>
                 <ul className="mt-3 flex flex-col">
                   {column.links.map((link) => (
                     <li key={link.href + link.label}>
@@ -100,7 +102,7 @@ export function MobileNav() {
                           link.tone === "sale" ? "text-sale" : "text-ink",
                         )}
                       >
-                        {link.label}
+                        {t(link.label)}
                       </NextLink>
                     </li>
                   ))}
@@ -109,7 +111,7 @@ export function MobileNav() {
             ))}
           </nav>
         ) : (
-          <nav aria-label="Departments" className="animate-fade-in">
+          <nav aria-label={t("Departments")} className="animate-fade-in">
             <ul>
               {MAIN_NAV.map((dept) => (
                 <li key={dept.id} className="border-b border-line">
@@ -120,10 +122,10 @@ export function MobileNav() {
                       }}
                       type="button"
                       onClick={() => openPanel(dept)}
-                      aria-label={`${dept.label}, open submenu`}
-                      className="flex h-14 w-full items-center justify-between px-4 text-left text-label"
+                      aria-label={t("{label}, open submenu", { label: dept.label })}
+                      className="flex h-14 w-full items-center justify-between px-4 text-start text-label"
                     >
-                      {dept.label}
+                      {t(dept.label)}
                       <ChevronRightIcon />
                     </button>
                   ) : (
@@ -135,7 +137,7 @@ export function MobileNav() {
                         dept.tone === "sale" && "text-sale",
                       )}
                     >
-                      {dept.label}
+                      {t(dept.label)}
                     </NextLink>
                   )}
                 </li>
@@ -144,7 +146,7 @@ export function MobileNav() {
 
             {recentlyViewed.length > 0 && (
               <section className="px-4 pt-8">
-                <h2 className="text-label text-ink-subtle">Recently viewed</h2>
+                <h2 className="text-label text-ink-subtle">{t("Recently viewed")}</h2>
                 <ul className="mt-4 flex gap-3 overflow-x-auto pb-2">
                   {recentlyViewed.slice(0, 6).map((item) => (
                     <li key={item.productId} className="w-28 shrink-0">
@@ -175,10 +177,13 @@ export function MobileNav() {
                     onClick={close}
                     className="flex items-center gap-3 py-3 text-sm"
                   >
-                    <Icon /> {label}
+                    <Icon /> {t(label)}
                   </NextLink>
                 </li>
               ))}
+              <li className="-ms-2">
+                <LanguageSwitcher />
+              </li>
             </ul>
           </nav>
         )}

@@ -17,6 +17,7 @@ import {
   getListingIndex,
   getStores,
 } from "./queries";
+import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 
 /** What a listing shows. Serialisable, so client filter drawers can ask for counts. */
 export const listingScopeSchema = z.object({
@@ -44,8 +45,11 @@ export interface ResolvedScope {
 }
 
 /** The products and facets for a listing scope (department, category, collection, sale or search). */
-export async function resolveScope(scope: ListingScope): Promise<ResolvedScope> {
-  const [index, stores] = await Promise.all([getListingIndex(), getStores()]);
+export async function resolveScope(
+  scope: ListingScope,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<ResolvedScope> {
+  const [index, stores] = await Promise.all([getListingIndex(locale), getStores()]);
   let products = index;
   let pinned: string[] = [];
 
@@ -71,7 +75,7 @@ export async function resolveScope(scope: ListingScope): Promise<ResolvedScope> 
   if (scope.sale)
     products = products.filter((p) => p.compareAtPrice !== undefined && p.compareAtPrice > p.price);
   if (scope.collection) {
-    const collection = await getCollection(scope.collection);
+    const collection = await getCollection(scope.collection, locale);
     if (scope.collection === NEW_ARRIVALS_SLUG) {
       const fresh = newArrivals(products, collection?.productIds ?? [], Date.now());
       products = fresh.products;
@@ -94,7 +98,7 @@ export async function resolveScope(scope: ListingScope): Promise<ResolvedScope> 
   let categories: FacetContext["categories"];
   if (!scope.categoryKey || scope.categoryKey.split("/").length < 2) {
     const departments = scope.department ? [scope.department] : (["women", "men"] as const);
-    const lists = await Promise.all(departments.map((d) => getDepartmentCategories(d)));
+    const lists = await Promise.all(departments.map((d) => getDepartmentCategories(d, locale)));
     const seen = new Map<string, string>();
     for (const c of lists.flat())
       if (c.parentId !== null && !seen.has(c.slug)) seen.set(c.slug, c.name);

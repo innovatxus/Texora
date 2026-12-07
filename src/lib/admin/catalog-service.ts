@@ -19,6 +19,7 @@ import {
 import { parseCsvRecords } from "./csv";
 import { priceRangeFor } from "./pricing";
 import { invalidate } from "./revalidate";
+import { translateSiteContentLater } from "@/lib/site-translations/translate-site";
 
 const db = () => getFirebaseAdmin().db;
 
@@ -417,4 +418,5 @@ export async function updateCategory(
     after: edit,
   });
   invalidate("categories");
+  translateSiteContentLater();
 }

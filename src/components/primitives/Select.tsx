@@ -1,9 +1,12 @@
+"use client";
+
 import type { ComponentProps, ReactNode } from "react";
 import type { VariantProps } from "class-variance-authority";
 import { ChevronDownIcon } from "@/components/icons";
 import { cn } from "@/lib/utils/cn";
 import { describedBy, Field, useFieldIds } from "./Field";
 import { controlVariants } from "./Input";
+import { useT } from "@/i18n/client";
 
 export interface SelectOption {
   value: string;
@@ -41,6 +44,8 @@ export function Select({
   className,
   ...props
 }: SelectProps) {
+  // Option labels are often data ("Cairo", "Price: low to high"): shown in the page's language.
+  const t = useT();
   const ids = useFieldIds(id);
   return (
     <Field
@@ -60,22 +65,22 @@ export function Select({
           aria-describedby={describedBy(ids, hint, error)}
           className={cn(
             controlVariants({ size, invalid: Boolean(error) }),
-            "cursor-pointer appearance-none pr-11",
+            "cursor-pointer appearance-none pe-11",
           )}
           {...props}
         >
           {placeholder && (
             <option value="" disabled>
-              {placeholder}
+              {t(placeholder)}
             </option>
           )}
           {options.map((option) => (
             <option key={option.value} value={option.value} disabled={option.disabled}>
-              {option.label}
+              {t(option.label)}
             </option>
           ))}
         </select>
-        <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-ink" />
+        <ChevronDownIcon className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-ink" />
       </div>
     </Field>
   );

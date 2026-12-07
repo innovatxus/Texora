@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { CheckIcon } from "@/components/icons";
 import { cn } from "@/lib/utils/cn";
 import { describedBy, FieldError, FieldHint, useFieldIds } from "./Field";
+import { Tx } from "@/i18n/client";
 
 export interface CheckboxProps extends Omit<ComponentProps<"input">, "type"> {
   label: ReactNode;
@@ -41,7 +42,7 @@ export function Checkbox({ id, label, hint, error, disabled, className, ...props
             disabled ? "cursor-not-allowed text-ink-subtle" : "cursor-pointer text-ink",
           )}
         >
-          {label}
+          <Tx>{label}</Tx>
         </label>
         {hint && <FieldHint id={ids.hint}>{hint}</FieldHint>}
         {error && <FieldError id={ids.error}>{error}</FieldError>}

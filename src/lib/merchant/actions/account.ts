@@ -26,6 +26,8 @@ import {
   verifyMerchantEmail,
 } from "../account-service";
 import { emailForUsername, isUsernameAvailable } from "../repositories/merchants";
+import { getRequestLocale } from "@/i18n/request";
+import { rememberMerchantLocale } from "../account-service";
 
 /** Where a new merchant goes first: the portal, which leads into shop setup. */
 const AFTER_REGISTRATION = "/merchant";
@@ -138,6 +140,9 @@ export async function merchantSignInAction(input: unknown) {
         );
       }
       const session = await createSession(idToken);
+      // Their emails follow the language they use the portal in.
+      if (session.vendorId)
+        await rememberMerchantLocale(session.vendorId, await getRequestLocale());
       const target = safeNextPath(next, "/merchant");
       const inPortal = target === "/merchant" || target.startsWith("/merchant/");
       return { redirectTo: inPortal ? target : "/merchant", role: session.role };

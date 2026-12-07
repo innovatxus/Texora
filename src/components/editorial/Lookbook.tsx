@@ -2,6 +2,7 @@ import type { z } from "zod";
 import { ProductCard } from "@/components/commerce/ProductCard";
 import { ProductImage } from "@/components/commerce/ProductImage";
 import { getProductsForIds } from "@/lib/catalog/queries";
+import { getLocale } from "@/i18n/server";
 import type { lookbookGridSchema, shopTheLookSchema } from "@/lib/cms/modules";
 import { Hotspot } from "./Hotspot";
 
@@ -9,6 +10,7 @@ import { Hotspot } from "./Hotspot";
 export async function LookbookGrid({ heading, looks }: z.infer<typeof lookbookGridSchema>) {
   const products = await getProductsForIds(
     looks.flatMap((l) => l.hotspots.map((h) => h.productId)),
+    await getLocale(),
   );
   const byId = new Map(products.map((p) => [p.id, p]));
   return (
@@ -48,7 +50,7 @@ export async function ShopTheLook({
   image,
   productIds,
 }: z.infer<typeof shopTheLookSchema>) {
-  const products = await getProductsForIds(productIds);
+  const products = await getProductsForIds(productIds, await getLocale());
   return (
     <section className="container-page section-y">
       <div className="grid gap-8 lg:grid-cols-12">

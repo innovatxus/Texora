@@ -1,13 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/lib/auth/actions";
 import { usePreferencesStore } from "@/stores/preferences";
 import { useWishlistStore } from "@/stores/wishlist";
+import { useRouter, useT } from "@/i18n/client";
 
 /** Signs out of this device and returns to the home page. */
 export function SignOutLink() {
+  const t = useT();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   return (
@@ -25,7 +26,7 @@ export function SignOutLink() {
       }}
       className="min-h-11 text-sm underline underline-offset-4 disabled:opacity-60"
     >
-      {pending ? "Signing out…" : "Sign out"}
+      {pending ? t("Signing out…") : t("Sign out")}
     </button>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { signOut } from "@/lib/auth/actions";
+import { useRouter, useT } from "@/i18n/client";
 
 /** Ends the staff session and returns to the storefront. */
 export function SignOutButton() {
+  const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
@@ -21,7 +22,7 @@ export function SignOutButton() {
       }
       className="text-sm underline underline-offset-4 disabled:opacity-60"
     >
-      {pending ? "Signing out…" : "Sign out"}
+      {pending ? t("Signing out…") : t("Sign out")}
     </button>
   );
 }

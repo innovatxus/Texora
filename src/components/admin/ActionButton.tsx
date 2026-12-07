@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, type ButtonProps } from "@/components/primitives";
 import type { ActionResult } from "@/lib/actions/run-action";
 import { withEmailNotice } from "./email-notice";
+import { useRouter } from "@/i18n/client";
 
 /**
  * Runs a Server Action with a fixed payload, then refreshes the page so

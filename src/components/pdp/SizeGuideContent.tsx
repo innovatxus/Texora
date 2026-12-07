@@ -1,4 +1,5 @@
 import { HOW_TO_MEASURE, type SizeGuide } from "@/config/size-guides";
+import { T, Tx } from "@/i18n/client";
 
 /** Self-drawn measuring figure: chest, waist, hip and inseam guides. */
 function MeasureFigure() {
@@ -34,15 +35,18 @@ export function SizeGuideTable({ guide }: { guide: SizeGuide }) {
         className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ink"
       >
         <table className="w-full text-sm tabular-nums">
-          <caption className="sr-only">{guide.title}, measurements in inches</caption>
+          <caption className="sr-only">
+            <Tx>{guide.title}</Tx>
+            <T>{", measurements in inches"}</T>
+          </caption>
           <thead>
-            <tr className="border-b border-line-strong text-left">
-              <th scope="col" className="py-2 pr-4 font-medium">
-                Size
+            <tr className="border-b border-line-strong text-start">
+              <th scope="col" className="py-2 pe-4 font-medium">
+                <T>{"Size"}</T>
               </th>
               {guide.columns.map((c) => (
-                <th key={c} scope="col" className="py-2 pr-4 font-medium">
-                  {c} (in)
+                <th key={c} scope="col" className="py-2 pe-4 font-medium">
+                  <Tx>{c}</Tx> <T>{"(in)"}</T>
                 </th>
               ))}
             </tr>
@@ -50,11 +54,11 @@ export function SizeGuideTable({ guide }: { guide: SizeGuide }) {
           <tbody>
             {guide.rows.map((row) => (
               <tr key={row.size} className="border-b border-line">
-                <th scope="row" className="py-2 pr-4 text-left font-medium">
+                <th scope="row" className="py-2 pe-4 text-start font-medium">
                   {row.size}
                 </th>
                 {row.values.map((value, i) => (
-                  <td key={guide.columns[i] ?? i} className="py-2 pr-4 text-ink-soft">
+                  <td key={guide.columns[i] ?? i} className="py-2 pe-4 text-ink-soft">
                     {value}
                   </td>
                 ))}
@@ -63,9 +67,11 @@ export function SizeGuideTable({ guide }: { guide: SizeGuide }) {
           </tbody>
         </table>
       </div>
-      <ul className="mt-4 list-disc pl-5 text-sm text-ink-soft">
+      <ul className="mt-4 list-disc ps-5 text-sm text-ink-soft">
         {guide.notes.map((n) => (
-          <li key={n}>{n}</li>
+          <li key={n}>
+            <Tx>{n}</Tx>
+          </li>
         ))}
       </ul>
     </>
@@ -77,14 +83,20 @@ export function HowToMeasure({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <>
-      <Heading className="mt-8 text-label">How to measure</Heading>
+      <Heading className="mt-8 text-label">
+        <T>{"How to measure"}</T>
+      </Heading>
       <div className="mt-4 flex flex-col items-center gap-6 sm:flex-row sm:items-start">
         <MeasureFigure />
         <dl className="grid gap-3 text-sm">
           {HOW_TO_MEASURE.map((m) => (
             <div key={m.label}>
-              <dt className="font-medium">{m.label}</dt>
-              <dd className="text-ink-soft">{m.text}</dd>
+              <dt className="font-medium">
+                <Tx>{m.label}</Tx>
+              </dt>
+              <dd className="text-ink-soft">
+                <Tx>{m.text}</Tx>
+              </dd>
             </div>
           ))}
         </dl>

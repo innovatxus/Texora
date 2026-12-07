@@ -1,8 +1,11 @@
+"use client";
+
 import { CURRENCY } from "@/config/locale";
 import { cva, type VariantProps } from "class-variance-authority";
 import { VisuallyHidden } from "@/components/primitives";
-import { formatMoney, percentOff } from "@/lib/format/money";
+import { percentOff } from "@/lib/format/money";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 const priceVariants = cva("inline-flex flex-wrap items-baseline gap-x-2 tabular-nums", {
   variants: {
@@ -28,7 +31,7 @@ export interface PriceDisplayProps extends VariantProps<typeof priceVariants> {
   className?: string;
 }
 
-/** Regular, sale (with original and % off) or ranged prices. Always tabular figures. */
+/** Regular, sale (with original and % off) or ranged prices, in the page's language. Always tabular figures. */
 export function PriceDisplay({
   price,
   max,
@@ -38,10 +41,11 @@ export function PriceDisplay({
   size,
   className,
 }: PriceDisplayProps) {
+  const t = useT();
   const current =
     max !== undefined && max > price
-      ? `${formatMoney(price, currency)} – ${formatMoney(max, currency)}`
-      : formatMoney(price, currency);
+      ? `${t.money(price, currency)} – ${t.money(max, currency)}`
+      : t.money(price, currency);
   const onSale = compareAtPrice !== undefined && compareAtPrice > price;
   const pct = onSale ? percentOff(price, compareAtPrice) : 0;
 
@@ -52,14 +56,14 @@ export function PriceDisplay({
   return (
     <span className={cn(priceVariants({ size }), className)}>
       <span className="text-sale">
-        <VisuallyHidden>Sale price </VisuallyHidden>
+        <VisuallyHidden>{t("Sale price")} </VisuallyHidden>
         {current}
       </span>
       <s className="text-ink-subtle">
-        <VisuallyHidden>Original price </VisuallyHidden>
-        {formatMoney(compareAtPrice, currency)}
+        <VisuallyHidden>{t("Original price")} </VisuallyHidden>
+        {t.money(compareAtPrice, currency)}
       </s>
-      {showPercent && pct > 0 && <span className="text-sale">{pct}% off</span>}
+      {showPercent && pct > 0 && <span className="text-sale">{t("{pct}% off", { pct })}</span>}
     </span>
   );
 }

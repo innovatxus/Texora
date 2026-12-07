@@ -1,8 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import NextLink from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
@@ -11,6 +9,7 @@ import { ErrorSummary, FormMessage } from "@/components/merchant/forms/ErrorSumm
 import { PasswordField } from "@/components/merchant/onboarding/PasswordField";
 import { merchantSignInAction } from "@/lib/merchant/actions/account";
 import { merchantSignInSchema } from "@/lib/validation/merchant";
+import { Link as NextLink, useRouter, useT } from "@/i18n/client";
 
 type Values = z.input<typeof merchantSignInSchema>;
 
@@ -22,6 +21,7 @@ const IDS = { identifier: "signin-identifier", password: "signin-password" } as 
  * wrong-credential case gets the same message.
  */
 export function MerchantSignInForm({ next }: { next: string | null }) {
+  const t = useT();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -60,7 +60,7 @@ export function MerchantSignInForm({ next }: { next: string | null }) {
       <ErrorSummary errors={summary} />
       <Input
         id={IDS.identifier}
-        label="Email or username"
+        label={t("Email or username")}
         autoComplete="username"
         autoCapitalize="none"
         spellCheck={false}
@@ -70,7 +70,7 @@ export function MerchantSignInForm({ next }: { next: string | null }) {
       />
       <PasswordField
         id={IDS.password}
-        label="Password"
+        label={t("Password")}
         autoComplete="current-password"
         required
         error={errors.password?.message}
@@ -80,11 +80,11 @@ export function MerchantSignInForm({ next }: { next: string | null }) {
         href="/merchant/forgot-password"
         className="self-start text-sm underline underline-offset-4"
       >
-        Forgot password?
+        {t("Forgot password?")}
       </NextLink>
       {formError && <FormMessage>{formError}</FormMessage>}
       <Button type="submit" size="lg" loading={isSubmitting}>
-        {isSubmitting ? "Signing in…" : "Sign in"}
+        {isSubmitting ? t("Signing in…") : t("Sign in")}
       </Button>
     </form>
   );

@@ -11,6 +11,7 @@ import { COLOR_FAMILIES, FIT_LABELS, type FitFamily } from "@/lib/validation/com
 import type { DraftColor, ProductDraftData } from "@/lib/validation/merchant";
 import type { SectionProps } from "./types";
 import { VariantMatrix } from "./VariantMatrix";
+import { useT } from "@/i18n/client";
 
 /** A small square of the real colour, next to a colour name. */
 function Swatch({ hex }: { hex: string }) {
@@ -36,6 +37,7 @@ interface EyeDropperLike {
  * combinations are parked and come back with their values).
  */
 export function OptionsSection({ data, update, context, errors }: SectionProps) {
+  const t = useT();
   const [newColor, setNewColor] = useState("");
   const [customSize, setCustomSize] = useState("");
   const [announcement, setAnnouncement] = useState("");
@@ -127,7 +129,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
   if (!config) {
     return (
       <p className="text-sm text-ink-soft">
-        Choose a category in Basics to set up colours and sizes.
+        {t("Choose a category in Basics to set up colours and sizes.")}
       </p>
     );
   }
@@ -139,7 +141,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
       </p>
 
       <fieldset id="field-colors" tabIndex={-1} className="flex flex-col gap-4">
-        <legend className="mb-2 font-medium">Colours</legend>
+        <legend className="mb-2 font-medium">{t("Colours")}</legend>
         <ol className="flex flex-col gap-3">
           {data.colors.map((color, index) => (
             <li
@@ -152,14 +154,14 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                 style={{ background: color.swatch }}
               />
               <Input
-                label="Colour name"
+                label={t("Colour name")}
                 className="min-w-40 flex-1"
                 maxLength={40}
                 value={color.name}
                 onChange={(e) => renameColor(color, e.target.value)}
               />
               <Select
-                label="Colour family"
+                label={t("Colour family")}
                 options={COLOR_FAMILIES.map((f) => ({ value: f, label: titleCase(f) }))}
                 value={color.family}
                 onChange={(e) =>
@@ -167,7 +169,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                 }
               />
               <Input
-                label="Swatch (hex)"
+                label={t("Swatch (hex)")}
                 className="w-32"
                 maxLength={7}
                 value={color.swatch}
@@ -183,7 +185,8 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                     onClick={() => void pickColour(color.code)}
                     className="min-h-11 px-2 underline underline-offset-4"
                   >
-                    Pick from screen<span className="sr-only"> for {color.name}</span>
+                    {t("Pick from screen")}
+                    <span className="sr-only"> {t("for {name}", { name: color.name })}</span>
                   </button>
                 )}
                 {color.images[0]?.dominantColor && (
@@ -196,7 +199,8 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                     }
                     className="min-h-11 px-2 underline underline-offset-4"
                   >
-                    Use photo colour<span className="sr-only"> for {color.name}</span>
+                    {t("Use photo colour")}
+                    <span className="sr-only"> {t("for {name}", { name: color.name })}</span>
                   </button>
                 )}
                 <button
@@ -205,7 +209,8 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                   onClick={() => moveColor(index, -1)}
                   className="min-h-11 px-2 underline underline-offset-4 disabled:text-ink-subtle disabled:no-underline"
                 >
-                  Move up<span className="sr-only"> {color.name}</span>
+                  {t("Move up")}
+                  <span className="sr-only"> {color.name}</span>
                 </button>
                 <button
                   type="button"
@@ -213,7 +218,8 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                   onClick={() => moveColor(index, 1)}
                   className="min-h-11 px-2 underline underline-offset-4 disabled:text-ink-subtle disabled:no-underline"
                 >
-                  Move down<span className="sr-only"> {color.name}</span>
+                  {t("Move down")}
+                  <span className="sr-only"> {color.name}</span>
                 </button>
                 <button
                   type="button"
@@ -222,7 +228,8 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                   }
                   className="min-h-11 px-2 text-sale underline underline-offset-4"
                 >
-                  Remove<span className="sr-only"> {color.name}</span>
+                  {t("Remove")}
+                  <span className="sr-only"> {color.name}</span>
                 </button>
               </div>
             </li>
@@ -230,7 +237,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
         </ol>
         {quickColours.length > 0 && (
           <div className="flex flex-col gap-2">
-            <p className="text-sm text-ink-soft">Add a colour in one click</p>
+            <p className="text-sm text-ink-soft">{t("Add a colour in one click")}</p>
             <ul className="flex flex-wrap gap-2">
               {quickColours.map((q) => (
                 <li key={q.name}>
@@ -240,7 +247,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                     className="flex min-h-11 items-center gap-2 border border-ink-subtle bg-surface px-3 text-sm hover:border-ink"
                   >
                     <Swatch hex={q.hex} />
-                    <span className="sr-only">Add </span>
+                    <span className="sr-only">{t("Add")} </span>
                     {q.name}
                   </button>
                 </li>
@@ -255,8 +262,8 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
             style={{ background: newColorPreview?.hex ?? UNKNOWN_SWATCH }}
           />
           <Input
-            label="New colour"
-            placeholder="e.g. Navy"
+            label={t("New colour")}
+            placeholder={t("e.g. Navy")}
             className="min-w-48"
             maxLength={40}
             value={newColor}
@@ -269,14 +276,14 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
             }}
           />
           <Button type="button" variant="secondary" onClick={() => addColor()}>
-            Add colour
+            {t("Add colour")}
           </Button>
         </div>
         {errors["field-colors"] && <p className="text-sm text-sale">{errors["field-colors"]}</p>}
       </fieldset>
 
       <fieldset id="field-fits" className="flex flex-col gap-3">
-        <legend className="mb-2 font-medium">Fits</legend>
+        <legend className="mb-2 font-medium">{t("Fits")}</legend>
         <div className="flex flex-wrap gap-x-6">
           {config.fitFamilies.map((fit) => (
             <label key={fit} className="flex min-h-11 items-center gap-2">
@@ -292,14 +299,14 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                   }))
                 }
               />
-              {FIT_LABELS[fit as FitFamily]}
+              {t(FIT_LABELS[fit as FitFamily])}
             </label>
           ))}
         </div>
       </fieldset>
 
       <fieldset id="field-sizes" tabIndex={-1} className="flex flex-col gap-3">
-        <legend className="mb-2 font-medium">Sizes</legend>
+        <legend className="mb-2 font-medium">{t("Sizes")}</legend>
         {runs.map((run) => (
           <div key={run.id} className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-4">
@@ -309,7 +316,8 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                 onClick={() => withMatrix(() => ({ sizes: [...run.sizes] }))}
                 className="min-h-11 text-sm underline underline-offset-4"
               >
-                Select all<span className="sr-only"> {run.label}</span>
+                {t("Select all")}
+                <span className="sr-only"> {run.label}</span>
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -339,7 +347,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
             {run.allowCustom && (
               <div className="flex flex-wrap items-end gap-3">
                 <Input
-                  label="Custom size"
+                  label={t("Custom size")}
                   className="w-40"
                   maxLength={20}
                   value={customSize}
@@ -355,7 +363,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                     setCustomSize("");
                   }}
                 >
-                  Add size
+                  {t("Add size")}
                 </Button>
               </div>
             )}
@@ -371,7 +379,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
         className="flex flex-col gap-3"
       >
         <h3 id="matrix-title" className="font-medium">
-          Variants
+          {t("Variants")}
         </h3>
         {errors["field-matrix"] && <p className="text-sm text-sale">{errors["field-matrix"]}</p>}
         <VariantMatrix
@@ -384,7 +392,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
         />
         {data.excluded.length > 0 && (
           <div className="flex flex-col gap-2 text-sm">
-            <p className="text-ink-soft">Not made — these combinations won&apos;t be created:</p>
+            <p className="text-ink-soft">{t("Not made — these combinations won't be created:")}</p>
             <ul className="flex flex-wrap gap-2">
               {data.excluded.map((key) => {
                 const [color = "", fit = "", size = ""] = key.split("|");
@@ -400,7 +408,7 @@ export function OptionsSection({ data, update, context, errors }: SectionProps) 
                       className="flex min-h-11 items-center gap-2 border border-line px-3 underline-offset-4 hover:underline"
                     >
                       {swatch && <Swatch hex={swatch} />}
-                      Make {name}, {FIT_LABELS[fit as FitFamily] ?? fit}, {size}
+                      {t("Make")} {name}, {t(FIT_LABELS[fit as FitFamily]) ?? fit}, {size}
                     </button>
                   </li>
                 );

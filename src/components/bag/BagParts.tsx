@@ -1,8 +1,6 @@
 "use client";
 
 import { TAX_LABEL } from "@/lib/pricing/tax";
-import { LOCALE } from "@/config/locale";
-import NextLink from "next/link";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { QuantityStepper } from "@/components/commerce/Pickers";
 import { PriceDisplay } from "@/components/commerce/PriceDisplay";
@@ -11,10 +9,10 @@ import { CheckIcon, CloseIcon } from "@/components/icons";
 import { Button, Input, Select, Spinner } from "@/components/primitives";
 import { getVariantOptions } from "@/lib/bag/actions";
 import type { BagLineView, BagView } from "@/lib/bag/types";
-import { formatMoney } from "@/lib/format/money";
 import { cn } from "@/lib/utils/cn";
 import { useBagStore } from "@/stores/bag";
 import { useWishlistStore } from "@/stores/wishlist";
+import { Link as NextLink, useT } from "@/i18n/client";
 
 /** Progress bar and message showing how far the bag is from free shipping. */
 export function FreeShippingProgress({
@@ -24,6 +22,7 @@ export function FreeShippingProgress({
   remaining: number;
   threshold: number;
 }) {
+  const t = useT();
   const reached = remaining <= 0;
   const pct = Math.min(100, ((threshold - remaining) / threshold) * 100);
   return (
@@ -31,18 +30,18 @@ export function FreeShippingProgress({
       <p className="text-sm" aria-live="polite">
         {reached ? (
           <span className="flex items-center gap-2 text-success">
-            <CheckIcon /> You&apos;ve unlocked free standard shipping
+            <CheckIcon /> {t("You've unlocked free standard shipping")}
           </span>
         ) : (
           <>
-            You&apos;re <strong className="tabular-nums">{formatMoney(remaining)}</strong> away from
-            free standard shipping
+            {t("You're")} <strong className="tabular-nums">{t.money(remaining)}</strong>{" "}
+            {t("away from free standard shipping")}
           </>
         )}
       </p>
       <div
         role="progressbar"
-        aria-label="Progress to free shipping"
+        aria-label={t("Progress to free shipping")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(pct)}
@@ -78,6 +77,7 @@ export function BagLineItem({
   compact?: boolean;
   onNavigate?: () => void;
 }) {
+  const t = useT();
   const id = useId();
   const setQuantity = useBagStore((s) => s.setQuantity);
   const replaceSku = useBagStore((s) => s.replaceSku);
@@ -118,7 +118,7 @@ export function BagLineItem({
           <NextLink href={href} onClick={onNavigate} className="font-medium hover:underline">
             {line.name}
           </NextLink>
-          <div className="text-right">
+          <div className="text-end">
             <PriceDisplay
               size="sm"
               price={line.lineTotal ?? line.unitPrice * line.quantity}
@@ -126,13 +126,13 @@ export function BagLineItem({
             />
             {(line.discount ?? 0) > 0 && (
               <p className="text-xs text-sale tabular-nums">
-                −{formatMoney(line.discount ?? 0)} promotion
+                −{t.money(line.discount ?? 0)} {t("promotion")}
               </p>
             )}
           </div>
         </div>
         <p className="text-ink-soft">
-          {line.colorName} · Size {line.size.replace("x", " × ")}
+          {t("{colorName} · Size", { colorName: line.colorName })} {line.size.replace("x", " × ")}
           {line.fitFamily !== "regular" && (
             <> · {line.fitFamily.charAt(0).toUpperCase() + line.fitFamily.slice(1)}</>
           )}
@@ -143,15 +143,17 @@ export function BagLineItem({
           compareAtPrice={line.compareAtPrice}
           className="text-ink-soft"
         />
-        {line.finalSale && <p className="text-xs text-sale">Final sale</p>}
+        {line.finalSale && <p className="text-xs text-sale">{t("Final sale")}</p>}
         {line.issue === "out_of_stock" && (
           <p role="alert" className="text-sale">
-            This size is now out of stock. Choose another size or remove it.
+            {t("This size is now out of stock. Choose another size or remove it.")}
           </p>
         )}
         {line.issue === "quantity_reduced" && (
           <p role="status" className="text-warning">
-            Only {line.available} available, so we&apos;ve updated the quantity.
+            {t("Only {available} available, so we've updated the quantity.", {
+              available: line.available,
+            })}
           </p>
         )}
 
@@ -162,7 +164,7 @@ export function BagLineItem({
             ) : (
               <>
                 <Select
-                  label="Colour"
+                  label={t("Colour")}
                   size="md"
                   value={line.colorCode}
                   options={colours.map(([value, label]) => ({ value, label }))}
@@ -176,7 +178,7 @@ export function BagLineItem({
                   className="w-40"
                 />
                 <Select
-                  label="Size"
+                  label={t("Size")}
                   size="md"
                   value={line.size}
                   options={sizes.map((o) => ({
@@ -197,10 +199,12 @@ export function BagLineItem({
 
         <div className={cn("mt-2 flex flex-wrap items-end gap-x-4 gap-y-2", compact && "mt-1")}>
           {compact ? (
-            <span className="text-ink-soft">Qty {line.quantity}</span>
+            <span className="text-ink-soft">
+              {t("Qty {quantity}", { quantity: line.quantity })}
+            </span>
           ) : (
             <QuantityStepper
-              label={`Quantity for ${line.name}`}
+              label={t("Quantity for {name}", { name: line.name })}
               value={line.quantity}
               max={Math.max(1, Math.min(10, line.available))}
               onChange={(q) => setQuantity(line.sku, q)}
@@ -215,7 +219,7 @@ export function BagLineItem({
                   className="underline underline-offset-4"
                   aria-describedby={id}
                 >
-                  Edit
+                  {t("Edit")}
                 </button>
               )}
               <button
@@ -223,7 +227,7 @@ export function BagLineItem({
                 onClick={() => saveForLater(line.sku)}
                 className="underline underline-offset-4"
               >
-                Save for later
+                {t("Save for later")}
               </button>
               <button
                 type="button"
@@ -237,14 +241,14 @@ export function BagLineItem({
                 }}
                 className="underline underline-offset-4"
               >
-                Move to wishlist
+                {t("Move to wishlist")}
               </button>
               <button
                 type="button"
                 onClick={() => remove(line.sku)}
                 className="underline underline-offset-4"
               >
-                Remove
+                {t("Remove")}
               </button>
               <span id={id} className="sr-only">
                 {line.name}
@@ -257,7 +261,7 @@ export function BagLineItem({
         <button
           type="button"
           onClick={() => remove(line.sku)}
-          aria-label={`Remove ${line.name}`}
+          aria-label={t("Remove {name}", { name: line.name })}
           className="self-start p-1 text-ink-soft hover:text-ink"
         >
           <CloseIcon size={20} className="size-4" />
@@ -299,16 +303,17 @@ export function OrderSummary({
   shippingLabel?: string;
   children?: ReactNode;
 }) {
+  const t = useT();
   const { totals } = bag;
   return (
     <section aria-labelledby="summary-title" className="bg-surface p-5 md:p-6">
       <h2 id="summary-title" className="text-label">
-        Order summary
+        {t("Order summary")}
       </h2>
       <dl className="mt-5 flex flex-col gap-3 text-sm">
         <SummaryRow
-          label={`Subtotal (${bag.itemCount} ${bag.itemCount === 1 ? "item" : "items"})`}
-          value={formatMoney(totals.subtotal)}
+          label={t.plural(bag.itemCount, "Subtotal ({count} item)", "Subtotal ({count} items)")}
+          value={t.money(totals.subtotal)}
         />
         {bag.applied
           .filter((a) => a.amount > 0)
@@ -316,22 +321,22 @@ export function OrderSummary({
             <SummaryRow
               key={a.id}
               label={a.code ? `${a.name} (${a.code})` : a.name}
-              value={`−${formatMoney(a.amount)}`}
+              value={`−${t.money(a.amount)}`}
               tone="sale"
             />
           ))}
         <SummaryRow
           label={shippingLabel}
-          value={totals.shipping === 0 ? "Free" : formatMoney(totals.shipping)}
+          value={totals.shipping === 0 ? "Free" : t.money(totals.shipping)}
         />
-        <SummaryRow label={TAX_LABEL} value={formatMoney(totals.tax)} />
+        <SummaryRow label={TAX_LABEL} value={t.money(totals.tax)} />
         {totals.giftCard > 0 && (
-          <SummaryRow label="Gift card" value={`−${formatMoney(totals.giftCard)}`} />
+          <SummaryRow label={t("Gift card")} value={`−${t.money(totals.giftCard)}`} />
         )}
         {totals.rewards > 0 && (
-          <SummaryRow label="Rewards" value={`−${formatMoney(totals.rewards)}`} />
+          <SummaryRow label={t("Rewards")} value={`−${t.money(totals.rewards)}`} />
         )}
-        <SummaryRow label="Total" value={formatMoney(totals.total)} tone="strong" />
+        <SummaryRow label={t("Total")} value={t.money(totals.total)} tone="strong" />
       </dl>
       {children && <div className="mt-6 flex flex-col gap-3">{children}</div>}
     </section>
@@ -340,6 +345,7 @@ export function OrderSummary({
 
 /** Promo code entry with applied and rejected codes listed below. */
 export function PromoCodeField({ bag }: { bag: BagView | null }) {
+  const t = useT();
   const id = useId();
   const add = useBagStore((s) => s.addPromoCode);
   const remove = useBagStore((s) => s.removePromoCode);
@@ -357,14 +363,14 @@ export function PromoCodeField({ bag }: { bag: BagView | null }) {
       <form onSubmit={onSubmit} className="flex items-start gap-2">
         <Input
           id={id}
-          label="Promo code"
+          label={t("Promo code")}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           autoComplete="off"
           className="flex-1"
         />
         <Button type="submit" variant="secondary" className="mt-7">
-          Apply
+          {t("Apply")}
         </Button>
       </form>
       {codes.length > 0 && (
@@ -384,7 +390,7 @@ export function PromoCodeField({ bag }: { bag: BagView | null }) {
               <button
                 type="button"
                 onClick={() => remove(c.code)}
-                aria-label={`Remove code ${c.code}`}
+                aria-label={t("Remove code {code}", { code: c.code })}
                 className="text-ink-soft hover:text-ink"
               >
                 <CloseIcon size={20} className="size-4" />
@@ -399,6 +405,7 @@ export function PromoCodeField({ bag }: { bag: BagView | null }) {
 
 /** Gift card entry and, for members, a choice of rewards to apply. */
 export function Redemptions({ bag }: { bag: BagView | null }) {
+  const t = useT();
   const id = useId();
   const giftCardCode = useBagStore((s) => s.giftCardCode);
   const setGiftCardCode = useBagStore((s) => s.setGiftCardCode);
@@ -412,8 +419,11 @@ export function Redemptions({ bag }: { bag: BagView | null }) {
         <div className="flex items-center justify-between gap-3 text-sm">
           {bag.giftCard.status === "applied" ? (
             <span className="text-success">
-              Gift card ending {bag.giftCard.last4}: {formatMoney(bag.giftCard.applied)} applied (
-              {formatMoney(bag.giftCard.balance)} balance)
+              {t("Gift card ending {last4}: {applied} applied ({balance} balance)", {
+                last4: bag.giftCard.last4,
+                applied: t.money(bag.giftCard.applied),
+                balance: t.money(bag.giftCard.balance),
+              })}
             </span>
           ) : (
             <span role="alert" className="text-sale">
@@ -425,7 +435,7 @@ export function Redemptions({ bag }: { bag: BagView | null }) {
             onClick={() => setGiftCardCode(null)}
             className="text-xs underline underline-offset-4"
           >
-            Remove
+            {t("Remove")}
           </button>
         </div>
       ) : (
@@ -439,33 +449,35 @@ export function Redemptions({ bag }: { bag: BagView | null }) {
         >
           <Input
             id={id}
-            label="Gift card number"
+            label={t("Gift card number")}
             value={value}
             onChange={(e) => setValue(e.target.value)}
             autoComplete="off"
             className="flex-1"
           />
           <Button type="submit" variant="secondary" className="mt-7">
-            Apply
+            {t("Apply")}
           </Button>
         </form>
       )}
 
       {bag?.rewards && (
         <Select
-          label={`Use rewards (${bag.rewards.points.toLocaleString(LOCALE)} points)`}
+          label={t("Use rewards ({value1} points)", {
+            value1: t.number(bag.rewards.points),
+          })}
           value={String(rewardsValue)}
           onChange={(e) => setRewardsValue(Number(e.target.value))}
           options={[
             { value: "0", label: "Don't use rewards" },
             ...bag.rewards.options.map((v) => ({
               value: String(v),
-              label: `${formatMoney(v)} (${v} points)`,
+              label: `${t.money(v)} (${v} points)`,
             })),
           ]}
           hint={
             bag.rewards.options.length === 0
-              ? "Earn 500 points to unlock your first EGP 50 reward."
+              ? t("Earn 500 points to unlock your first EGP 50 reward.")
               : undefined
           }
         />

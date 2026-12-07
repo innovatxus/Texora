@@ -4,11 +4,11 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { Button, Input, Radio, RadioGroup, Textarea } from "@/components/primitives";
 import { brand } from "@/config/brand";
 import { paymentLinkItem } from "@/lib/storage/items";
-import { formatMoney } from "@/lib/format/money";
 import { startGiftCardPurchase } from "@/lib/giftcards/actions";
 import { addDays, businessDate, GIFT_CARD_PRESETS } from "@/lib/giftcards/codes";
 import { giftCardPurchaseFormSchema } from "@/lib/giftcards/schema";
 import { cn } from "@/lib/utils/cn";
+import { useT } from "@/i18n/client";
 
 const newKey = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -19,6 +19,7 @@ type Errors = Partial<Record<string, string>>;
 
 /** E-gift card: amount, recipient, message and delivery date, then card payment. */
 export function GiftCardPurchaseForm({ available }: { available: boolean }) {
+  const t = useT();
   const id = useId();
   const [preset, setPreset] = useState<number | "custom">(GIFT_CARD_PRESETS[1]);
   const [custom, setCustom] = useState("");
@@ -78,7 +79,7 @@ export function GiftCardPurchaseForm({ available }: { available: boolean }) {
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-12 lg:grid-cols-[1fr_22rem]">
       <div className="flex flex-col gap-10">
-        <RadioGroup legend="Amount" orientation="horizontal" error={errors.amount}>
+        <RadioGroup legend={t("Amount")} orientation="horizontal" error={errors.amount}>
           {GIFT_CARD_PRESETS.map((value) => (
             <label
               key={value}
@@ -97,7 +98,7 @@ export function GiftCardPurchaseForm({ available }: { available: boolean }) {
                 checked={preset === value}
                 onChange={() => setPreset(value)}
               />
-              {formatMoney(value)}
+              {t.money(value)}
             </label>
           ))}
           <label
@@ -116,14 +117,14 @@ export function GiftCardPurchaseForm({ available }: { available: boolean }) {
               checked={preset === "custom"}
               onChange={() => setPreset("custom")}
             />
-            Other amount
+            {t("Other amount")}
           </label>
         </RadioGroup>
         {preset === "custom" && (
           <Input
             id={`${id}-custom`}
-            label="Amount in EGP"
-            hint="From EGP 250 to EGP 25,000"
+            label={t("Amount in EGP")}
+            hint={t("From EGP 250 to EGP 25,000")}
             inputMode="numeric"
             value={custom}
             onChange={(e) => setCustom(e.target.value.replace(/[^\d.]/g, ""))}
@@ -132,10 +133,10 @@ export function GiftCardPurchaseForm({ available }: { available: boolean }) {
         )}
 
         <fieldset className="grid gap-5 sm:grid-cols-2">
-          <legend className="mb-4 text-label">Who is it for?</legend>
+          <legend className="mb-4 text-label">{t("Who is it for?")}</legend>
           <Input
             id={`${id}-recipient-name`}
-            label="Recipient's name"
+            label={t("Recipient's name")}
             required
             autoComplete="off"
             value={recipientName}
@@ -144,7 +145,7 @@ export function GiftCardPurchaseForm({ available }: { available: boolean }) {
           />
           <Input
             id={`${id}-recipient-email`}
-            label="Recipient's email"
+            label={t("Recipient's email")}
             type="email"
             required
             autoComplete="off"
@@ -154,7 +155,7 @@ export function GiftCardPurchaseForm({ available }: { available: boolean }) {
           />
           <Textarea
             id={`${id}-message`}
-            label="Message (optional)"
+            label={t("Message (optional)")}
             rows={3}
             maxLength={300}
             showCount
@@ -166,10 +167,10 @@ export function GiftCardPurchaseForm({ available }: { available: boolean }) {
         </fieldset>
 
         <fieldset className="grid gap-5 sm:grid-cols-2">
-          <legend className="mb-4 text-label">From</legend>
+          <legend className="mb-4 text-label">{t("From")}</legend>
           <Input
             id={`${id}-sender`}
-            label="Your name"
+            label={t("Your name")}
             required
             autoComplete="name"
             value={senderName}
@@ -178,27 +179,27 @@ export function GiftCardPurchaseForm({ available }: { available: boolean }) {
           />
           <Input
             id={`${id}-email`}
-            label="Your email"
+            label={t("Your email")}
             type="email"
             required
             autoComplete="email"
-            hint="For your receipt."
+            hint={t("For your receipt.")}
             value={purchaserEmail}
             onChange={(e) => setPurchaserEmail(e.target.value)}
             error={errors.purchaserEmail}
           />
         </fieldset>
 
-        <RadioGroup legend="When should we send it?" error={errors.deliverOn}>
+        <RadioGroup legend={t("When should we send it?")} error={errors.deliverOn}>
           <Radio
             name={`${id}-when`}
-            label="Today, once payment is confirmed"
+            label={t("Today, once payment is confirmed")}
             checked={when === "today"}
             onChange={() => setWhen("today")}
           />
           <Radio
             name={`${id}-when`}
-            label="On a date I choose"
+            label={t("On a date I choose")}
             checked={when === "later"}
             onChange={() => setWhen("later")}
           />
@@ -206,7 +207,7 @@ export function GiftCardPurchaseForm({ available }: { available: boolean }) {
         {when === "later" && (
           <Input
             id={`${id}-date`}
-            label="Delivery date"
+            label={t("Delivery date")}
             type="date"
             min={addDays(businessDate(new Date()), 1)}
             max={addDays(businessDate(new Date()), 365)}
@@ -225,17 +226,20 @@ export function GiftCardPurchaseForm({ available }: { available: boolean }) {
           <span className="font-display text-xl tracking-[0.28em] uppercase">{brand.name}</span>
           <span>
             <span className="block text-sm opacity-80">
-              {recipientName ? `For ${recipientName}` : "E-gift card"}
+              {recipientName
+                ? t("For {recipientName}", { recipientName: recipientName })
+                : t("E-gift card")}
             </span>
             <span className="font-display text-4xl tabular-nums">
-              {amountValid ? formatMoney(amount) : "EGP –"}
+              {amountValid ? t.money(amount) : t("EGP –")}
             </span>
           </span>
         </div>
         {!available && (
           <p className="bg-surface-muted p-4 text-sm">
-            E-gift cards are paid by card, and card payments are unavailable right now. Please try
-            again later.
+            {t(
+              "E-gift cards are paid by card, and card payments are unavailable right now. Please try again later.",
+            )}
           </p>
         )}
         {errors.form && (
@@ -244,10 +248,10 @@ export function GiftCardPurchaseForm({ available }: { available: boolean }) {
           </p>
         )}
         <Button type="submit" size="lg" fullWidth loading={pending} disabled={!available}>
-          Continue to payment
+          {t("Continue to payment")}
         </Button>
         <p className="text-xs text-ink-soft">
-          Valid for five years. Can be used online across as many orders as you like.
+          {t("Valid for five years. Can be used online across as many orders as you like.")}
         </p>
       </aside>
     </form>

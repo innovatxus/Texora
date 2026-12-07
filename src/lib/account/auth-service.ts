@@ -13,6 +13,9 @@ import {
 } from "@/lib/auth/identity";
 import { passwordProblem } from "@/lib/auth/password";
 import { canSystemGrant, isRole, type Role } from "@/lib/auth/rbac";
+import { localizePath } from "@/i18n/config";
+import { getRequestLocale } from "@/i18n/request";
+import { emailTranslator } from "@/lib/email/locale";
 import { sendEmail } from "@/lib/email/send";
 import {
   CustomerPasswordResetEmail,
@@ -96,14 +99,16 @@ export async function registerCustomer(
       after: { role },
     });
     try {
+      const locale = await getRequestLocale();
       await sendEmail({
         to: input.email,
-        subject: `Welcome to ${brand.name}`,
+        subject: emailTranslator(locale)("Welcome to {brand}", { brand: brand.name }),
+        locale,
         template: createElement(CustomerWelcomeEmail, {
           brandName: brand.name,
           firstName: input.firstName,
           rewards: input.joinRewards,
-          link: siteUrl("/account"),
+          link: siteUrl(localizePath("/account", locale)),
         }),
         kind: "customer_welcome",
         ref: uid,
@@ -169,13 +174,22 @@ export async function requestCustomerPasswordReset(email: string, ip: string): P
   } catch {
     return;
   }
-  const link = await auth.generatePasswordResetLink(email, { url: siteUrl("/auth/signin") });
+  const locale = await getRequestLocale();
+  const link = await auth.generatePasswordResetLink(email, {
+    url: siteUrl(localizePath("/auth/signin", locale)),
+  });
   await sendEmail({
     to: email,
-    subject: `Reset your ${brand.name} password`,
+    subject: emailTranslator(locale)("Reset your {brand} password", { brand: brand.name }),
+    locale,
     template: createElement(CustomerPasswordResetEmail, {
       brandName: brand.name,
-      link: siteUrl(`/auth/reset-password?oobCode=${encodeURIComponent(oobCodeFromLink(link))}`),
+      link: siteUrl(
+        localizePath(
+          `/auth/reset-password?oobCode=${encodeURIComponent(oobCodeFromLink(link))}`,
+          locale,
+        ),
+      ),
     }),
     kind: "customer_password_reset",
   });

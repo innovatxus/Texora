@@ -8,6 +8,7 @@ import { Button, Input, Select } from "@/components/primitives";
 import { areaSuggestions } from "@/config/egypt-address";
 import { COUNTRY, GOVERNORATES } from "@/config/locale";
 import { checkoutAddressSchema, type CheckoutAddress } from "@/lib/orders/checkout-schema";
+import { useT } from "@/i18n/client";
 
 type AddressInput = z.input<typeof checkoutAddressSchema>;
 
@@ -35,6 +36,7 @@ export function AddressForm({
   children,
   secondaryAction,
 }: AddressFormProps) {
+  const t = useT();
   const {
     register,
     handleSubmit,
@@ -53,7 +55,7 @@ export function AddressForm({
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5 sm:grid-cols-2">
       <Input
         id={`${section}-first`}
-        label="First name"
+        label={t("First name")}
         autoComplete={ac("given-name")}
         required
         error={errors.firstName?.message}
@@ -61,7 +63,7 @@ export function AddressForm({
       />
       <Input
         id={`${section}-last`}
-        label="Last name"
+        label={t("Last name")}
         autoComplete={ac("family-name")}
         required
         error={errors.lastName?.message}
@@ -69,7 +71,7 @@ export function AddressForm({
       />
       <Input
         id={`${section}-line1`}
-        label="Address"
+        label={t("Address")}
         autoComplete={ac("address-line1")}
         required
         error={errors.line1?.message}
@@ -78,7 +80,7 @@ export function AddressForm({
       />
       <Input
         id={`${section}-line2`}
-        label="Apartment, suite, etc. (optional)"
+        label={t("Apartment, suite, etc. (optional)")}
         autoComplete={ac("address-line2")}
         error={errors.line2?.message}
         className="sm:col-span-2"
@@ -86,7 +88,7 @@ export function AddressForm({
       />
       <Input
         id={`${section}-city`}
-        label="City or district"
+        label={t("City or district")}
         autoComplete={ac("address-level2")}
         required
         list={`${section}-areas`}
@@ -101,17 +103,17 @@ export function AddressForm({
       <div className="grid grid-cols-2 gap-5">
         <Select
           id={`${section}-region`}
-          label="Governorate"
+          label={t("Governorate")}
           autoComplete={ac("address-level1")}
           required
-          placeholder="Governorate"
+          placeholder={t("Governorate")}
           options={GOVERNORATES.map((g) => ({ value: g.code, label: g.name }))}
           error={errors.region?.message}
           {...register("region")}
         />
         <Input
           id={`${section}-zip`}
-          label="Postal code (optional)"
+          label={t("Postal code (optional)")}
           inputMode="numeric"
           autoComplete={ac("postal-code")}
           error={errors.postalCode?.message}
@@ -120,11 +122,11 @@ export function AddressForm({
       </div>
       <Input
         id={`${section}-phone`}
-        label="Phone"
+        label={t("Phone")}
         type="tel"
         autoComplete={ac("tel")}
         required
-        hint="Egyptian mobile, e.g. 010 1234 5678. For delivery updates only."
+        hint={t("Egyptian mobile, e.g. 010 1234 5678. For delivery updates only.")}
         error={errors.phone?.message}
         className="sm:col-span-2"
         {...register("phone")}

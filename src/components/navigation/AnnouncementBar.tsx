@@ -1,6 +1,5 @@
 "use client";
 
-import NextLink from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "@/components/icons";
 import type { Announcement } from "@/config/announcements";
@@ -8,6 +7,7 @@ import { useNow } from "@/lib/browser/hooks";
 import { useStoredItem } from "@/lib/storage/hooks";
 import { announcementsDismissedItem } from "@/lib/storage/items";
 import { cn } from "@/lib/utils/cn";
+import { Link as NextLink, useT } from "@/i18n/client";
 
 const ROTATE_MS = 6000;
 
@@ -24,6 +24,7 @@ function formatRemaining(ms: number): string {
  * not announced (WAI carousel pattern); manual controls are.
  */
 export function AnnouncementBar({ announcements }: { announcements: readonly Announcement[] }) {
+  const t = useT();
   const now = useNow(30_000);
   const dismissed = useStoredItem(announcementsDismissedItem) === "1";
   const [index, setIndex] = useState(0);
@@ -52,7 +53,7 @@ export function AnnouncementBar({ announcements }: { announcements: readonly Ann
 
   return (
     <section
-      aria-label="Promotions"
+      aria-label={t("Promotions")}
       aria-roledescription="carousel"
       className="relative bg-ink text-canvas print:hidden"
       onMouseEnter={() => setPaused(true)}
@@ -60,12 +61,12 @@ export function AnnouncementBar({ announcements }: { announcements: readonly Ann
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="container-page flex h-10 items-center justify-center gap-2 pr-12 sm:pr-14">
+      <div className="container-page flex h-10 items-center justify-center gap-2 pe-12 sm:pe-14">
         {count > 1 && (
           <button
             type="button"
             onClick={() => go(-1)}
-            aria-label="Previous message"
+            aria-label={t("Previous message")}
             className="hidden size-8 items-center justify-center sm:inline-flex"
           >
             <ChevronLeftIcon />
@@ -77,13 +78,13 @@ export function AnnouncementBar({ announcements }: { announcements: readonly Ann
         >
           <span>{current.message}</span>
           {current.endsAt && now !== null && (
-            <span className="ml-2 tabular-nums">
-              · Ends in {formatRemaining(Date.parse(current.endsAt) - now)}
+            <span className="ms-2 tabular-nums">
+              {t("· Ends in {now}", { now: formatRemaining(Date.parse(current.endsAt) - now) })}
             </span>
           )}
           {current.link && (
-            <NextLink href={current.link.href} className="ml-3 underline underline-offset-4">
-              {current.link.label}
+            <NextLink href={current.link.href} className="ms-3 underline underline-offset-4">
+              {t(current.link.label)}
             </NextLink>
           )}
         </p>
@@ -91,7 +92,7 @@ export function AnnouncementBar({ announcements }: { announcements: readonly Ann
           <button
             type="button"
             onClick={() => go(1)}
-            aria-label="Next message"
+            aria-label={t("Next message")}
             className="hidden size-8 items-center justify-center sm:inline-flex"
           >
             <ChevronRightIcon />
@@ -100,10 +101,10 @@ export function AnnouncementBar({ announcements }: { announcements: readonly Ann
       </div>
       <button
         type="button"
-        aria-label="Dismiss promotions"
+        aria-label={t("Dismiss promotions")}
         onClick={() => announcementsDismissedItem.write("1")}
         className={cn(
-          "absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center",
+          "absolute end-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center",
         )}
       >
         <CloseIcon />

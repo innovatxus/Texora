@@ -16,6 +16,8 @@ import { selectBagCount, useBagStore } from "@/stores/bag";
 import { useUiStore } from "@/stores/ui";
 import { Logo } from "./Logo";
 import { MegaMenu } from "./MegaMenu";
+import { useT } from "@/i18n/client";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const COMPACT_AFTER = 80;
 const DIRECTION_THRESHOLD = 6;
@@ -56,6 +58,7 @@ function useHeaderScroll(locked: boolean) {
 
 /** Sticky site header: logo, department nav with mega menus, search, stores, account, wishlist and bag. */
 export function Header() {
+  const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
   const { hidden, compact } = useHeaderScroll(menuOpen);
   const open = useUiStore((s) => s.open);
@@ -76,13 +79,13 @@ export function Header() {
       >
         <div className="flex items-center lg:hidden">
           <IconButton
-            label="Open menu"
+            label={t("Open menu")}
             icon={<MenuIcon size={24} />}
             onClick={() => open("mobile-nav")}
-            className="-ml-2.5"
+            className="-ms-2.5"
           />
           <IconButton
-            label="Search"
+            label={t("Search")}
             icon={<SearchIcon size={24} />}
             onClick={() => open("search")}
           />
@@ -94,44 +97,45 @@ export function Header() {
         </div>
 
         <div className="flex items-center justify-end">
+          <LanguageSwitcher className="me-1 hidden xl:inline-flex" />
           <button
             type="button"
             onClick={() => open("search")}
-            className="mr-2 hidden h-10 w-56 items-center gap-3 border border-ink-subtle px-3 text-sm text-ink-subtle transition-colors duration-fast hover:border-brand hover:text-brand xl:flex"
+            className="me-2 hidden h-10 w-56 items-center gap-3 border border-ink-subtle px-3 text-sm text-ink-subtle transition-colors duration-fast hover:border-brand hover:text-brand xl:flex"
           >
             <SearchIcon />
-            <span>Search</span>
+            <span>{t("Search")}</span>
           </button>
           <IconButton
-            label="Search"
+            label={t("Search")}
             icon={<SearchIcon size={24} />}
             onClick={() => open("search")}
             className="hidden lg:inline-flex xl:hidden"
           />
           <IconLink
             href="/stores"
-            label="Find a store"
+            label={t("Find a store")}
             icon={<StoreIcon size={24} />}
             className="hidden lg:inline-flex"
           />
           <IconLink
             href="/account"
-            label="Account"
+            label={t("Account")}
             icon={<AccountIcon size={24} />}
             className="hidden sm:inline-flex"
           />
           <IconLink
             href="/account/wishlist"
-            label="Wishlist"
+            label={t("Wishlist")}
             icon={<HeartIcon size={24} />}
             className="hidden md:inline-flex"
           />
           <IconLink
             href="/bag"
-            label="Bag"
+            label={t("Bag")}
             icon={<BagIcon size={24} />}
             count={bagCount}
-            className="-mr-2.5"
+            className="-me-2.5"
           />
         </div>
       </div>

@@ -8,6 +8,7 @@ import {
   EmailSignoff,
   EmailText,
 } from "./Layout";
+import { et } from "../locale";
 
 /** Sent after sign-up: what the account is for, and a way back to the shop. */
 export function CustomerWelcomeEmail({
@@ -28,10 +29,14 @@ export function CustomerWelcomeEmail({
       preview={`Welcome to ${brandName}, ${firstName}. Your account is ready.`}
       footer="Didn't create this account? Reply to this email and we'll look into it."
     >
-      <EmailHeading eyebrow="Welcome">It&apos;s good to have you, {firstName}</EmailHeading>
+      <EmailHeading eyebrow={et("Welcome")}>
+        {et("It's good to have you, {firstName}", { firstName: firstName })}
+      </EmailHeading>
       <EmailText>
-        Your {brandName} account is ready. Considered clothing from independent shops, delivered to
-        your door, with everything about your orders in one place.
+        {et(
+          "Your {brandName} account is ready. Considered clothing from independent shops, delivered to your door, with everything about your orders in one place.",
+          { brandName: brandName },
+        )}
       </EmailText>
       <EmailList
         items={[
@@ -42,11 +47,11 @@ export function CustomerWelcomeEmail({
         ]}
       />
       {rewards && (
-        <EmailNotice title="You're a rewards member">
-          Every purchase earns points you can spend at checkout.
+        <EmailNotice title={et("You're a rewards member")}>
+          {et("Every purchase earns points you can spend at checkout.")}
         </EmailNotice>
       )}
-      <EmailButton href={link}>Go to your account</EmailButton>
+      <EmailButton href={link}>{et("Go to your account")}</EmailButton>
       <EmailSignoff brandName={brandName} />
     </EmailLayout>
   );
@@ -65,16 +70,19 @@ export function CustomerPasswordResetEmail({
       brandName={brandName}
       preview={`Reset your ${brandName} password. The link works for one hour.`}
     >
-      <EmailHeading eyebrow="Account security">Reset your password</EmailHeading>
+      <EmailHeading eyebrow={et("Account security")}>{et("Reset your password")}</EmailHeading>
       <EmailText>
-        We received a request to reset the password for your {brandName} account. Choose a new one
-        with the button below. The link works for one hour and only once.
+        {et(
+          "We received a request to reset the password for your {brandName} account. Choose a new one with the button below. The link works for one hour and only once.",
+          { brandName: brandName },
+        )}
       </EmailText>
-      <EmailButton href={link}>Choose a new password</EmailButton>
+      <EmailButton href={link}>{et("Choose a new password")}</EmailButton>
       <EmailLinkFallback href={link} />
-      <EmailNotice tone="warning" title="Didn't ask for this?">
-        You can ignore this email; your password won&apos;t change. We&apos;ll never ask for your
-        password by email or phone.
+      <EmailNotice tone="warning" title={et("Didn't ask for this?")}>
+        {et(
+          "You can ignore this email; your password won't change. We'll never ask for your password by email or phone.",
+        )}
       </EmailNotice>
     </EmailLayout>
   );

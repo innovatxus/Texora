@@ -1,12 +1,12 @@
 "use client";
 
-import NextLink from "next/link";
 import type { ReactNode } from "react";
 import { PriceDisplay } from "@/components/commerce/PriceDisplay";
 import { ProductImage } from "@/components/commerce/ProductImage";
 import { CarouselTrack } from "@/components/editorial/CarouselTrack";
 import { clearHistory } from "@/lib/history/client";
 import { useRecentlyViewedStore } from "@/stores/recentlyViewed";
+import { Link as NextLink, useT } from "@/i18n/client";
 
 /**
  * "Recently viewed" from this browser (or the signed-in account), excluding
@@ -23,6 +23,7 @@ export function RecentlyViewed({
   /** Shown under the heading, e.g. links back to recent searches. */
   intro?: ReactNode;
 }) {
+  const t = useT();
   const items = useRecentlyViewedStore((s) => s.items).filter((i) => i.productId !== excludeId);
   if (items.length === 0 && !intro) return null;
   return (
@@ -37,7 +38,7 @@ export function RecentlyViewed({
             onClick={() => void clearHistory("product")}
             className="shrink-0 text-label underline-offset-4 hover:underline"
           >
-            Clear history
+            {t("Clear history")}
           </button>
         )}
       </div>

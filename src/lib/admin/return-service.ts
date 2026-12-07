@@ -161,8 +161,9 @@ export async function refundReturn(
       amount: value,
       email: record.email,
       firstName: order.shippingAddress.firstName,
-      reference: `return ${record.number}`,
+      reference: record.number,
       issuedBy: actorOf(actor),
+      locale: record.locale,
     });
     storeCreditLast4 = credit.last4;
   }

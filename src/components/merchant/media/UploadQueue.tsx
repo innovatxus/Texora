@@ -2,6 +2,7 @@
 
 import { useShallow } from "zustand/react/shallow";
 import { useUploadStore, type UploadItem } from "@/stores/uploads";
+import { useT } from "@/i18n/client";
 
 const STATUS: Record<UploadItem["status"], string> = {
   checking: "Waiting",
@@ -24,6 +25,7 @@ export function UploadQueue({
   ownerKey: string;
   hideDone?: boolean;
 }) {
+  const t = useT();
   const items = useUploadStore(useShallow((s) => s.items.filter((i) => i.ownerKey === ownerKey)));
   const { cancel, retry, remove } = useUploadStore(
     useShallow((s) => ({ cancel: s.cancel, retry: s.retry, remove: s.remove })),
@@ -37,7 +39,9 @@ export function UploadQueue({
   return (
     <div className="flex flex-col gap-3">
       <p aria-live="polite" className="sr-only">
-        {active.length > 0 ? `${done} of ${active.length} uploaded` : ""}
+        {active.length > 0
+          ? t("{done} of {length} uploaded", { done: done, length: active.length })
+          : ""}
       </p>
       {visible.length > 0 && (
         <ul className="flex flex-col gap-3">
@@ -56,7 +60,7 @@ export function UploadQueue({
               {(item.status === "uploading" || item.status === "processing") && (
                 <div
                   role="progressbar"
-                  aria-label={`Uploading ${item.fileName}`}
+                  aria-label={t("Uploading {fileName}", { fileName: item.fileName })}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(item.progress * 100)}
@@ -76,7 +80,8 @@ export function UploadQueue({
                     onClick={() => cancel(item.id)}
                     className="min-h-11 underline underline-offset-4"
                   >
-                    Cancel<span className="sr-only"> {item.fileName}</span>
+                    {t("Cancel")}
+                    <span className="sr-only"> {item.fileName}</span>
                   </button>
                 )}
                 {item.status === "error" && (
@@ -86,14 +91,16 @@ export function UploadQueue({
                       onClick={() => retry(item.id)}
                       className="min-h-11 font-medium underline underline-offset-4"
                     >
-                      Retry<span className="sr-only"> {item.fileName}</span>
+                      {t("Retry")}
+                      <span className="sr-only"> {item.fileName}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => remove(item.id)}
                       className="min-h-11 underline underline-offset-4"
                     >
-                      Dismiss<span className="sr-only"> {item.fileName}</span>
+                      {t("Dismiss")}
+                      <span className="sr-only"> {item.fileName}</span>
                     </button>
                   </>
                 )}

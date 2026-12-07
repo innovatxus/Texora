@@ -4,8 +4,12 @@
 /* Font families resolve from the next/font CSS variables set on <html>. */
 @theme inline {
   --font-*: initial;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+  /* Latin glyphs come from the first font; Arabic falls through to its own face. The Arabic
+     fonts load on Arabic pages only, so each has a fallback: an undefined var() would
+     otherwise void the whole list. */
+  --font-sans:
+    var(--font-inter), var(--font-plex-arabic, system-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), var(--font-amiri, Georgia), ui-serif, Georgia, serif;
 }
 
 /* Motion (Section 4.4): drawers 300ms slide, menus 150ms fade + 4px, overlays fade. */
@@ -172,6 +176,16 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+  }
+
+  /* Arabic letters join: letter-spacing breaks them, and Arabic has no capitals. */
+  html[lang^="ar"] * {
+    letter-spacing: normal !important;
+  }
+
+  /* Arabic reads a touch larger and needs more line height for its marks. */
+  html[lang^="ar"] body {
+    line-height: 1.7;
   }
 
   body {

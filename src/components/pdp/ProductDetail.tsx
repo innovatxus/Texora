@@ -32,6 +32,7 @@ import { Fulfilment } from "./Fulfilment";
 import type { DeliveryTerms } from "@/lib/delivery/terms";
 import { Gallery } from "./Gallery";
 import { SizeGuideModal } from "./SizeGuideModal";
+import { useT } from "@/i18n/client";
 
 export interface PdpProductView {
   id: string;
@@ -79,6 +80,7 @@ export function ProductDetail({
   preview = false,
   delivery = null,
 }: ProductDetailProps) {
+  const t = useT();
   const [color, setColor] = useState(initialColor);
   const fits = fitsForColor(variants, color, product.fitFamilies);
   // A signed-in shopper's saved fit and size are the starting point; their own choice wins.
@@ -120,6 +122,7 @@ export function ProductDetail({
     product.badges,
     product.priceRange.min,
     product.priceRange.compareAtMin,
+    t,
   );
   const fitSummary = fitLabel(product.fitScore);
 
@@ -186,7 +189,7 @@ export function ProductDetail({
 
   const onAdd = () => {
     if (!sizeAvailable || !variant) {
-      setSizeError("Select a size to add this to your bag");
+      setSizeError(t("Select a size to add this to your bag"));
       sizeGroup.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       sizeGroup.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
       return;
@@ -246,7 +249,7 @@ export function ProductDetail({
         {breadcrumbs}
         {badge && (
           <Badge tone={badge.tone === "neutral" ? "muted" : badge.tone} className="mt-4">
-            {badge.label}
+            {t(badge.label)}
           </Badge>
         )}
         <h1 className="mt-3 font-display text-4xl">{product.name}</h1>
@@ -256,15 +259,15 @@ export function ProductDetail({
         {product.ratingCount > 0 && (
           <a href="#reviews" className="mt-2 flex w-fit items-center gap-2 text-sm hover:underline">
             <Rating value={product.ratingAvg} count={product.ratingCount} size="md" />
-            <span className="text-ink-soft">Read reviews</span>
+            <span className="text-ink-soft">{t("Read reviews")}</span>
           </a>
         )}
         <p className="mt-4 bg-surface-muted px-4 py-3 text-sm">
-          Members earn 1 point for every EGP 1.{" "}
+          {t("Members earn 1 point for every EGP 1.")}{" "}
           {product.finalSale ? (
-            <strong className="text-sale">Final sale: not eligible for return.</strong>
+            <strong className="text-sale">{t("Final sale: not eligible for return.")}</strong>
           ) : (
-            "Free returns within 15 days."
+            t("Free returns within 15 days.")
           )}
         </p>
 
@@ -294,7 +297,8 @@ export function ProductDetail({
             />
             {fitSummary && (
               <p className="mt-3 text-sm text-ink-soft">
-                Fit: <span className="text-ink">{fitSummary}</span> based on reviews
+                {t("Fit:")} <span className="text-ink">{t(fitSummary)}</span>{" "}
+                {t("based on reviews")}
               </p>
             )}
           </div>
@@ -309,7 +313,7 @@ export function ProductDetail({
           )}
           {stock?.kind === "low" && (
             <p className="text-sm text-warning" role="status">
-              Only {stock.remaining} left in this size
+              {t("Only {remaining} left in this size", { remaining: stock.remaining })}
             </p>
           )}
 
@@ -327,7 +331,11 @@ export function ProductDetail({
               onClick={onAdd}
               className="flex-1"
             >
-              {preview ? "Preview — not for sale yet" : outOfStock ? "Out of stock" : "Add to bag"}
+              {preview
+                ? t("Preview — not for sale yet")
+                : outOfStock
+                  ? t("Out of stock")
+                  : t("Add to bag")}
             </Button>
             {!preview && (
               <WishlistButton
@@ -362,7 +370,7 @@ export function ProductDetail({
           <PriceDisplay size="sm" showPercent={false} {...price} />
         </div>
         <Button tabIndex={showSticky ? 0 : -1} disabled={outOfStock || preview} onClick={onAdd}>
-          {preview ? "Preview only" : outOfStock ? "Out of stock" : "Add to bag"}
+          {preview ? t("Preview only") : outOfStock ? t("Out of stock") : t("Add to bag")}
         </Button>
       </div>
     </div>

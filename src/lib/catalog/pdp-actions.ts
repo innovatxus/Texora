@@ -2,6 +2,7 @@
 
 import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
+import { getRequestLocale } from "@/i18n/request";
 import { ActionError, runAction } from "@/lib/actions/run-action";
 import { getSession } from "@/lib/auth/session";
 import { getUserProfile } from "@/lib/data/admin-records";
@@ -103,6 +104,7 @@ export async function notifyBackInStock(input: unknown) {
           productId,
           sku,
           status: "pending",
+          locale: await getRequestLocale(),
           ...(session ? { userId: session.uid } : {}),
           createdAt: new Date(),
         });
@@ -138,6 +140,7 @@ export async function notifyPriceDrop(input: unknown) {
           productId,
           priceAtSubscribe: price,
           status: "pending",
+          locale: await getRequestLocale(),
           ...(session ? { userId: session.uid } : {}),
           createdAt: new Date(),
         });

@@ -121,6 +121,16 @@ export const COOKIES = {
     httpOnly: false,
     path: "/",
   },
+  language: {
+    kind: "cookie",
+    name: "tx_lang",
+    category: "necessary",
+    purpose: "Remembers the language you chose for the site: English or Arabic.",
+    provider: "Texora",
+    maxAgeSeconds: 365 * DAY,
+    httpOnly: true,
+    path: "/",
+  },
   visitorId: {
     kind: "cookie",
     name: "tx_vid",
@@ -368,7 +378,7 @@ export const THIRD_PARTY_COOKIES: readonly ThirdPartyCookieEntry[] = [
  * When the registry (and so the cookie policy) last changed, shown on the
  * policy. A test fails if an entry changes without this date moving on.
  */
-export const REGISTRY_UPDATED = "2026-11-23";
+export const REGISTRY_UPDATED = "2026-12-07";
 
 /** Every first-party entry, for the cookie policy and the preferences centre. */
 export const REGISTRY: readonly RegistryEntry[] = [

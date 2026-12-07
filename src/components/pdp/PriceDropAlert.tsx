@@ -4,9 +4,11 @@ import { useId, useState, type FormEvent } from "react";
 import { CheckIcon } from "@/components/icons";
 import { Button, Input } from "@/components/primitives";
 import { notifyPriceDrop } from "@/lib/catalog/pdp-actions";
+import { useT } from "@/i18n/client";
 
 /** "Email me if the price drops": a disclosure that reveals a one-field form. */
 export function PriceDropAlert({ productId }: { productId: string }) {
+  const t = useT();
   const id = useId();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -28,7 +30,7 @@ export function PriceDropAlert({ productId }: { productId: string }) {
   if (state === "done") {
     return (
       <p role="status" className="flex items-center gap-2 text-sm">
-        <CheckIcon /> We&apos;ll email you once if the price drops.
+        <CheckIcon /> {t("We'll email you once if the price drops.")}
       </p>
     );
   }
@@ -42,7 +44,7 @@ export function PriceDropAlert({ productId }: { productId: string }) {
         onClick={() => setOpen((v) => !v)}
         className="underline underline-offset-4 hover:text-accent"
       >
-        Email me if the price drops
+        {t("Email me if the price drops")}
       </button>
       {open && (
         <form
@@ -53,18 +55,18 @@ export function PriceDropAlert({ productId }: { productId: string }) {
         >
           <Input
             id={`${id}-email`}
-            label="Email for price alert"
+            label={t("Email for price alert")}
             hideLabel
             type="email"
             autoComplete="email"
-            placeholder="Email address"
+            placeholder={t("Email address")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             error={error ?? undefined}
             className="flex-1"
           />
           <Button type="submit" variant="secondary" loading={state === "pending"}>
-            Alert me
+            {t("Alert me")}
           </Button>
         </form>
       )}

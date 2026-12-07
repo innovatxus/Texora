@@ -1,6 +1,7 @@
-import NextLink from "next/link";
 import { HELP_TOPICS, type HelpGroup } from "@/config/help";
 import { cn } from "@/lib/utils/cn";
+import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 
 const GROUPS: Array<{ group: HelpGroup; title: string }> = [
   { group: "help", title: "Help" },
@@ -10,24 +11,25 @@ const GROUPS: Array<{ group: HelpGroup; title: string }> = [
 ];
 
 /** Topic navigation for the help centre, marking the current page. */
-export function HelpNav({ current }: { current: string | null }) {
+export async function HelpNav({ current }: { current: string | null }) {
+  const t = await getT();
   return (
-    <nav aria-label="Help topics" className="flex flex-col gap-8 text-sm">
+    <nav aria-label={t("Help topics")} className="flex flex-col gap-8 text-sm">
       <NextLink
         href="/help"
         aria-current={current === null ? "page" : undefined}
         className={cn("hover:underline", current === null && "font-medium underline")}
       >
-        Help centre
+        {t("Help centre")}
       </NextLink>
       {GROUPS.map(({ group, title }) => (
         <div key={group}>
-          <h2 className="text-label text-ink-subtle">{title}</h2>
+          <h2 className="text-label text-ink-subtle">{t(title)}</h2>
           <ul className="mt-3 flex flex-col gap-2">
             {group === "help" && (
               <li>
                 <NextLink href="/orders/lookup" className="hover:underline">
-                  Track an order
+                  {t("Track an order")}
                 </NextLink>
               </li>
             )}
@@ -41,7 +43,7 @@ export function HelpNav({ current }: { current: string | null }) {
                     current === topic.slug && "font-medium underline underline-offset-4",
                   )}
                 >
-                  {topic.title}
+                  {t(topic.title)}
                 </NextLink>
               </li>
             ))}

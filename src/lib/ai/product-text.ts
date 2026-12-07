@@ -6,6 +6,7 @@ import { productConfigFor } from "@/config/product-attributes";
 import { MERCHANT_LIMITS } from "@/config/merchant";
 import { formatComposition } from "@/config/product-attributes";
 import type { ProductDraftData } from "@/lib/validation/merchant";
+import { smoothProse } from "@/lib/format/prose";
 
 const P = MERCHANT_LIMITS.product;
 
@@ -21,7 +22,7 @@ export const AI_TEXT_FIELDS = {
     label: "product description",
     max: 900,
     brief:
-      "Two short paragraphs (60–120 words in all) on the look, the fabric and how to wear it. Warm, plain and specific; no hype, no exclamation marks.",
+      "Two short paragraphs (60–120 words in all) on the look, the fabric and how to wear it, in full, well-punctuated sentences. Warm, plain and specific; no hype, no exclamation marks, and no bullet points, lists, dashes or headings.",
   },
   highlight: {
     label: "highlight",
@@ -129,6 +130,7 @@ export function parseSuggestions(field: AiTextField, raw: string): string[] {
       .trim()
       .replace(/^["“]|["”]$/g, "")
       .trim();
+    if (field === "description") text = smoothProse(text);
     if (field === "highlight") text = text.replace(/\.$/, "");
     if (!text || text.length > max || seen.has(text.toLowerCase())) continue;
     seen.add(text.toLowerCase());
