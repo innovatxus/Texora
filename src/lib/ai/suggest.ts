@@ -97,7 +97,9 @@ export async function suggestProductText(
   const messages = withPhotos(buildMessages(field, current, facts), photos);
   const raw = await chatJson(messages, {
     model: photos.length ? visionModel() : textModel(),
-    timeoutMs: photos.length ? 40_000 : 25_000,
+    timeoutMs: photos.length ? 45_000 : 25_000,
+    // Looking closely at the photos is what makes suggestions accurate.
+    ...(photos.length ? { effort: "medium" as const } : {}),
   });
   const suggestions = parseSuggestions(field, raw);
   if (suggestions.length === 0) throw new ActionError("conflict", NOTHING_GOOD);
