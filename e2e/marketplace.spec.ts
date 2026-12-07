@@ -116,6 +116,13 @@ test.describe("marketplace", () => {
     // Back office: approve the shop, then the product.
     const staff = await newVisitor(browser, baseURL);
     await staffSignIn(staff, "admin@texora.test");
+    // The dashboard shows what's waiting, linking to the review queues.
+    await gotoReady(staff, "/admin");
+    await expect(staff.getByRole("link", { name: /Merchant products to review/ })).toHaveAttribute(
+      "href",
+      "/admin/merchants/products",
+    );
+    await expect(staff.getByRole("link", { name: /Merchant shops to review/ })).toBeVisible();
     await gotoReady(staff, "/admin/merchants");
     await staff.getByRole("link", { name: shopName }).click();
     await expect(staff.getByRole("heading", { level: 1, name: shopName })).toBeVisible();

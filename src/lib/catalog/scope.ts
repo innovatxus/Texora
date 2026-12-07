@@ -2,7 +2,13 @@ import "server-only";
 import { z } from "zod";
 import { buildIndex, search } from "@/lib/search/match";
 import { getSearchDocuments } from "@/lib/search/index-data";
-import { ATTRIBUTE_LABELS, type FacetContext, type SortKey } from "./listing";
+import {
+  ATTRIBUTE_LABELS,
+  NEW_ARRIVALS_SLUG,
+  newArrivals,
+  type FacetContext,
+  type SortKey,
+} from "./listing";
 import type { ListingProduct } from "./listing-types";
 import {
   getCategory,
@@ -66,9 +72,15 @@ export async function resolveScope(scope: ListingScope): Promise<ResolvedScope> 
     products = products.filter((p) => p.compareAtPrice !== undefined && p.compareAtPrice > p.price);
   if (scope.collection) {
     const collection = await getCollection(scope.collection);
-    const ids = new Set(collection?.productIds ?? []);
-    products = products.filter((p) => ids.has(p.id));
-    pinned = collection?.productIds ?? [];
+    if (scope.collection === NEW_ARRIVALS_SLUG) {
+      const fresh = newArrivals(products, collection?.productIds ?? [], Date.now());
+      products = fresh.products;
+      pinned = fresh.order;
+    } else {
+      const ids = new Set(collection?.productIds ?? []);
+      products = products.filter((p) => ids.has(p.id));
+      pinned = collection?.productIds ?? [];
+    }
   }
   if (scope.query) {
     const result = search(buildIndex(await getSearchDocuments()), scope.query, 500);

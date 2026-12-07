@@ -12,6 +12,33 @@ export const PAGE_SIZE = 24;
 /** Products added within this many days count as new. */
 export const NEW_WINDOW_DAYS = 30;
 
+/** The collection that fills itself with the newest products (plus any hand-picked ones). */
+export const NEW_ARRIVALS_SLUG = "new-arrivals";
+const NEW_ARRIVALS_DAYS = 60;
+const NEW_ARRIVALS_MIN = 24;
+
+/**
+ * New arrivals: the hand-picked products first, then every product added in
+ * the last 60 days, newest first; in a quiet spell, the 24 newest. Approved
+ * merchant products appear here without anyone curating them.
+ */
+export function newArrivals<T extends { id: string; createdAt: number }>(
+  products: readonly T[],
+  handPicked: readonly string[],
+  now: number,
+): { products: T[]; order: string[] } {
+  const newest = [...products].sort((a, b) => b.createdAt - a.createdAt);
+  const recent = newest.filter((p) => now - p.createdAt < NEW_ARRIVALS_DAYS * 86_400_000);
+  const chosen = recent.length >= NEW_ARRIVALS_MIN ? recent : newest.slice(0, NEW_ARRIVALS_MIN);
+  const picked = new Set(handPicked);
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const order = [
+    ...handPicked.filter((id) => byId.has(id)),
+    ...chosen.map((p) => p.id).filter((id) => !picked.has(id)),
+  ];
+  return { products: order.map((id) => byId.get(id) as T), order };
+}
+
 /** Listing sort options and their labels. */
 export const SORTS = {
   featured: "Featured",

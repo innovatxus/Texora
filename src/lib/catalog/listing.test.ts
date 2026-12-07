@@ -1,4 +1,5 @@
 import {
+  newArrivals,
   applyFilters,
   computeFacets,
   countActiveFilters,
@@ -288,5 +289,27 @@ describe("filter helpers", () => {
     expect(isFilterSelected(f, "material", "silk")).toBe(true);
     expect(isFilterSelected(f, "toggles", "sale")).toBe(true);
     expect(isFilterSelected(f, "toggles", "new")).toBe(false);
+  });
+});
+
+describe("newArrivals", () => {
+  const day = 86_400_000;
+  const now = 1_000 * day;
+  const item = (id: string, daysAgo: number) => ({ id, createdAt: now - daysAgo * day });
+
+  it("puts hand-picked products first, then the newest from the last 60 days", () => {
+    const recent = Array.from({ length: 30 }, (_, i) => item(`r${i}`, i + 1));
+    const all = [...recent, item("old", 200), item("pick", 300)];
+    const { order, products } = newArrivals(all, ["pick", "gone"], now);
+    expect(order[0]).toBe("pick");
+    expect(order.slice(1, 4)).toEqual(["r0", "r1", "r2"]);
+    expect(order).not.toContain("old");
+    expect(order).not.toContain("gone");
+    expect(products).toHaveLength(31);
+  });
+
+  it("shows the newest products in a quiet spell, so the page is never empty", () => {
+    const { order } = newArrivals([item("a", 400), item("b", 100), item("c", 250)], [], now);
+    expect(order).toEqual(["b", "c", "a"]);
   });
 });

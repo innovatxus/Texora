@@ -66,6 +66,10 @@ export interface QueueCounts {
   priceRequestsPending: number;
   contactRequestsOpen: number;
   ordersToShip: number;
+  /** Merchant shops submitted and waiting for approval. */
+  shopsToReview: number;
+  /** Merchant products submitted and waiting for approval. */
+  productsToReview: number;
 }
 
 /** Work waiting for staff, for the dashboard tiles. */
@@ -78,6 +82,8 @@ export async function getQueueCounts(): Promise<QueueCounts> {
     priceRequestsPending,
     contactRequestsOpen,
     ordersToShip,
+    shopsToReview,
+    productsToReview,
   ] = await Promise.all([
     count(
       db
@@ -88,6 +94,8 @@ export async function getQueueCounts(): Promise<QueueCounts> {
     count(db.collection("priceChangeRequests").where("status", "==", "pending")),
     count(db.collection("contactRequests").where("status", "==", "open")),
     count(db.collection("orders").where("status", "in", ["placed", "processing"])),
+    count(db.collection("shops").where("status", "==", "pending_review")),
+    count(db.collection("productDrafts").where("status", "==", "in_review")),
   ]);
   return {
     returnsToProcess,
@@ -95,5 +103,7 @@ export async function getQueueCounts(): Promise<QueueCounts> {
     priceRequestsPending,
     contactRequestsOpen,
     ordersToShip,
+    shopsToReview,
+    productsToReview,
   };
 }

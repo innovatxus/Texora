@@ -48,6 +48,8 @@ export async function ProductListing({
   emptyScope,
 }: ProductListingProps) {
   const params = await searchParams;
+  // Results depend on the request (filters, the "new" windows), never the prerender.
+  await connection();
   const resolved = await resolveScope(scope);
   const defaultSort = resolved.defaultSort;
   const { filters, sort, page } = parseListingQuery(
@@ -55,8 +57,6 @@ export async function ProductListing({
     resolved.context.attributeKeys,
     defaultSort,
   );
-  // Results depend on the request (filters, "new" window), never the prerender.
-  await connection();
   const now = requestTime();
   const extraParams: Record<string, string> = scope.query ? { q: scope.query } : {};
 

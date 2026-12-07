@@ -44,6 +44,23 @@ async function Dashboard() {
         </div>
       )}
 
+      {can("merchants.review") && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <StatCard
+            label="Merchant shops to review"
+            value={queues.shopsToReview}
+            href="/admin/merchants?status=pending_review"
+            hint={queues.shopsToReview ? "Waiting for approval" : "Nothing waiting"}
+          />
+          <StatCard
+            label="Merchant products to review"
+            value={queues.productsToReview}
+            href="/admin/merchants/products"
+            hint={queues.productsToReview ? "Waiting for approval" : "Nothing waiting"}
+          />
+        </div>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {can("fulfillment.write") && (
           <StatCard label="To ship" value={queues.ordersToShip} href="/admin/fulfillment" />
