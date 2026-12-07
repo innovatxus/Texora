@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { hasPermission, ROUTE_PERMISSIONS, type Role } from "../src/lib/auth/rbac";
+import { hasPermission, isStaffRole, ROUTE_PERMISSIONS, type Role } from "../src/lib/auth/rbac";
 import { generateSeed } from "../tests/fixtures/seed/generate";
 import { asReturningVisitor, gotoReady } from "./support/helpers";
 
@@ -11,7 +11,8 @@ test.beforeEach(async ({ context, baseURL }) => {
 });
 
 async function signIn(page: Page, email: string, next: string) {
-  await gotoReady(page, `/auth/signin?next=${encodeURIComponent(next)}`);
+  const signInPage = next.startsWith("/admin") ? "/admin/sign-in" : "/auth/signin";
+  await gotoReady(page, `${signInPage}?next=${encodeURIComponent(next)}`);
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
   await page.getByRole("textbox", { name: "Password", exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -21,6 +22,23 @@ async function signIn(page: Page, email: string, next: string) {
 
 /** Seeded accounts are `<role>@texora.test`, underscores as hyphens. */
 const emailFor = (role: Role) => `${role.replace(/_/g, "-")}@texora.test`;
+
+/** Signs in on the role's own page: the team, merchants and shoppers each have one. */
+async function signInAs(page: Page, role: Role) {
+  const vendor = role === "vendor";
+  const signInPage = isStaffRole(role)
+    ? "/admin/sign-in"
+    : vendor
+      ? "/merchant/sign-in"
+      : "/auth/signin";
+  await gotoReady(page, signInPage);
+  await page
+    .getByRole("textbox", { name: vendor ? "Email or username" : "Email", exact: true })
+    .fill(emailFor(role));
+  await page.getByRole("textbox", { name: "Password", exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).not.toHaveURL((u) => u.pathname === signInPage, { timeout: 30_000 });
+}
 
 test.describe("phase 9 flows", () => {
   test.setTimeout(180_000);
@@ -157,8 +175,7 @@ test.describe("role-based access on every restricted route", () => {
 
   for (const role of ROLES_TO_CHECK) {
     test(`${role}: allowed exactly where its permissions say`, async ({ page }) => {
-      // Land on the home page: every role can open it.
-      await signIn(page, emailFor(role), "/");
+      await signInAs(page, role);
       for (const { prefix, permission } of ADMIN_ROUTES) {
         const response = await page.request.get(prefix, { maxRedirects: 0 });
         const allowed = hasPermission(role, "admin.access") && hasPermission(role, permission);

@@ -112,9 +112,13 @@ test.describe("registration", () => {
     // A dedicated shopper, so the seeded customer keeps its role for other tests.
     const { email, username } = newMerchant(testInfo);
     await createShopper(email, PASSWORD);
-    await signInAsMerchant(page, email);
-    await expect(page).toHaveURL((u) => u.pathname === "/merchant/register", { timeout: 30_000 });
-    await page.waitForSelector("html[data-hydrated]", { state: "attached" });
+    // Shoppers sign in on the shop's page, then open the merchant registration.
+    await gotoReady(page, "/auth/signin");
+    await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
+    await page.getByRole("textbox", { name: "Password", exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL((u) => u.pathname === "/account", { timeout: 30_000 });
+    await gotoReady(page, "/merchant/register");
     await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
 
     await page.getByRole("textbox", { name: "Username" }).fill(username);
@@ -148,13 +152,10 @@ test.describe("sign-in", () => {
     await expect(page.getByText("Email/username or password is incorrect.")).toBeVisible();
   });
 
-  test("a customer without a shop is offered to add one", async ({ page }) => {
+  test("shoppers are refused by the merchant sign-in", async ({ page }) => {
     await signInAsMerchant(page, "customer@texora.test", SEED_PASSWORD);
-    await expect(page).toHaveURL((u) => u.pathname === "/merchant/register", { timeout: 30_000 });
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Add a shop to your account" }),
-    ).toBeVisible();
-    await expect(page.getByText("Signed in as customer@texora.test")).toBeVisible();
+    await expect(page.getByText(/This sign-in is for merchants/)).toBeVisible();
+    await expect(page).toHaveURL((u) => u.pathname === "/merchant/sign-in");
   });
 
   test("signed-out visitors to the portal return there after signing in", async ({
@@ -228,7 +229,13 @@ test.describe("isolation", () => {
 
     await page.context().clearCookies();
     await asReturningVisitor(page.context(), testInfo.project.use.baseURL);
+    // The team is refused by the merchant sign-in, and can't open the portal.
     await signInAsMerchant(page, "admin@texora.test", SEED_PASSWORD);
+    await expect(page.getByText(/This sign-in is for merchants/)).toBeVisible();
+    await gotoReady(page, "/admin/sign-in");
+    await page.getByRole("textbox", { name: "Email", exact: true }).fill("admin@texora.test");
+    await page.getByRole("textbox", { name: "Password", exact: true }).fill(SEED_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL((u) => u.pathname === "/admin", { timeout: 30_000 });
     expect((await page.goto("/merchant"))?.status()).toBe(403);
   });

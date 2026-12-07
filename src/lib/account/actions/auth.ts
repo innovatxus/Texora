@@ -40,13 +40,31 @@ export async function registerCustomerAction(input: unknown) {
   });
 }
 
-/** Email and password sign-in for every account type, checked on the server. */
+/** The role in a verified sign-in token, read before any cookie is set. */
+async function roleOf(idToken: string): Promise<Role> {
+  const claims = await getFirebaseAdmin().auth.verifyIdToken(idToken);
+  return sessionFromClaims(claims).role;
+}
+
+/** Where each kind of account signs in instead, when it uses the wrong page. */
+const WRONG_SIGN_IN = {
+  staff: "This is a Texora team account. Sign in from the back office sign-in instead.",
+  vendor: "This is a merchant account. Sign in from the merchant sign-in instead.",
+} as const;
+
+/**
+ * The shop's sign-in, for shoppers only. Team and merchant accounts are
+ * refused here (no session is set) and pointed to their own sign-in.
+ */
 export async function signInCustomerAction(input: unknown) {
   return runAction(input, {
     schema: customerSignInSchema,
     access: { public: true },
     handler: async ({ email, password, next }) => {
       const { idToken } = await signInCustomer(email, password, await clientIp());
+      const role = await roleOf(idToken);
+      if (isStaffRole(role)) throw new ActionError("forbidden", WRONG_SIGN_IN.staff);
+      if (role === "vendor") throw new ActionError("forbidden", WRONG_SIGN_IN.vendor);
       const session = await createSession(idToken);
       return { role: session.role, redirectTo: landingFor(session.role, next) };
     },
@@ -65,12 +83,13 @@ export async function signInStaffAction(input: unknown) {
     access: { public: true },
     handler: async ({ email, password, next }) => {
       const { idToken } = await signInCustomer(email, password, await clientIp());
-      const claims = await getFirebaseAdmin().auth.verifyIdToken(idToken);
-      const role = sessionFromClaims(claims).role;
+      const role = await roleOf(idToken);
       if (!isStaffRole(role)) {
         throw new ActionError(
           "forbidden",
-          "This sign-in is for the Texora team. Shoppers sign in from the shop's Sign in page.",
+          role === "vendor"
+            ? "This sign-in is for the Texora team. Merchants sign in from the merchant sign-in."
+            : "This sign-in is for the Texora team. Shoppers sign in from the shop's Sign in page.",
         );
       }
       await createSession(idToken);
@@ -101,8 +120,14 @@ export async function resetPasswordAction(input: unknown) {
     access: { public: true },
     handler: async ({ oobCode, password }) => {
       const role = await resetCustomerPassword(oobCode, password);
-      // The team signs in to the back office; everyone else to the shop.
-      return { redirectTo: isStaffRole(role) ? "/admin/sign-in?reset=1" : "/auth/signin?reset=1" };
+      // Each account goes back to its own sign-in.
+      return {
+        redirectTo: isStaffRole(role)
+          ? "/admin/sign-in?reset=1"
+          : role === "vendor"
+            ? "/merchant/sign-in?reset=1"
+            : "/auth/signin?reset=1",
+      };
     },
   });
 }

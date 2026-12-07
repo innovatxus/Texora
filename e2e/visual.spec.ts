@@ -78,7 +78,8 @@ test.describe("storefront templates", () => {
 
 test.describe("signed-in templates", () => {
   async function signIn(page: Page, email: string, next: string) {
-    await gotoReady(page, `/auth/signin?next=${encodeURIComponent(next)}`);
+    const signInPage = next.startsWith("/admin") ? "/admin/sign-in" : "/auth/signin";
+    await gotoReady(page, `${signInPage}?next=${encodeURIComponent(next)}`);
     await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
     await page.getByRole("textbox", { name: "Password", exact: true }).fill("Texora-demo-1");
     await page.getByRole("button", { name: "Sign in" }).click();

@@ -11,8 +11,10 @@ test.beforeEach(async ({ context, baseURL }) => {
   await asReturningVisitor(context, baseURL);
 });
 
+/** Team accounts use the back office sign-in; shoppers the shop's. */
 async function signIn(page: Page, email: string, next = "/admin") {
-  await gotoReady(page, `/auth/signin?next=${encodeURIComponent(next)}`);
+  const signInPage = next.startsWith("/admin") ? "/admin/sign-in" : "/auth/signin";
+  await gotoReady(page, `${signInPage}?next=${encodeURIComponent(next)}`);
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
   await page.getByRole("textbox", { name: "Password", exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -63,6 +65,32 @@ test.describe("sign-in", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByText(/This sign-in is for the Texora team/)).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/sign-in/);
+  });
+
+  test("each account signs in only on its own page", async ({ page }) => {
+    // The team and merchants are refused by the shop's sign-in.
+    for (const [email, message] of [
+      ["admin@texora.test", /This is a Texora team account/],
+      ["vendor@texora.test", /This is a merchant account/],
+    ] as const) {
+      await gotoReady(page, "/auth/signin");
+      await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
+      await page.getByRole("textbox", { name: "Password", exact: true }).fill(PASSWORD);
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await expect(page.getByText(message)).toBeVisible();
+      await expect(page).toHaveURL(/\/auth\/signin/);
+    }
+    // Shoppers and the team are refused by the merchant sign-in.
+    for (const email of ["customer@texora.test", "admin@texora.test"]) {
+      await gotoReady(page, "/merchant/sign-in");
+      await page.getByRole("textbox", { name: "Email or username", exact: true }).fill(email);
+      await page.getByRole("textbox", { name: "Password", exact: true }).fill(PASSWORD);
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await expect(page.getByText(/This sign-in is for merchants/)).toBeVisible();
+      await expect(page).toHaveURL(/\/merchant\/sign-in/);
+    }
+    // No session was set along the way.
+    expect((await page.context().cookies()).some((c) => c.name === "__session")).toBe(false);
   });
 });
 

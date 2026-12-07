@@ -4,7 +4,8 @@ import { z } from "zod";
 import { ActionError, runAction } from "@/lib/actions/run-action";
 import { safeNextPath } from "@/lib/auth/access";
 import { isStaffRole } from "@/lib/auth/rbac";
-import { createSession, getSession } from "@/lib/auth/session";
+import { createSession, getSession, sessionFromClaims } from "@/lib/auth/session";
+import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { getStoreSettings } from "@/lib/data/admin-records";
 import { clientIp, consumeRateLimit, RATE_LIMITED_MESSAGE } from "@/lib/security/rate-limit";
 import {
@@ -125,16 +126,21 @@ export async function merchantSignInAction(input: unknown) {
         await clientIp(),
         emailForUsername,
       );
-      const session = await createSession(idToken);
-      if (session.role === "vendor") {
-        const target = safeNextPath(next, "/merchant");
-        const inPortal = target === "/merchant" || target.startsWith("/merchant/");
-        return { redirectTo: inPortal ? target : "/merchant", role: session.role };
+      // Merchant accounts only: the role is checked before any cookie is set.
+      const claims = await getFirebaseAdmin().auth.verifyIdToken(idToken);
+      const role = sessionFromClaims(claims).role;
+      if (role !== "vendor") {
+        throw new ActionError(
+          "forbidden",
+          isStaffRole(role)
+            ? "This sign-in is for merchants. Texora team accounts sign in from the back office sign-in."
+            : "This sign-in is for merchants. Shoppers sign in from the shop's Sign in page.",
+        );
       }
-      return {
-        redirectTo: isStaffRole(session.role) ? "/admin" : "/merchant/register",
-        role: session.role,
-      };
+      const session = await createSession(idToken);
+      const target = safeNextPath(next, "/merchant");
+      const inPortal = target === "/merchant" || target.startsWith("/merchant/");
+      return { redirectTo: inPortal ? target : "/merchant", role: session.role };
     },
   });
 }

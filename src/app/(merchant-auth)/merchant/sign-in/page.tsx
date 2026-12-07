@@ -41,6 +41,12 @@ export default function Page(props: PageProps<"/merchant/sign-in">) {
             Open your shop
           </NextLink>
         </p>
+        <p className="mt-3 text-sm text-ink-soft">
+          Shopping on Texora?{" "}
+          <NextLink href="/auth/signin" className="text-ink underline underline-offset-4">
+            Sign in to your shopping account
+          </NextLink>
+        </p>
       </div>
     </div>
   );

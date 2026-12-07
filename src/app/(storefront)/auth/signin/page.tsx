@@ -29,11 +29,17 @@ async function Form({ searchParams }: PageProps<"/auth/signin">) {
           Create an account
         </NextLink>
       </p>
+      <p className="mt-3 text-sm text-ink-soft">
+        Selling on {brand.name}?{" "}
+        <NextLink href="/merchant/sign-in" className="text-ink underline underline-offset-4">
+          Merchant sign in
+        </NextLink>
+      </p>
     </>
   );
 }
 
-/** Sign in with email and password: shoppers, staff and merchants alike. */
+/** The shop's sign-in, for shoppers only: merchants and the team have their own. */
 export default function Page(props: PageProps<"/auth/signin">) {
   return (
     <div className="container-page flex justify-center pt-12 pb-24">

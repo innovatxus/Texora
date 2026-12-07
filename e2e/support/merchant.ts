@@ -145,7 +145,7 @@ export async function onboardSubmittedShop(page: Page, testInfo: { project: { na
 
 /** Signs in to the back office as a seeded staff account (separate browser context). */
 export async function staffSignIn(page: Page, email: string) {
-  await gotoReady(page, "/auth/signin?next=%2Fadmin");
+  await gotoReady(page, "/admin/sign-in?next=%2Fadmin");
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
   await page.getByRole("textbox", { name: "Password", exact: true }).fill("Texora-demo-1");
   await page.getByRole("button", { name: "Sign in" }).click();
