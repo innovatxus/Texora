@@ -5,14 +5,22 @@ import { createElement } from "react";
 import { brand } from "@/config/brand";
 import { ActionError } from "@/lib/actions/run-action";
 import { writeAuditLog } from "@/lib/audit/log";
-import { isStaffRole, ROLE_LABELS, type Role } from "@/lib/auth/rbac";
+import {
+  isRole,
+  isStaffRole,
+  joinsTeamFromShopAccount,
+  ROLE_LABELS,
+  type Role,
+} from "@/lib/auth/rbac";
 import { assignRole, RoleAssignmentError } from "@/lib/auth/roles";
 import type { Session } from "@/lib/auth/session";
 import { getStoreSettings } from "@/lib/data/admin-records";
 import { parseSnapshot } from "@/lib/data/firestore";
 import { sendEmail } from "@/lib/email/send";
 import { StaffInviteEmail } from "@/lib/email/templates/StaffInvite";
+import { oobCodeFromLink } from "@/lib/auth/identity";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
+import { siteUrl } from "@/lib/site-url";
 import { applyLoyaltyChange } from "@/lib/loyalty/tiers";
 import { userSchema, type User } from "@/lib/validation";
 
@@ -131,58 +139,66 @@ export async function adjustLoyalty(
   });
 }
 
+/** Why an email with an existing Texora account can't be invited. */
+export const SEPARATE_ACCOUNT_MESSAGE =
+  "This email already has a Texora shopper or merchant account. Back office accounts are separate: invite the person with another email, such as a work address.";
+
 /**
- * Invites a staff member: creates the account (or reuses an existing
- * customer account), assigns the role through the role policy and emails a
- * set-password link.
+ * Invites a staff member: creates a new account for the email (back office
+ * accounts are never shopper or merchant accounts), assigns the role through
+ * the role policy and emails a set-password link.
  */
 export async function inviteStaff(
   actor: Session,
   input: { email: string; firstName: string; lastName: string; role: Role },
-): Promise<{ uid: string; created: boolean }> {
+): Promise<{ uid: string }> {
   if (!isStaffRole(input.role)) throw new ActionError("conflict", "Choose a staff role");
   const { auth } = getFirebaseAdmin();
-  let uid: string;
-  let created = false;
-  try {
-    uid = (await auth.getUserByEmail(input.email)).uid;
-  } catch {
-    const user = await auth.createUser({
-      email: input.email,
-      // Never used: the invitee sets their own password from the email link.
-      password: randomBytes(24).toString("base64url"),
-      displayName: `${input.firstName} ${input.lastName}`,
-      emailVerified: false,
-    });
-    uid = user.uid;
-    created = true;
-    const now = new Date();
-    await db()
-      .collection("users")
-      .doc(uid)
-      .set({
-        email: input.email,
-        firstName: input.firstName,
-        lastName: input.lastName,
-        role: "customer",
-        preferences: { marketingEmail: false, marketingSms: false },
-        savedSizes: {},
-        disabled: false,
-        createdAt: now,
-        updatedAt: now,
-      });
+  const existing = await auth.getUserByEmail(input.email).catch(() => null);
+  if (existing) {
+    const role = existing.customClaims?.role;
+    throw new ActionError(
+      "conflict",
+      isRole(role) && isStaffRole(role)
+        ? "This person is already on the team. Change their role in the list above."
+        : SEPARATE_ACCOUNT_MESSAGE,
+      "email",
+    );
   }
+  const user = await auth.createUser({
+    email: input.email,
+    // Never used: the invitee sets their own password from the email link.
+    password: randomBytes(24).toString("base64url"),
+    displayName: `${input.firstName} ${input.lastName}`,
+    emailVerified: false,
+  });
+  const uid = user.uid;
+  const now = new Date();
+  await db()
+    .collection("users")
+    .doc(uid)
+    .set({
+      email: input.email,
+      firstName: input.firstName,
+      lastName: input.lastName,
+      role: "customer",
+      preferences: { marketingEmail: false, marketingSms: false },
+      savedSizes: {},
+      disabled: false,
+      createdAt: now,
+      updatedAt: now,
+    });
   try {
     await assignRole(actor, uid, input.role);
   } catch (error) {
-    if (created) {
-      await auth.deleteUser(uid);
-      await db().collection("users").doc(uid).delete();
-    }
+    await auth.deleteUser(uid);
+    await db().collection("users").doc(uid).delete();
     if (error instanceof RoleAssignmentError) throw new ActionError("forbidden", error.message);
     throw error;
   }
-  const link = await auth.generatePasswordResetLink(input.email);
+  // Texora's own "Choose a new password" page; staff then land on the back office sign-in.
+  const raw = await auth.generatePasswordResetLink(input.email, { url: siteUrl("/admin/sign-in") });
+  const link = siteUrl(`/auth/reset-password?oobCode=${encodeURIComponent(oobCodeFromLink(raw))}`);
   await sendEmail({
     to: input.email,
     subject: `Your ${brand.name} back office invitation`,
@@ -199,13 +215,21 @@ export async function inviteStaff(
     actor,
     action: "users.invite",
     target: { type: "user", id: uid },
-    after: { email: input.email, role: input.role, created },
+    after: { email: input.email, role: input.role },
   });
-  return { uid, created };
+  return { uid };
 }
 
 /** Changes a user's role through the role policy (no self-change, super admin protected). */
 export async function changeRole(actor: Session, uid: string, role: Role): Promise<void> {
+  const current = (
+    await getFirebaseAdmin()
+      .auth.getUser(uid)
+      .catch(() => null)
+  )?.customClaims?.role;
+  if (joinsTeamFromShopAccount(isRole(current) ? current : "customer", role)) {
+    throw new ActionError("forbidden", SEPARATE_ACCOUNT_MESSAGE);
+  }
   try {
     await assignRole(actor, uid, role);
   } catch (error) {

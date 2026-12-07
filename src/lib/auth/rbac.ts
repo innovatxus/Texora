@@ -311,6 +311,16 @@ export function isStaffRole(role: Role): boolean {
   return (STAFF_ROLES as readonly Role[]).includes(role);
 }
 
+/**
+ * Back office accounts are their own accounts: a shopper's or merchant's
+ * account never becomes a staff account. Team members are invited with an
+ * email that has no Texora account yet. (Staff can still be moved between
+ * staff roles, or have their back office access removed.)
+ */
+export function joinsTeamFromShopAccount(currentRole: Role, nextRole: Role): boolean {
+  return !isStaffRole(currentRole) && isStaffRole(nextRole);
+}
+
 /** Roles only a platform owner may grant or change: admin and platform owner. */
 export const OWNER_ONLY_ROLES = ["admin", "super_admin"] as const satisfies readonly Role[];
 

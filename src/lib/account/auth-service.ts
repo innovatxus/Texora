@@ -193,7 +193,8 @@ export async function checkResetCode(oobCode: string): Promise<boolean> {
 }
 
 /** Sets a new password with a reset code, signs out every device and clears any lockout. */
-export async function resetCustomerPassword(oobCode: string, password: string): Promise<void> {
+/** Sets the new password; returns the account's role, so staff can be sent to their own sign-in. */
+export async function resetCustomerPassword(oobCode: string, password: string): Promise<Role> {
   let email: string;
   try {
     ({ email } = await verifyPasswordResetCode(oobCode));
@@ -217,6 +218,7 @@ export async function resetCustomerPassword(oobCode: string, password: string): 
     action: "account.reset_password",
     target: { type: "user", id: user.uid },
   });
+  return isRole(role) ? role : "customer";
 }
 
 /**

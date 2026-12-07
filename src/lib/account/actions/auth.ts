@@ -100,8 +100,9 @@ export async function resetPasswordAction(input: unknown) {
     schema: customerResetPasswordSchema,
     access: { public: true },
     handler: async ({ oobCode, password }) => {
-      await resetCustomerPassword(oobCode, password);
-      return { redirectTo: "/auth/signin?reset=1" };
+      const role = await resetCustomerPassword(oobCode, password);
+      // The team signs in to the back office; everyone else to the shop.
+      return { redirectTo: isStaffRole(role) ? "/admin/sign-in?reset=1" : "/auth/signin?reset=1" };
     },
   });
 }

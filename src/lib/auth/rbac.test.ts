@@ -1,4 +1,5 @@
 import {
+  joinsTeamFromShopAccount,
   canAssignRole,
   canSystemGrant,
   hasPermission,
@@ -179,6 +180,19 @@ describe("canAssignRole", () => {
     expect(canAssignRole({ ...base, actorRole: "super_admin", nextRole: "guest" })).toMatchObject({
       reason: "invalid_role",
     });
+  });
+});
+
+describe("joinsTeamFromShopAccount", () => {
+  it("keeps back office accounts separate from shopper and merchant accounts", () => {
+    for (const from of ["customer", "loyalty_member", "vendor"] as const) {
+      expect(joinsTeamFromShopAccount(from, "customer_service")).toBe(true);
+      expect(joinsTeamFromShopAccount(from, "admin")).toBe(true);
+    }
+    // Moving between staff roles, removing access, and shopper changes are fine.
+    expect(joinsTeamFromShopAccount("customer_service", "manager")).toBe(false);
+    expect(joinsTeamFromShopAccount("manager", "customer")).toBe(false);
+    expect(joinsTeamFromShopAccount("customer", "loyalty_member")).toBe(false);
   });
 });
 

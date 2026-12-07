@@ -396,6 +396,36 @@ describe("users, settings and content", () => {
     });
     const invites = await db.collection("emailOutbox").where("kind", "==", "staff_invite").get();
     expect(invites.size).toBeGreaterThan(0);
+    // The invitation opens Texora's own "Choose a new password" page.
+    const html = invites.docs.find((d) => d.data().to === "new.agent@texora.test")?.data().html;
+    expect(html).toMatch(/\/auth\/reset-password\?oobCode=/);
+  });
+
+  it("never turns a shopper's account into a staff account", async () => {
+    const { auth } = getFirebaseAdmin();
+    const shopper = await auth.createUser({ email: "shopper.not.staff@texora.test" });
+    await auth.setCustomUserClaims(shopper.uid, { role: "customer" });
+    await expect(
+      people.inviteStaff(admin, {
+        email: "shopper.not.staff@texora.test",
+        firstName: "Shop",
+        lastName: "Per",
+        role: "customer_service",
+      }),
+    ).rejects.toMatchObject({ code: "conflict", message: people.SEPARATE_ACCOUNT_MESSAGE });
+    await expect(people.changeRole(admin, shopper.uid, "merchandiser")).rejects.toMatchObject({
+      code: "forbidden",
+    });
+    expect((await auth.getUser(shopper.uid)).customClaims?.role).toBe("customer");
+    // Someone already on the team is pointed to the role list instead.
+    await expect(
+      people.inviteStaff(admin, {
+        email: "new.agent@texora.test",
+        firstName: "New",
+        lastName: "Agent",
+        role: "fulfillment",
+      }),
+    ).rejects.toMatchObject({ message: /already on the team/ });
   });
 
   it("validates settings before saving", async () => {

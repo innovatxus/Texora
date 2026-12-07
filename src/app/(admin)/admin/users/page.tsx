@@ -7,7 +7,14 @@ import { AdminField, AdminPageHeader, adminControl, FilterBar, Panel } from "@/c
 import { searchUsers } from "@/lib/admin/people-service";
 import { changeRoleAction, inviteStaffAction, revokeSessionsAction } from "@/lib/admin/ops-actions";
 import { requirePagePermission } from "@/lib/auth/guard";
-import { hasPermission, isOwnerOnlyRole, ROLE_LABELS, ROLES, STAFF_ROLES } from "@/lib/auth/rbac";
+import {
+  hasPermission,
+  isOwnerOnlyRole,
+  joinsTeamFromShopAccount,
+  ROLE_LABELS,
+  ROLES,
+  STAFF_ROLES,
+} from "@/lib/auth/rbac";
 
 /** Users title. */
 export const metadata: Metadata = { title: "Users & roles" };
@@ -19,7 +26,7 @@ async function Users({ searchParams }: PageProps<"/admin/users">) {
   const q = param((await searchParams).q);
   const canAssign = hasPermission(session.role, "users.assign_role");
   const canRevoke = hasPermission(session.role, "users.revoke_sessions");
-  // A search covers every account (to promote a customer); otherwise list staff.
+  // A search covers every account; otherwise list staff.
   const users = await searchUsers(q ? { q } : { staff: true });
   const assignable = ROLES.filter(
     (r) => r !== "guest" && (session.role === "super_admin" || !isOwnerOnlyRole(r)),
@@ -88,7 +95,10 @@ async function Users({ searchParams }: PageProps<"/admin/users">) {
                             type: "select",
                             required: true,
                             defaultValue: u.role,
-                            options: assignable.map((r) => ({ value: r, label: ROLE_LABELS[r] })),
+                            // Shopper and merchant accounts never become staff accounts.
+                            options: assignable
+                              .filter((r) => !joinsTeamFromShopAccount(u.role, r))
+                              .map((r) => ({ value: r, label: ROLE_LABELS[r] })),
                           },
                         ]}
                       />
@@ -125,6 +135,10 @@ async function Users({ searchParams }: PageProps<"/admin/users">) {
 
       {hasPermission(session.role, "users.invite") && (
         <Panel title="Invite staff">
+          <p className="mb-3 text-sm text-ink-soft">
+            Use an email with no Texora account: back office accounts are separate from shopper and
+            merchant accounts.
+          </p>
           <ActionForm
             action={inviteStaffAction}
             submitLabel="Send invitation"
