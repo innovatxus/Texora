@@ -21,7 +21,7 @@ export default async function Page() {
   const stores = (await getStores()).filter((s) => s.status !== "closed");
   return (
     <div className="container-page pt-6 pb-24">
-      <Breadcrumbs items={[{ label: "Stores", href: "/stores" }]} />
+      <Breadcrumbs items={[{ label: t("Stores"), href: "/stores" }]} />
       <h1 className="mt-8 font-display text-5xl">{t("Find a store")}</h1>
       <p className="mt-4 max-w-prose text-ink-soft">
         {t("Try on in person, return online orders and book alterations at any of our stores.")}

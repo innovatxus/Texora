@@ -49,7 +49,7 @@ async function CollectionContent({
       <div className="container-page pt-8 pb-24">
         <Breadcrumbs
           items={[
-            { label: "Home", href: "/" },
+            { label: t("Home"), href: "/" },
             { label: collection.name, href: basePath },
           ]}
           className="mb-8"

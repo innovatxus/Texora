@@ -86,12 +86,12 @@ async function OrderDetail({ params }: PageProps<"/[lang]/admin/orders/[id]">) {
                 payload={{ orderId: order.id }}
                 done="Email sent"
               >
-                Resend confirmation
+                {t("Resend confirmation")}
               </ActionButton>
             )}
             {can("fulfillment.write") && order.status === "placed" && (
               <ActionButton action={markProcessingAction} payload={{ orderId: order.id }}>
-                Start preparing
+                {t("Start preparing")}
               </ActionButton>
             )}
             {can("fulfillment.write") && order.status === "shipped" && (
@@ -100,7 +100,7 @@ async function OrderDetail({ params }: PageProps<"/[lang]/admin/orders/[id]">) {
                 payload={{ orderId: order.id }}
                 done="Marked delivered"
               >
-                Mark delivered
+                {t("Mark delivered")}
               </ActionButton>
             )}
           </>
@@ -185,22 +185,22 @@ async function OrderDetail({ params }: PageProps<"/[lang]/admin/orders/[id]">) {
                   fields={[
                     {
                       name: "carrier",
-                      label: "Carrier",
+                      label: t("Carrier"),
                       type: "text",
                       required: true,
                       placeholder: "Bosta",
                     },
                     {
                       name: "trackingNumber",
-                      label: "Tracking number",
+                      label: t("Tracking number"),
                       type: "text",
                       required: true,
                     },
                     {
                       name: "skus",
-                      label: "SKUs in this parcel",
+                      label: t("SKUs in this parcel"),
                       type: "text",
-                      hint: "Leave empty when everything ships together",
+                      hint: t("Leave empty when everything ships together"),
                     },
                   ]}
                 />
@@ -249,12 +249,12 @@ async function OrderDetail({ params }: PageProps<"/[lang]/admin/orders/[id]">) {
                   fields={[
                     {
                       name: "amount",
-                      label: "Amount (EGP)",
+                      label: t("Amount (EGP)"),
                       type: "number",
                       step: "0.01",
                       required: true,
                     },
-                    { name: "reason", label: "Reason", type: "text", required: true },
+                    { name: "reason", label: t("Reason"), type: "text", required: true },
                   ]}
                 />
               </Panel>
@@ -320,7 +320,7 @@ async function OrderDetail({ params }: PageProps<"/[lang]/admin/orders/[id]">) {
                 fields={[
                   {
                     name: "text",
-                    label: "Internal note",
+                    label: t("Internal note"),
                     type: "textarea",
                     rows: 2,
                     required: true,
@@ -346,41 +346,41 @@ async function OrderDetail({ params }: PageProps<"/[lang]/admin/orders/[id]">) {
                 fields={[
                   {
                     name: "firstName",
-                    label: "First name",
+                    label: t("First name"),
                     type: "text",
                     required: true,
                     defaultValue: order.shippingAddress.firstName,
                   },
                   {
                     name: "lastName",
-                    label: "Last name",
+                    label: t("Last name"),
                     type: "text",
                     required: true,
                     defaultValue: order.shippingAddress.lastName,
                   },
                   {
                     name: "line1",
-                    label: "Address",
+                    label: t("Address"),
                     type: "text",
                     required: true,
                     defaultValue: order.shippingAddress.line1,
                   },
                   {
                     name: "line2",
-                    label: "Apartment, floor (optional)",
+                    label: t("Apartment, floor (optional)"),
                     type: "text",
                     defaultValue: order.shippingAddress.line2 ?? "",
                   },
                   {
                     name: "city",
-                    label: "City",
+                    label: t("City"),
                     type: "text",
                     required: true,
                     defaultValue: order.shippingAddress.city,
                   },
                   {
                     name: "region",
-                    label: "Governorate",
+                    label: t("Governorate"),
                     type: "select",
                     required: true,
                     defaultValue: order.shippingAddress.region,
@@ -388,13 +388,13 @@ async function OrderDetail({ params }: PageProps<"/[lang]/admin/orders/[id]">) {
                   },
                   {
                     name: "postalCode",
-                    label: "Postal code (optional)",
+                    label: t("Postal code (optional)"),
                     type: "text",
                     defaultValue: order.shippingAddress.postalCode ?? "",
                   },
                   {
                     name: "phone",
-                    label: "Mobile",
+                    label: t("Mobile"),
                     type: "text",
                     required: true,
                     defaultValue: order.shippingAddress.phone,
@@ -415,7 +415,7 @@ async function OrderDetail({ params }: PageProps<"/[lang]/admin/orders/[id]">) {
                 submitLabel={t("Cancel order")}
                 done="Order cancelled"
                 confirm="Cancel this order? This can't be undone."
-                fields={[{ name: "reason", label: "Reason", type: "text", required: true }]}
+                fields={[{ name: "reason", label: t("Reason"), type: "text", required: true }]}
               />
             </Panel>
           )}

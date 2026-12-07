@@ -33,9 +33,9 @@ export default function StorefrontError({
       }
       actions={
         <>
-          <Button onClick={reset}>Try again</Button>
+          <Button onClick={reset}>{t("Try again")}</Button>
           <ButtonLink href="/" variant="secondary">
-            Go to the homepage
+            {t("Go to the homepage")}
           </ButtonLink>
         </>
       }

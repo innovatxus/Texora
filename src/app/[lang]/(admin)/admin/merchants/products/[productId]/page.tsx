@@ -142,8 +142,8 @@ async function Review({ params }: PageProps<"/[lang]/admin/merchants/products/[p
                 action={reviewProductAction}
                 payload={{ productId: draft.id }}
                 options={[
-                  { value: "approve", label: "Approve", needsReason: false, variant: "primary" },
-                  { value: "changes", label: "Request changes", needsReason: true },
+                  { value: "approve", label: t("Approve"), needsReason: false, variant: "primary" },
+                  { value: "changes", label: t("Request changes"), needsReason: true },
                 ]}
                 done={{
                   approve: "Approved. It's live (or scheduled), once the shop is approved.",

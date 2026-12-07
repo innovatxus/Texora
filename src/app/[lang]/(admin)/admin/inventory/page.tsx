@@ -166,30 +166,33 @@ async function Inventory({ searchParams }: PageProps<"/[lang]/admin/inventory">)
                     fields={[
                       {
                         name: "location",
-                        label: "Location",
+                        label: t("Location"),
                         type: "select",
                         required: true,
                         defaultValue: ONLINE_LOCATION,
                         options: locations.map((l) => ({
                           value: l.id,
-                          label: `${l.name} (${current.stock[l.id] ?? 0} in stock)`,
+                          label: t("{name} ({value2} in stock)", {
+                            name: l.name,
+                            value2: current.stock[l.id] ?? 0,
+                          }),
                         })),
                       },
                       {
                         name: "delta",
-                        label: "Change",
+                        label: t("Change"),
                         type: "number",
                         required: true,
-                        hint: "Positive to add, negative to remove",
+                        hint: t("Positive to add, negative to remove"),
                       },
                       {
                         name: "reason",
-                        label: "Reason",
+                        label: t("Reason"),
                         type: "select",
                         required: true,
                         options: ADJUSTMENT_REASONS,
                       },
-                      { name: "note", label: "Note", type: "text" },
+                      { name: "note", label: t("Note"), type: "text" },
                     ]}
                   />
                 ) : (

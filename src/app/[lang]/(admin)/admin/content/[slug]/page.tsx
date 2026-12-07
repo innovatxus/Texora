@@ -17,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function EditPage({ params }: PageProps<"/[lang]/admin/content/[slug]">) {
+  const t = await getT();
   await requirePagePermission("content.write");
   const { slug } = await params;
   const page = await getPage(slug);
@@ -38,7 +39,8 @@ async function EditPage({ params }: PageProps<"/[lang]/admin/content/[slug]">) {
         actions={
           page.status === "live" && (
             <NextLink href={url} target="_blank" className="text-sm underline">
-              View on site<span className="sr-only"> (opens in a new tab)</span>
+              {t("View on site")}
+              <span className="sr-only"> {t("(opens in a new tab)")}</span>
             </NextLink>
           )
         }

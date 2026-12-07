@@ -40,7 +40,8 @@ async function EditCategory({ params }: PageProps<"/[lang]/admin/categories/[id]
         actions={
           category.status === "live" && (
             <NextLink href={`/${key}`} target="_blank" className="text-sm underline">
-              View on site<span className="sr-only"> (opens in a new tab)</span>
+              {t("View on site")}
+              <span className="sr-only"> {t("(opens in a new tab)")}</span>
             </NextLink>
           )
         }

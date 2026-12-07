@@ -126,9 +126,9 @@ export function BagPage() {
           description={t("Find something you'll wear for years.")}
           actions={
             <>
-              <ButtonLink href="/women">Shop women</ButtonLink>
+              <ButtonLink href="/women">{t("Shop women")}</ButtonLink>
               <ButtonLink href="/men" variant="secondary">
-                Shop men
+                {t("Shop men")}
               </ButtonLink>
             </>
           }

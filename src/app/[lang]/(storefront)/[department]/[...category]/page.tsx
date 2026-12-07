@@ -73,7 +73,7 @@ async function CategoryContent({
         <TrackCategory id={path.join("/")} label={`${departmentLabel} · ${t(category.name)}`} />
         <Breadcrumbs
           items={[
-            { label: "Home", href: "/" },
+            { label: t("Home"), href: "/" },
             { label: departmentLabel, href: `/${category.department}` },
             { label: category.name, href: basePath },
           ]}

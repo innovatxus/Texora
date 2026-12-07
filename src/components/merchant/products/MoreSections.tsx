@@ -274,7 +274,7 @@ export function SeoSection({ data, update, context, errors }: SectionProps) {
         label={t("Publish on (optional)")}
         type="datetime-local"
         hint={t(
-          "Goes live at this time once approved. Leave empty to publish as soon as it's approved.",
+          "Goes live within the hour after this time, once approved. Leave empty to publish as soon as it's approved.",
         )}
         value={data.publishAt}
         onChange={(e) => update({ publishAt: e.target.value })}

@@ -469,10 +469,10 @@ export function Redemptions({ bag }: { bag: BagView | null }) {
           value={String(rewardsValue)}
           onChange={(e) => setRewardsValue(Number(e.target.value))}
           options={[
-            { value: "0", label: "Don't use rewards" },
+            { value: "0", label: t("Don't use rewards") },
             ...bag.rewards.options.map((v) => ({
               value: String(v),
-              label: `${t.money(v)} (${v} points)`,
+              label: t("{value1} ({v} points)", { value1: t.money(v), v: v }),
             })),
           ]}
           hint={

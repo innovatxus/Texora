@@ -31,7 +31,7 @@ export default async function NotFound() {
               </ul>
             </>
           }
-          actions={<ButtonLink href="/">Go to the homepage</ButtonLink>}
+          actions={<ButtonLink href="/">{t("Go to the homepage")}</ButtonLink>}
         />
       </main>
     </div>

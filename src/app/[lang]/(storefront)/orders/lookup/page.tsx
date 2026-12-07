@@ -21,8 +21,8 @@ export default async function Page() {
     <div className="container-page pt-6 pb-24">
       <Breadcrumbs
         items={[
-          { label: "Help", href: "/help" },
-          { label: "Track an order", href: "/orders/lookup" },
+          { label: t("Help"), href: "/help" },
+          { label: t("Track an order"), href: "/orders/lookup" },
         ]}
       />
       <div className="mt-8 grid gap-12 md:grid-cols-2">

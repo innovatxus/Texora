@@ -9,6 +9,7 @@ import { getUserProfile } from "@/lib/data/admin-records";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { reviewInputSchema } from "@/lib/validation";
 import { clientIp, enforceRateLimit } from "@/lib/security/rate-limit";
+import { isOnSaleNow } from "@/lib/catalog/on-sale";
 
 /**
  * Review submission: signed-in customers only. Identity, verification,
@@ -127,7 +128,11 @@ export async function notifyPriceDrop(input: unknown) {
       const { db } = getFirebaseAdmin();
       const session = await getSession();
       const product = await db.collection("products").doc(productId).get();
-      if (!product.exists || product.get("status") !== "live") {
+      const publishAt = product.get("publishAt") as { toDate(): Date } | undefined;
+      if (
+        !product.exists ||
+        !isOnSaleNow({ status: product.get("status"), publishAt: publishAt?.toDate() })
+      ) {
         throw new ActionError("not_found", "This product is no longer available");
       }
       const price = Number(product.get("priceRange.min"));

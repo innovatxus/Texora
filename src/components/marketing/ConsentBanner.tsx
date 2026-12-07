@@ -154,7 +154,7 @@ export function ConsentBanner({
                   sections={[
                     {
                       id: category,
-                      title: `What it includes (${entries.length})`,
+                      title: t("What it includes ({length})", { length: entries.length }),
                       content: <EntryList entries={entries} />,
                     },
                   ]}

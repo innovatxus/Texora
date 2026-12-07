@@ -11,6 +11,7 @@ import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { logger } from "@/lib/observability/logger";
 import { signToken } from "@/lib/orders/token";
 import { ONLINE_LOCATION } from "@/lib/validation";
+import { isOnSaleNow } from "@/lib/catalog/on-sale";
 
 const BATCH = 200;
 
@@ -39,7 +40,10 @@ function productInfo(snap: DocumentSnapshot): ProductInfo | null {
   const colors = (snap.get("colors") as Array<{ images: Array<{ url: string }> }>) ?? [];
   const image = colors[0]?.images[0]?.url;
   return {
-    live: snap.get("status") === "live",
+    live: isOnSaleNow({
+      status: snap.get("status"),
+      publishAt: (snap.get("publishAt") as { toDate(): Date } | undefined)?.toDate(),
+    }),
     name: String(snap.get("name")),
     slug: String(snap.get("slug")),
     ...(image ? { image: absolute(image) } : {}),

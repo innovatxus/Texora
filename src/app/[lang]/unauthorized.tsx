@@ -15,9 +15,9 @@ export default async function Unauthorized() {
         description={t("You need to be signed in to see this page.")}
         actions={
           <>
-            <ButtonLink href={SIGN_IN_PATH}>Sign in</ButtonLink>
+            <ButtonLink href={SIGN_IN_PATH}>{t("Sign in")}</ButtonLink>
             <ButtonLink href="/" variant="secondary">
-              Continue shopping
+              {t("Continue shopping")}
             </ButtonLink>
           </>
         }

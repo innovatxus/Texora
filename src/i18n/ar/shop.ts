@@ -339,4 +339,26 @@ export const shop: Catalogue = {
   mi: "ميل",
   "Store details": "تفاصيل الفرع",
   "to {name} (opens in a new tab)": "لـ {name} (بيفتح في تاب جديدة)",
+
+  // Second pass
+  "Go to the homepage": "روح للصفحة الرئيسية",
+  "Shop women": "تسوّقي حريمي",
+  "Shop men": "تسوّق رجالي",
+  "{name} hasn't listed anything yet": "{name} لسه ماعرضش حاجة",
+  "Check back soon.": "ارجع تاني قريب.",
+  "Available in": "متاح بـ",
+  "Don't use rewards": "ماتستخدمش المكافآت",
+  "{value1} ({v} points)": "{value1} ({v} نقطة)",
+  "What it includes ({length})": "فيه إيه ({length})",
+  "A woman in an oatmeal cable-knit cardigan and olive ribbed skirt":
+    "ست لابسة كارديجان تريكو مضفّر شوفاني وجيبة زيتي مضلّعة",
+  "Clear all filters": "امسح كل الفلاتر",
+  "Payment methods we accept": "طرق الدفع اللي بنقبلها",
+  "Mobile wallets such as Vodafone Cash": "محافظ الموبايل زي فودافون كاش",
+  "Mobile wallet": "محفظة موبايل",
+  "Cash on delivery": "الدفع عند الاستلام",
+  "Merino, cashmere and lambswool": "ميرينو وكشمير وصوف حملان",
+  "A woman in a fitted ivory tee and high-waisted jeans":
+    "ست لابسة تيشيرت عاجي مظبوط وجينز وسط عالي",
+  "Free standard delivery on orders over EGP 2,500": "توصيل عادي مجاني للطلبات فوق ٢٬٥٠٠ جنيه",
 };

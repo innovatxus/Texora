@@ -76,7 +76,7 @@ export function AnnouncementBar({ announcements }: { announcements: readonly Ann
           aria-live={userNavigated ? "polite" : "off"}
           className="min-w-0 flex-1 truncate text-center text-xs sm:flex-none"
         >
-          <span>{current.message}</span>
+          <span>{t(current.message)}</span>
           {current.endsAt && now !== null && (
             <span className="ms-2 tabular-nums">
               {t("· Ends in {now}", { now: formatRemaining(Date.parse(current.endsAt) - now) })}

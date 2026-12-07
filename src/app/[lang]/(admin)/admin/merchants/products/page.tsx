@@ -38,7 +38,7 @@ async function Queue() {
                 href={`/admin/merchants/products/${row.draft.id}`}
                 className="font-medium underline"
               >
-                {row.draft.summary?.name ?? "Untitled"}
+                {row.draft.summary?.name ?? t("Untitled")}
               </NextLink>
             ),
           },

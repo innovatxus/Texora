@@ -148,12 +148,12 @@ async function Customer({ params }: PageProps<"/[lang]/admin/customers/[uid]">) 
                     fields={[
                       {
                         name: "points",
-                        label: "Points",
+                        label: t("Points"),
                         type: "number",
                         required: true,
-                        hint: "Positive to add, negative to remove",
+                        hint: t("Positive to add, negative to remove"),
                       },
-                      { name: "reason", label: "Reason", type: "text", required: true },
+                      { name: "reason", label: t("Reason"), type: "text", required: true },
                     ]}
                   />
                 </div>
@@ -182,7 +182,7 @@ async function Customer({ params }: PageProps<"/[lang]/admin/customers/[uid]">) 
                 fields={[
                   {
                     name: "text",
-                    label: "Internal note",
+                    label: t("Internal note"),
                     type: "textarea",
                     rows: 2,
                     required: true,

@@ -16,9 +16,9 @@ export default async function Forbidden() {
         )}
         actions={
           <>
-            <ButtonLink href="/">Go to the homepage</ButtonLink>
+            <ButtonLink href="/">{t("Go to the homepage")}</ButtonLink>
             <ButtonLink href="/account" variant="secondary">
-              Your account
+              {t("Your account")}
             </ButtonLink>
           </>
         }

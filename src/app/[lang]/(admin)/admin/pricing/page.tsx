@@ -77,17 +77,17 @@ async function Pricing() {
                       payload={{ requestId: r.id, decision: "approved" }}
                       variant="primary"
                     >
-                      Approve
+                      {t("Approve")}
                     </ActionButton>
                     <ActionButton
                       action={decidePriceChangeAction}
                       payload={{ requestId: r.id, decision: "rejected" }}
                     >
-                      Reject
+                      {t("Reject")}
                     </ActionButton>
                   </span>
                 ) : (
-                  <span className="text-ink-soft">Needs a pricing approver</span>
+                  <span className="text-ink-soft">{t("Needs a pricing approver")}</span>
                 ),
             },
           ]}
@@ -118,20 +118,26 @@ async function Pricing() {
             fields={[
               {
                 name: "sku",
-                label: "SKU",
+                label: t("SKU"),
                 type: "text",
                 required: true,
                 placeholder: "W104-CHARCOAL-R-M",
               },
-              { name: "price", label: "Price (EGP)", type: "number", step: "0.01", required: true },
               {
-                name: "compareAtPrice",
-                label: "Compare-at price (EGP)",
+                name: "price",
+                label: t("Price (EGP)"),
                 type: "number",
                 step: "0.01",
-                hint: "The original price, shown struck through. Leave empty for full price.",
+                required: true,
               },
-              { name: "reason", label: "Reason", type: "text", required: true },
+              {
+                name: "compareAtPrice",
+                label: t("Compare-at price (EGP)"),
+                type: "number",
+                step: "0.01",
+                hint: t("The original price, shown struck through. Leave empty for full price."),
+              },
+              { name: "reason", label: t("Reason"), type: "text", required: true },
             ]}
           />
         </Panel>

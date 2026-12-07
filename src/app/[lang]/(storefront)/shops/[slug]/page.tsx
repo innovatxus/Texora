@@ -110,7 +110,7 @@ async function ShopContent({ params, searchParams }: PageProps<"/[lang]/shops/[s
       <div className="container-page pt-8 pb-24">
         <Breadcrumbs
           items={[
-            { label: "Home", href: "/" },
+            { label: t("Home"), href: "/" },
             { label: shop.name, href: basePath },
           ]}
           className="mb-6"
@@ -143,8 +143,8 @@ async function ShopContent({ params, searchParams }: PageProps<"/[lang]/shops/[s
           <ProductListing
             scope={{ shopId: shop.id }}
             emptyScope={{
-              title: `${shop.name} hasn't listed anything yet`,
-              description: "Check back soon.",
+              title: t("{name} hasn't listed anything yet", { name: shop.name }),
+              description: t("Check back soon."),
             }}
             searchParams={searchParams}
             basePath={basePath}

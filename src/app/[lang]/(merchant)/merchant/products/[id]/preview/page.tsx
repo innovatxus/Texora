@@ -129,8 +129,8 @@ export default async function Page({
         breadcrumbs={
           <Breadcrumbs
             items={[
-              { label: department === "women" ? "Women" : "Men", href: `/${department}` },
-              { label: config?.label ?? "Category", href: `/${data.categoryKey}` },
+              { label: department === "women" ? t("Women") : t("Men"), href: `/${department}` },
+              { label: config?.label ?? t("Category"), href: `/${data.categoryKey}` },
               { label: view.name, href: `/merchant/products/${id}` },
             ]}
           />
@@ -140,7 +140,7 @@ export default async function Page({
             sections={[
               {
                 id: "description",
-                title: "Description",
+                title: t("Description"),
                 content: (
                   <div className="max-w-prose">
                     <p className="whitespace-pre-line">{data.description}</p>
@@ -156,18 +156,20 @@ export default async function Page({
               },
               {
                 id: "fit",
-                title: "Fit & sizing",
+                title: t("Fit & sizing"),
                 content: (
                   <ul className="flex flex-col gap-2">
                     {data.details.fitNotes && <li>{data.details.fitNotes}</li>}
                     {data.details.modelInfo && <li>{data.details.modelInfo}</li>}
-                    <li>Available in {data.fits.map((f) => t(FIT_LABELS[f])).join(", ")}.</li>
+                    <li>
+                      {t("Available in")} {data.fits.map((f) => t(FIT_LABELS[f])).join(", ")}.
+                    </li>
                   </ul>
                 ),
               },
               {
                 id: "fabric",
-                title: "Fabric & care",
+                title: t("Fabric & care"),
                 content: (
                   <ul className="flex list-disc flex-col gap-1 ps-5">
                     {data.composition.length > 0 && <li>{formatComposition(data.composition)}</li>}

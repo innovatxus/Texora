@@ -64,11 +64,11 @@ async function Queue() {
             cell: (o) =>
               o.status === "placed" ? (
                 <ActionButton action={markProcessingAction} payload={{ orderId: o.id }}>
-                  Start preparing
+                  {t("Start preparing")}
                 </ActionButton>
               ) : (
                 <NextLink href={`/admin/orders/${o.id}`} className="underline">
-                  Add parcel
+                  {t("Add parcel")}
                 </NextLink>
               ),
           },

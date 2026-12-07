@@ -162,7 +162,7 @@ export async function ProductListing({
             actions={
               emptyScope ? undefined : (
                 <ButtonLink href="/" variant="secondary">
-                  Continue shopping
+                  {t("Continue shopping")}
                 </ButtonLink>
               )
             }
@@ -173,7 +173,7 @@ export async function ProductListing({
             description={t("Try removing a filter or two to see more.")}
             actions={
               <ButtonLink href={clearAll} variant="secondary">
-                Clear all filters
+                {t("Clear all filters")}
               </ButtonLink>
             }
           />

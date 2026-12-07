@@ -72,11 +72,11 @@ async function Promotions() {
             header: "Status",
             cell: (p) =>
               !p.active ? (
-                <StatusPill>Off</StatusPill>
+                <StatusPill>{t("Off")}</StatusPill>
               ) : isScheduledNow(p, now) ? (
-                <StatusPill tone="success">Running</StatusPill>
+                <StatusPill tone="success">{t("Running")}</StatusPill>
               ) : (
-                <StatusPill tone="warning">Scheduled</StatusPill>
+                <StatusPill tone="warning">{t("Scheduled")}</StatusPill>
               ),
           },
         ]}

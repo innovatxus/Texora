@@ -1,6 +1,7 @@
 import "server-only";
 import { getSession } from "@/lib/auth/session";
 import { getStoreSettings, getUserProfile } from "@/lib/data/admin-records";
+import { isOnSaleNow } from "@/lib/catalog/on-sale";
 import { getProductsByIds, getVariantsBySkus } from "@/lib/data/products";
 import {
   getGiftCardByCode,
@@ -77,7 +78,7 @@ export async function priceBag(request: BagRequest): Promise<BagView> {
   for (const requested of request.lines) {
     const variant = variantBySku.get(requested.sku);
     const product = variant ? productById.get(variant.productId) : undefined;
-    if (!variant || !product || product.status !== "live") {
+    if (!variant || !product || !isOnSaleNow(product)) {
       lines.push({
         sku: requested.sku,
         issue: "unavailable",

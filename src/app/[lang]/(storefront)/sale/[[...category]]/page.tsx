@@ -52,8 +52,8 @@ async function SaleContent({ params, searchParams }: PageProps<"/[lang]/sale/[[.
       <div className="container-page section-y">
         <Breadcrumbs
           items={[
-            { label: "Home", href: "/" },
-            { label: "Sale", href: "/sale" },
+            { label: t("Home"), href: "/" },
+            { label: t("Sale"), href: "/sale" },
             ...(department ? [{ label: LABELS[department], href: basePath }] : []),
           ]}
         />

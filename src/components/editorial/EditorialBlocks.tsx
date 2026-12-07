@@ -10,6 +10,7 @@ import type {
 } from "@/lib/cms/modules";
 import { cn } from "@/lib/utils/cn";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 
 /** Full-width message band with an optional link. */
 export function PromoStrip({ message, link, tone }: z.infer<typeof promoStripSchema>) {
@@ -34,12 +35,13 @@ export function PromoStrip({ message, link, tone }: z.infer<typeof promoStripSch
  * compact (small label), editorial (large label and "Shop now") and bleed
  * (edge-to-edge photos, each with its own links such as "Shop women · Shop men").
  */
-export function CategoryTiles({
+export async function CategoryTiles({
   heading,
   subheading,
   variant = "compact",
   tiles,
 }: z.infer<typeof categoryTilesSchema>) {
+  const t = await getT();
   const bleed = variant === "bleed";
   const header = (heading || subheading) && (
     <div className={cn(bleed && "container-page")}>
@@ -96,7 +98,7 @@ export function CategoryTiles({
           bleed ? "gap-x-1 gap-y-8" : "gap-x-4 gap-y-10",
         )}
         items={tiles.map((tile) => {
-          const links = tile.links ?? [{ label: "Shop now", href: tile.href }];
+          const links = tile.links ?? [{ label: t("Shop now"), href: tile.href }];
           return {
             href: tile.href,
             node: (

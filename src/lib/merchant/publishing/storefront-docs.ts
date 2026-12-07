@@ -26,7 +26,8 @@ export function storefrontStatus(
 ): Product["status"] {
   if (merchantStatus === "live" && shopStatus === "approved") return "live";
   if (merchantStatus === "archived") return "archived";
-  return merchantStatus === "scheduled" ? "scheduled" : "draft";
+  // Scheduled only counts once the shop is approved: until then it stays hidden.
+  return merchantStatus === "scheduled" && shopStatus === "approved" ? "scheduled" : "draft";
 }
 
 export function toStorefrontDocs(input: {

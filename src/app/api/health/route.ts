@@ -60,6 +60,14 @@ export async function GET(request: Request) {
               "ORDER_TOKEN_SECRET",
               "STAGING",
               "NEXT_PUBLIC_SITE_URL",
+              // What merchants and shoppers depend on beyond the database:
+              "RESEND_API_KEY",
+              "EMAIL_FROM",
+              "CHATGPT_API_KEY",
+              "CRON_SECRET",
+              "PAYMOB_SECRET_KEY",
+              "PAYMOB_HMAC_SECRET",
+              "PAYMOB_INTEGRATION_IDS",
             ].map((key) => [key, Boolean(process.env[key])]),
           ),
         }

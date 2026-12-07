@@ -142,7 +142,8 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                 target="_blank"
                 className="text-sm underline"
               >
-                View on site<span className="sr-only"> (opens in a new tab)</span>
+                {t("View on site")}
+                <span className="sr-only"> {t("(opens in a new tab)")}</span>
               </NextLink>
             )}
             {can("catalog.publish") && product.status !== "live" && (
@@ -151,7 +152,7 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                 payload={{ productIds: [product.id], status: "live" }}
                 variant="primary"
               >
-                Publish
+                {t("Publish")}
               </ActionButton>
             )}
             {can("catalog.publish") && product.status === "live" && (
@@ -160,7 +161,7 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                 payload={{ productIds: [product.id], status: "draft" }}
                 confirm="Unpublish this product? It disappears from the shop."
               >
-                Unpublish
+                {t("Unpublish")}
               </ActionButton>
             )}
           </>
@@ -180,42 +181,42 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                 fields={[
                   {
                     name: "name",
-                    label: "Name",
+                    label: t("Name"),
                     type: "text",
                     required: true,
                     defaultValue: product.name,
                   },
                   {
                     name: "description",
-                    label: "Description",
+                    label: t("Description"),
                     type: "textarea",
                     rows: 6,
                     defaultValue: product.description,
                   },
                   ...PRODUCT_BADGES.map((b) => ({
                     name: `badge_${b}`,
-                    label: `Badge: ${t(BADGE_LABELS[b])}`,
+                    label: t("Badge: {value1}", { value1: t(BADGE_LABELS[b]) }),
                     type: "checkbox" as const,
                     defaultChecked: product.badges.includes(b),
                   })),
                   {
                     name: "seoTitle",
-                    label: "SEO title",
+                    label: t("SEO title"),
                     type: "text",
                     defaultValue: product.seo.title ?? "",
-                    hint: "Up to 70 characters. Leave empty to use the product name.",
+                    hint: t("Up to 70 characters. Leave empty to use the product name."),
                   },
                   {
                     name: "seoDescription",
-                    label: "SEO description",
+                    label: t("SEO description"),
                     type: "textarea",
                     rows: 2,
                     defaultValue: product.seo.description ?? "",
-                    hint: "Up to 160 characters.",
+                    hint: t("Up to 160 characters."),
                   },
                   {
                     name: "publishAt",
-                    label: "Scheduled publish (your local time)",
+                    label: t("Scheduled publish (your local time)"),
                     type: "datetime-local",
                     defaultValue: product.publishAt ? localInput(product.publishAt) : "",
                   },
@@ -331,7 +332,7 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                 fields={[
                   {
                     name: "sku",
-                    label: "SKU",
+                    label: t("SKU"),
                     type: "select",
                     required: true,
                     options: variants
@@ -344,19 +345,19 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                   },
                   {
                     name: "price",
-                    label: "New price (EGP)",
+                    label: t("New price (EGP)"),
                     type: "number",
                     step: "0.01",
                     required: true,
                   },
                   {
                     name: "compareAtPrice",
-                    label: "Compare-at price (EGP)",
+                    label: t("Compare-at price (EGP)"),
                     type: "number",
                     step: "0.01",
-                    hint: "The original price, for a markdown. Leave empty for full price.",
+                    hint: t("The original price, for a markdown. Leave empty for full price."),
                   },
-                  { name: "reason", label: "Reason", type: "text", required: true },
+                  { name: "reason", label: t("Reason"), type: "text", required: true },
                 ]}
               />
             </Panel>

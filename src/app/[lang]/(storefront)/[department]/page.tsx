@@ -58,7 +58,7 @@ async function DepartmentContent({ params, searchParams }: PageProps<"/[lang]/[d
       >
         <Breadcrumbs
           items={[
-            { label: "Home", href: "/" },
+            { label: t("Home"), href: "/" },
             { label, href: `/${department}` },
           ]}
         />

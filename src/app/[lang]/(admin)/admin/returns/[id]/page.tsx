@@ -69,7 +69,7 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
               payload={{ returnId: record.id }}
               done="Email sent"
             >
-              Resend instructions
+              {t("Resend instructions")}
             </ActionButton>
           )
         }
@@ -168,7 +168,7 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
                   submitLabel={t("Deny")}
                   done="Denied"
                   confirm="Deny this return? The customer is emailed the reason you give."
-                  fields={[{ name: "note", label: "Reason for the customer", type: "text" }]}
+                  fields={[{ name: "note", label: t("Reason for the customer"), type: "text" }]}
                 />
               </div>
             </Panel>
@@ -184,7 +184,7 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
                   quantity: l.quantity,
                 }))}
                 locations={[
-                  { value: ONLINE_LOCATION, label: "Online warehouse" },
+                  { value: ONLINE_LOCATION, label: t("Online warehouse") },
                   ...stores.map((s) => ({ value: s.id, label: s.name })),
                 ]}
                 defaultLocation={
@@ -209,7 +209,9 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
                 submitLabel={t("Refund return")}
                 done="Refunded"
                 confirm="Refund this return?"
-                fields={[{ name: "amount", label: "Amount (EGP)", type: "number", step: "0.01" }]}
+                fields={[
+                  { name: "amount", label: t("Amount (EGP)"), type: "number", step: "0.01" },
+                ]}
               />
             </Panel>
           )}

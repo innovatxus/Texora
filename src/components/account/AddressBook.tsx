@@ -71,13 +71,16 @@ export function AddressBook({ addresses }: { addresses: SavedAddress[] }) {
               return;
             }
             setEditing(null);
-            setStatus({ tone: "success", text: current ? "Address saved." : "Address added." });
+            setStatus({
+              tone: "success",
+              text: current ? t("Address saved.") : t("Address added."),
+            });
             router.refresh();
           }}
           secondaryAction={
             addresses.length > 0 ? (
               <Button type="button" variant="tertiary" onClick={() => open(null)}>
-                Cancel
+                {t("Cancel")}
               </Button>
             ) : undefined
           }
@@ -151,7 +154,7 @@ export function AddressBook({ addresses }: { addresses: SavedAddress[] }) {
                   setBusy(null);
                   setStatus(
                     result.ok
-                      ? { tone: "success", text: "Address removed." }
+                      ? { tone: "success", text: t("Address removed.") }
                       : { tone: "error", text: result.error.message },
                   );
                   router.refresh();

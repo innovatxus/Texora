@@ -85,7 +85,7 @@ export default async function Page({ params }: PageProps<"/[lang]/stores/[slug]"
       <div className="container-page pt-6 pb-24">
         <Breadcrumbs
           items={[
-            { label: "Stores", href: "/stores" },
+            { label: t("Stores"), href: "/stores" },
             { label: store.name, href: `/stores/${store.slug}` },
           ]}
         />

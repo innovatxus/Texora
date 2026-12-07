@@ -64,25 +64,25 @@ async function EditPromotion({ params }: PageProps<"/[lang]/admin/promotions/[id
               fields={[
                 {
                   name: "prefix",
-                  label: "Prefix",
+                  label: t("Prefix"),
                   type: "text",
                   required: true,
                   placeholder: "FALL",
                 },
                 {
                   name: "count",
-                  label: "How many",
+                  label: t("How many"),
                   type: "number",
                   required: true,
                   defaultValue: "50",
                 },
                 {
                   name: "usageLimit",
-                  label: "Uses per code",
+                  label: t("Uses per code"),
                   type: "number",
-                  hint: "Empty for unlimited",
+                  hint: t("Empty for unlimited"),
                 },
-                { name: "perCustomerLimit", label: "Uses per customer", type: "number" },
+                { name: "perCustomerLimit", label: t("Uses per customer"), type: "number" },
               ]}
             />
           </Panel>
@@ -106,7 +106,7 @@ async function EditPromotion({ params }: PageProps<"/[lang]/admin/promotions/[id
               header: "Status",
               cell: (c) => (
                 <StatusPill tone={c.active ? "success" : "neutral"}>
-                  {c.active ? "On" : "Off"}
+                  {c.active ? t("On") : t("Off")}
                 </StatusPill>
               ),
             },
@@ -117,7 +117,7 @@ async function EditPromotion({ params }: PageProps<"/[lang]/admin/promotions/[id
                   action={setPromoCodeActiveAction}
                   payload={{ code: c.code, active: !c.active }}
                 >
-                  {c.active ? "Turn off" : "Turn on"}
+                  {c.active ? t("Turn off") : t("Turn on")}
                 </ActionButton>
               ),
             },

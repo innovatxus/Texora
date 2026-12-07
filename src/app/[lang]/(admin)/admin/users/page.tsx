@@ -98,7 +98,7 @@ async function Users({ searchParams }: PageProps<"/[lang]/admin/users">) {
                         fields={[
                           {
                             name: "role",
-                            label: `Role for ${u.email}`,
+                            label: t("Role for {email}", { email: u.email }),
                             type: "select",
                             required: true,
                             defaultValue: u.role,
@@ -155,12 +155,12 @@ async function Users({ searchParams }: PageProps<"/[lang]/admin/users">) {
             done="Invitation sent"
             layout="inline"
             fields={[
-              { name: "email", label: "Email", type: "email", required: true },
-              { name: "firstName", label: "First name", type: "text", required: true },
-              { name: "lastName", label: "Last name", type: "text", required: true },
+              { name: "email", label: t("Email"), type: "email", required: true },
+              { name: "firstName", label: t("First name"), type: "text", required: true },
+              { name: "lastName", label: t("Last name"), type: "text", required: true },
               {
                 name: "role",
-                label: "Role",
+                label: t("Role"),
                 type: "select",
                 required: true,
                 options: STAFF_ROLES.filter(

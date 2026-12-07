@@ -20,8 +20,8 @@ export default async function Page() {
     <div className="container-page pt-6 pb-24">
       <Breadcrumbs
         items={[
-          { label: "Gift cards", href: "/gift-cards" },
-          { label: "Send an e-gift card", href: "/gift-cards/buy" },
+          { label: t("Gift cards"), href: "/gift-cards" },
+          { label: t("Send an e-gift card"), href: "/gift-cards/buy" },
         ]}
       />
       <h1 className="mt-8 font-display text-5xl">{t("Send an e-gift card")}</h1>

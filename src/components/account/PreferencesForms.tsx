@@ -81,7 +81,7 @@ export function SizePreferencesForm({
         value={fit}
         onChange={(e) => setFit(e.target.value)}
         options={[
-          { value: "", label: "No preference" },
+          { value: "", label: t("No preference") },
           ...(Object.entries(FIT_LABELS) as Array<[FitFamily, string]>).map(([value, label]) => ({
             value,
             label,
@@ -104,7 +104,7 @@ export function SizePreferencesForm({
             })
           }
           options={[
-            { value: "", label: "No preference" },
+            { value: "", label: t("No preference") },
             ...SIZE_RUNS[type].flatMap((run) =>
               run.sizes.map((s) => ({ value: s, label: s.replace("x", " × ") })),
             ),

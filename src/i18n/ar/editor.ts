@@ -168,8 +168,8 @@ export const editor: Catalogue = {
   "Height (cm)": "الارتفاع (سم)",
   "Shop default": "الافتراضي للمحل",
   "Publish on (optional)": "انشر يوم (اختياري)",
-  "Goes live at this time once approved. Leave empty to publish as soon as it's approved.":
-    "بينزل في الميعاد ده بعد الموافقة. سيبه فاضي عشان ينزل أول ما يتقبل.",
+  "Goes live within the hour after this time, once approved. Leave empty to publish as soon as it's approved.":
+    "بينزل خلال ساعة من الميعاد ده بعد الموافقة. سيبه فاضي عشان ينزل أول ما يتقبل.",
   "Product address": "عنوان المنتج",
   "texora.com/product/{value1}": "texora.com/product/{value1}",
   "Search title": "عنوان البحث",

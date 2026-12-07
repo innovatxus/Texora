@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { languageAlternates, getLocale } from "@/i18n/server";
+import { getLocale, getT, languageAlternates } from "@/i18n/server";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ModuleRenderer } from "@/components/editorial/ModuleRenderer";
 import { ContinueBrowsing } from "@/components/history/ContinueBrowsing";
@@ -19,6 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Home page assembled from CMS modules. */
 export default async function HomePage() {
+  const t = await getT();
   const page = await getLivePage("home", await getLocale());
   if (!page || page.modules.length === 0) {
     return (
@@ -28,9 +29,9 @@ export default async function HomePage() {
         description={brand.tagline}
         actions={
           <>
-            <ButtonLink href="/women">Shop women</ButtonLink>
+            <ButtonLink href="/women">{t("Shop women")}</ButtonLink>
             <ButtonLink href="/men" variant="secondary">
-              Shop men
+              {t("Shop men")}
             </ButtonLink>
           </>
         }

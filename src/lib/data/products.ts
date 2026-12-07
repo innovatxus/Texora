@@ -2,6 +2,7 @@ import "server-only";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { productSchema, variantSchema, type Product, type Variant } from "@/lib/validation";
 import { paginate, parseSnapshot, type Page, type PageRequest } from "./firestore";
+import { isOnSaleNow } from "@/lib/catalog/on-sale";
 
 /**
  * Firestore sort orders for product queries. Firestore can't sort unranked
@@ -31,11 +32,14 @@ export async function getProductById(id: string): Promise<Product | null> {
 export async function getLiveProductBySlug(slug: string): Promise<Product | null> {
   const snapshot = await products()
     .where("slug", "==", slug)
-    .where("status", "==", "live")
-    .limit(1)
+    .where("status", "in", ["live", "scheduled"])
+    .limit(2)
     .get();
-  const doc = snapshot.docs[0];
-  return doc ? parseSnapshot(productSchema, doc) : null;
+  return (
+    snapshot.docs
+      .map((s) => parseSnapshot(productSchema, s))
+      .find((p): p is Product => p !== null && isOnSaleNow(p)) ?? null
+  );
 }
 
 /** Products by id in one round trip, skipping missing ones. */
@@ -92,10 +96,11 @@ export async function getVariantsBySkus(skus: readonly string[]): Promise<Varian
 
 /** Every live product. Used to build the in-process search index (132 docs today). */
 export async function listAllLiveProducts(): Promise<Product[]> {
-  const snapshot = await products().where("status", "==", "live").get();
+  const snapshot = await products().where("status", "in", ["live", "scheduled"]).get();
+  const now = Date.now();
   return snapshot.docs
     .map((s) => parseSnapshot(productSchema, s))
-    .filter((p): p is Product => p !== null);
+    .filter((p): p is Product => p !== null && isOnSaleNow(p, now));
 }
 
 export interface VariantStockRow {

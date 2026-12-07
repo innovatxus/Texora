@@ -20,7 +20,7 @@ export default async function Page() {
   const t = await getT();
   return (
     <div className="container-page pt-6 pb-24">
-      <Breadcrumbs items={[{ label: "Gift cards", href: "/gift-cards" }]} />
+      <Breadcrumbs items={[{ label: t("Gift cards"), href: "/gift-cards" }]} />
       <div className="mt-8 grid gap-12 lg:grid-cols-2">
         <section aria-labelledby="send-title">
           <h1 className="font-display text-5xl">{t("Gift cards")}</h1>

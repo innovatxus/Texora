@@ -374,7 +374,7 @@ export function Reviews({ productId, productName, reviews, summary, fitFamilies 
                   value={fitFilter}
                   onChange={(e) => setFitFilter(e.target.value)}
                   options={[
-                    { value: "all", label: "All fit families" },
+                    { value: "all", label: t("All fit families") },
                     ...fitFamilies.map((f) => ({
                       value: f,
                       label: f.charAt(0).toUpperCase() + f.slice(1),
