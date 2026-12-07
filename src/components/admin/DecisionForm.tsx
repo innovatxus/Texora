@@ -3,7 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/primitives";
 import type { ActionResult } from "@/lib/actions/run-action";
-import { useRouter } from "@/i18n/client";
+import { useRouter, useT } from "@/i18n/client";
 
 export interface DecisionOption {
   value: string;
@@ -29,6 +29,7 @@ export function DecisionForm({
   options: readonly DecisionOption[];
   done: Readonly<Record<string, string>>;
 }) {
+  const t = useT();
   const id = useId();
   const router = useRouter();
   const [reasons, setReasons] = useState("");
@@ -41,14 +42,14 @@ export function DecisionForm({
       .map((r) => r.trim())
       .filter(Boolean);
     if (option.needsReason && list.length === 0) {
-      setMessage({ ok: false, text: "Write at least one reason the merchant will see." });
+      setMessage({ ok: false, text: t("Write at least one reason the merchant will see.") });
       return;
     }
     if (option.confirm && !window.confirm(option.confirm)) return;
     startTransition(async () => {
       const result = await action({ ...payload, decision: option.value, reasons: list });
       if (result.ok) {
-        setMessage({ ok: true, text: done[option.value] ?? "Done." });
+        setMessage({ ok: true, text: done[option.value] ?? t("Done.") });
         setReasons("");
         router.refresh();
       } else {
@@ -60,7 +61,7 @@ export function DecisionForm({
   return (
     <div className="flex flex-col gap-3 text-sm">
       <label htmlFor={id} className="font-medium">
-        Reasons for the merchant (one per line)
+        {t("Reasons for the merchant (one per line)")}
       </label>
       <textarea
         id={id}
@@ -79,7 +80,7 @@ export function DecisionForm({
             loading={pending}
             onClick={() => decide(option)}
           >
-            {option.label}
+            {t(option.label)}
           </Button>
         ))}
       </div>

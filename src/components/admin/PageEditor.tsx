@@ -6,7 +6,7 @@ import { savePageAction } from "@/lib/admin/ops-actions";
 import type { CmsModule, CmsModuleType, CmsPage } from "@/lib/cms/modules";
 import { AUDIENCES } from "@/lib/validation";
 import { AdminField, adminControl } from "./ui";
-import { useRouter } from "@/i18n/client";
+import { useRouter, useT } from "@/i18n/client";
 
 const TYPE_LABELS: Record<CmsModuleType, string> = {
   hero: "Hero banner",
@@ -42,6 +42,7 @@ export function PageEditor({
   page: Pick<CmsPage, "slug" | "title" | "status" | "seo" | "modules">;
   templates: Partial<Record<CmsModuleType, CmsModule>>;
 }) {
+  const t = useT();
   const router = useRouter();
   const id = useId();
   const [title, setTitle] = useState(page.title);
@@ -90,12 +91,12 @@ export function PageEditor({
         return { ...d.module, data: JSON.parse(d.json) as unknown } as CmsModule;
       } catch {
         failed = true;
-        update(i, { error: "This isn't valid JSON" });
+        update(i, { error: t("This isn't valid JSON") });
         return d.module;
       }
     });
     if (failed) {
-      setMessage({ ok: false, text: "Fix the highlighted modules before saving" });
+      setMessage({ ok: false, text: t("Fix the highlighted modules before saving") });
       return;
     }
     startTransition(async () => {
@@ -110,7 +111,7 @@ export function PageEditor({
         modules,
       });
       if (result.ok) {
-        setMessage({ ok: true, text: "Saved. The storefront updates within a minute." });
+        setMessage({ ok: true, text: t("Saved. The storefront updates within a minute.") });
         router.refresh();
         return;
       }
@@ -122,14 +123,14 @@ export function PageEditor({
   return (
     <div className="flex flex-col gap-6 text-sm">
       <div className="grid gap-4 md:grid-cols-2">
-        <AdminField label="Title">
+        <AdminField label={t("Title")}>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className={adminControl}
           />
         </AdminField>
-        <AdminField label="Status">
+        <AdminField label={t("Status")}>
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as CmsPage["status"])}
@@ -142,7 +143,7 @@ export function PageEditor({
             ))}
           </select>
         </AdminField>
-        <AdminField label="SEO title" hint="Up to 70 characters">
+        <AdminField label={t("SEO title")} hint={t("Up to 70 characters")}>
           <input
             value={seoTitle}
             maxLength={70}
@@ -150,7 +151,7 @@ export function PageEditor({
             className={adminControl}
           />
         </AdminField>
-        <AdminField label="SEO description" hint="Up to 160 characters">
+        <AdminField label={t("SEO description")} hint={t("Up to 160 characters")}>
           <input
             value={seoDescription}
             maxLength={160}
@@ -167,7 +168,7 @@ export function PageEditor({
             <li key={m.id} className="border border-line bg-surface p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-medium">
-                  {i + 1}. {TYPE_LABELS[m.type]}
+                  {i + 1}. {t(TYPE_LABELS[m.type])}
                 </h3>
                 <span className="flex gap-1">
                   <button
@@ -176,7 +177,7 @@ export function PageEditor({
                     disabled={i === 0}
                     className="size-10 border border-line disabled:opacity-40"
                   >
-                    ↑<span className="sr-only"> Move module {i + 1} up</span>
+                    ↑<span className="sr-only"> {t("Move module {i} up", { i: i + 1 })}</span>
                   </button>
                   <button
                     type="button"
@@ -184,7 +185,7 @@ export function PageEditor({
                     disabled={i === drafts.length - 1}
                     className="size-10 border border-line disabled:opacity-40"
                   >
-                    ↓<span className="sr-only"> Move module {i + 1} down</span>
+                    ↓<span className="sr-only"> {t("Move module {i} down", { i: i + 1 })}</span>
                   </button>
                   <button
                     type="button"
@@ -194,12 +195,13 @@ export function PageEditor({
                     }
                     className="h-10 border border-line px-3"
                   >
-                    Remove<span className="sr-only"> module {i + 1}</span>
+                    {t("Remove")}
+                    <span className="sr-only"> {t("module {i}", { i: i + 1 })}</span>
                   </button>
                 </span>
               </div>
               <div className="mt-3 grid gap-3 md:grid-cols-2">
-                <AdminField label="Show from">
+                <AdminField label={t("Show from")}>
                   <input
                     type="datetime-local"
                     value={localInput(m.schedule.startsAt)}
@@ -214,7 +216,7 @@ export function PageEditor({
                     className={adminControl}
                   />
                 </AdminField>
-                <AdminField label="Show until">
+                <AdminField label={t("Show until")}>
                   <input
                     type="datetime-local"
                     value={localInput(m.schedule.endsAt)}
@@ -231,7 +233,7 @@ export function PageEditor({
                 </AdminField>
               </div>
               <fieldset className="mt-3">
-                <legend className="text-xs text-ink-soft">Who sees it</legend>
+                <legend className="text-xs text-ink-soft">{t("Who sees it")}</legend>
                 <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                   {AUDIENCES.map((a) => (
                     <label key={a} className="flex items-center gap-2">
@@ -253,7 +255,7 @@ export function PageEditor({
                 </div>
               </fieldset>
               <label htmlFor={`${id}-${m.id}`} className="mt-3 block text-xs text-ink-soft">
-                Content (JSON)
+                {t("Content (JSON)")}
               </label>
               <textarea
                 id={`${id}-${m.id}`}
@@ -276,28 +278,28 @@ export function PageEditor({
       </ol>
 
       <div className="flex flex-wrap items-end gap-3">
-        <AdminField label="Add a module">
+        <AdminField label={t("Add a module")}>
           <select
             value={adding}
             onChange={(e) => setAdding(e.target.value as CmsModuleType | "")}
             className={adminControl}
           >
-            <option value="">Choose…</option>
-            {(Object.keys(templates) as CmsModuleType[]).map((t) => (
-              <option key={t} value={t}>
-                {TYPE_LABELS[t]}
+            <option value="">{t("Choose…")}</option>
+            {(Object.keys(templates) as CmsModuleType[]).map((type) => (
+              <option key={type} value={type}>
+                {t(TYPE_LABELS[type])}
               </option>
             ))}
           </select>
         </AdminField>
         <Button size="sm" variant="secondary" onClick={add} disabled={!adding}>
-          Add
+          {t("Add")}
         </Button>
       </div>
 
       <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-line bg-canvas py-3">
         <Button size="sm" loading={pending} onClick={save}>
-          Save page
+          {t("Save page")}
         </Button>
         {message && (
           <span role="status" className={message.ok ? "text-xs text-success" : "text-xs text-sale"}>

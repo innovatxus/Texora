@@ -9,7 +9,8 @@ describe("language URLs", () => {
     expect(localizePath("/ar/men", "ar")).toBe("/ar/men");
     expect(localizePath("/ar/men", "en")).toBe("/men");
     expect(localizePath("/merchant/products", "ar")).toBe("/ar/merchant/products");
-    expect(localizePath("/admin/orders", "ar")).toBe("/admin/orders");
+    expect(localizePath("/admin/orders", "ar")).toBe("/ar/admin/orders");
+    expect(localizePath("/styleguide", "ar")).toBe("/styleguide");
     expect(localizePath("https://example.com", "ar")).toBe("https://example.com");
     expect(localizePath("#reviews", "ar")).toBe("#reviews");
     expect(localizePath("//evil.com", "ar")).toBe("//evil.com");

@@ -6,7 +6,7 @@ import { ActionButton } from "@/components/admin/ActionButton";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminLoading } from "@/components/admin/AdminLoading";
 import { ReceiveReturnForm } from "@/components/admin/ReceiveReturnForm";
-import { formatDateTime, ReturnStatusPill } from "@/components/admin/status";
+import { ReturnStatusPill } from "@/components/admin/status";
 import { AdminPageHeader, DataTable, DetailList, Panel } from "@/components/admin/ui";
 import { formatSize } from "@/components/orders/OrderParts";
 import {
@@ -19,15 +19,20 @@ import { hasPermission, type Permission } from "@/lib/auth/rbac";
 import { listStores } from "@/lib/data/catalog-structure";
 import { getOrder } from "@/lib/data/orders";
 import { getReturn } from "@/lib/data/returns";
-import { formatMoney } from "@/lib/format/money";
 import { RETURN_REASONS, RETURN_STATUS_LABELS } from "@/lib/returns/policy";
 import { ONLINE_LOCATION } from "@/lib/validation";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+import { DATE_TIME } from "@/i18n/translate";
 
 /** Return detail title. */
-export const metadata: Metadata = { title: "Return" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Return") };
+}
 
 async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">) {
+  const t = await getT();
   await connection();
   const session = await requirePagePermission("returns.read");
   const can = (p: Permission) => hasPermission(session.role, p);
@@ -53,8 +58,8 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
         title={record.number}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <ReturnStatusPill status={record.status} /> Requested {formatDateTime(record.createdAt)}{" "}
-            by {record.email}
+            <ReturnStatusPill status={record.status} /> Requested{" "}
+            {t.date(record.createdAt, DATE_TIME)} by {record.email}
           </span>
         }
         actions={
@@ -72,9 +77,9 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
 
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
-          <Panel title="Items">
+          <Panel title={t("Items")}>
             <DataTable
-              caption="Returned items"
+              caption={t("Returned items")}
               rows={record.lines}
               rowKey={(l) => l.sku}
               columns={[
@@ -96,12 +101,12 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
               ]}
             />
           </Panel>
-          <Panel title="History">
+          <Panel title={t("History")}>
             <ol className="flex flex-col gap-2">
               {record.statusHistory.map((h, i) => (
                 <li key={`${h.status}-${i}`} className="flex gap-3">
-                  <span className="w-36 text-ink-subtle">{formatDateTime(h.at)}</span>
-                  <span>{RETURN_STATUS_LABELS[h.status]}</span>
+                  <span className="w-36 text-ink-subtle">{t.date(h.at, DATE_TIME)}</span>
+                  <span>{t(RETURN_STATUS_LABELS[h.status])}</span>
                 </li>
               ))}
             </ol>
@@ -109,7 +114,7 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
         </div>
 
         <aside className="flex flex-col gap-6">
-          <Panel title="Details">
+          <Panel title={t("Details")}>
             <DetailList
               items={[
                 [
@@ -136,10 +141,10 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
                   "Refund to",
                   record.refundTo === "store_credit" ? "Store credit" : "Original payment",
                 ],
-                ["Estimate", formatMoney(record.refundEstimate)],
+                ["Estimate", t.money(record.refundEstimate)],
                 [
                   "Refunded",
-                  record.refundAmount !== undefined ? formatMoney(record.refundAmount) : "—",
+                  record.refundAmount !== undefined ? t.money(record.refundAmount) : "—",
                 ],
                 ...(record.staffNote ? [["Note", record.staffNote] as [string, string]] : []),
               ]}
@@ -147,7 +152,7 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
           </Panel>
 
           {record.status === "requested" && can("returns.approve") && (
-            <Panel title="Decision">
+            <Panel title={t("Decision")}>
               <div className="flex flex-col gap-3">
                 <ActionButton
                   action={decideReturnAction}
@@ -155,12 +160,12 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
                   variant="primary"
                   done="Approved"
                 >
-                  Approve
+                  {t("Approve")}
                 </ActionButton>
                 <ActionForm
                   action={decideReturnAction}
                   payload={{ returnId: record.id, decision: "denied" }}
-                  submitLabel="Deny"
+                  submitLabel={t("Deny")}
                   done="Denied"
                   confirm="Deny this return? The customer is emailed the reason you give."
                   fields={[{ name: "note", label: "Reason for the customer", type: "text" }]}
@@ -170,7 +175,7 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
           )}
 
           {["approved", "in_transit"].includes(record.status) && can("returns.receive") && (
-            <Panel title="Receive">
+            <Panel title={t("Receive")}>
               <ReceiveReturnForm
                 returnId={record.id}
                 lines={record.lines.map((l) => ({
@@ -190,18 +195,18 @@ async function ReturnDetail({ params }: PageProps<"/[lang]/admin/returns/[id]">)
           )}
 
           {["received", "inspected"].includes(record.status) && can("orders.refund") && (
-            <Panel title="Refund">
+            <Panel title={t("Refund")}>
               <p className="mb-3 text-ink-soft">
-                Estimated {formatMoney(record.refundEstimate)}
+                {t("Estimated")} {t.money(record.refundEstimate)}
                 {record.refundTo === "store_credit"
-                  ? ", issued as a store credit gift card emailed to the customer."
-                  : ", back to the original payment."}{" "}
-                Leave the amount empty to refund the estimate.
+                  ? t(", issued as a store credit gift card emailed to the customer.")
+                  : t(", back to the original payment.")}{" "}
+                {t("Leave the amount empty to refund the estimate.")}
               </p>
               <ActionForm
                 action={refundReturnAction}
                 payload={{ returnId: record.id }}
-                submitLabel="Refund return"
+                submitLabel={t("Refund return")}
                 done="Refunded"
                 confirm="Refund this return?"
                 fields={[{ name: "amount", label: "Amount (EGP)", type: "number", step: "0.01" }]}

@@ -3,20 +3,24 @@ import { Suspense } from "react";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminLoading } from "@/components/admin/AdminLoading";
-import { formatDateTime } from "@/components/admin/status";
 import { AdminPageHeader, DataTable, Panel } from "@/components/admin/ui";
 import { decidePriceChangeAction, setPriceAction } from "@/lib/admin/catalog-actions";
 import { listPriceRequests } from "@/lib/admin/merch-service";
 import { percentOff } from "@/lib/admin/pricing";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { hasPermission } from "@/lib/auth/rbac";
-import { formatMoney } from "@/lib/format/money";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+import { DATE_TIME } from "@/i18n/translate";
 
 /** Price changes title. */
-export const metadata: Metadata = { title: "Price changes" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Price changes") };
+}
 
 async function Pricing() {
+  const t = await getT();
   const session = await requirePagePermission("pricing.write");
   const canApprove = hasPermission(session.role, "pricing.approve");
   const [pending, approved, rejected] = await Promise.all([
@@ -31,15 +35,15 @@ async function Pricing() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        title="Price changes"
-        description="Approve requests from merchandisers and set markdowns."
+        title={t("Price changes")}
+        description={t("Approve requests from merchandisers and set markdowns.")}
       />
-      <Panel title={`Waiting for approval (${pending.length})`}>
+      <Panel title={t("Waiting for approval ({length})", { length: pending.length })}>
         <DataTable
-          caption="Price change requests waiting for approval"
+          caption={t("Price change requests waiting for approval")}
           rows={pending}
           rowKey={(r) => r.id}
-          empty="No requests waiting."
+          empty={t("No requests waiting.")}
           columns={[
             {
               header: "SKU",
@@ -52,17 +56,17 @@ async function Pricing() {
                 </NextLink>
               ),
             },
-            { header: "Now", cell: (r) => formatMoney(r.currentPrice), align: "right" },
+            { header: "Now", cell: (r) => t.money(r.currentPrice), align: "right" },
             {
               header: "Proposed",
               cell: (r) =>
                 r.proposedCompareAtPrice
-                  ? `${formatMoney(r.proposedPrice)} (was ${formatMoney(r.proposedCompareAtPrice)}, ${percentOff(r.proposedPrice, r.proposedCompareAtPrice)}% off)`
-                  : formatMoney(r.proposedPrice),
+                  ? `${t.money(r.proposedPrice)} (was ${t.money(r.proposedCompareAtPrice)}, ${percentOff(r.proposedPrice, r.proposedCompareAtPrice)}% off)`
+                  : t.money(r.proposedPrice),
               align: "right",
             },
             { header: "Reason", cell: (r) => r.reason },
-            { header: "Requested", cell: (r) => formatDateTime(r.createdAt) },
+            { header: "Requested", cell: (r) => t.date(r.createdAt, DATE_TIME) },
             {
               header: "Decision",
               cell: (r) =>
@@ -91,24 +95,24 @@ async function Pricing() {
       </Panel>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <Panel title="Recently decided">
+        <Panel title={t("Recently decided")}>
           <DataTable
-            caption="Recently decided price changes"
+            caption={t("Recently decided price changes")}
             rows={decided}
             rowKey={(r) => r.id}
-            empty="Nothing decided yet."
+            empty={t("Nothing decided yet.")}
             columns={[
               { header: "SKU", cell: (r) => <span className="font-mono text-xs">{r.sku}</span> },
-              { header: "Price", cell: (r) => formatMoney(r.proposedPrice), align: "right" },
+              { header: "Price", cell: (r) => t.money(r.proposedPrice), align: "right" },
               { header: "Decision", cell: (r) => r.status },
-              { header: "When", cell: (r) => (r.decidedAt ? formatDateTime(r.decidedAt) : "—") },
+              { header: "When", cell: (r) => (r.decidedAt ? t.date(r.decidedAt, DATE_TIME) : "—") },
             ]}
           />
         </Panel>
-        <Panel title="Set a price or markdown">
+        <Panel title={t("Set a price or markdown")}>
           <ActionForm
             action={setPriceAction}
-            submitLabel="Apply"
+            submitLabel={t("Apply")}
             done="Price updated"
             confirm="Change this price now? It goes live immediately."
             fields={[

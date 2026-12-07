@@ -36,10 +36,15 @@ test.describe("Arabic shop", () => {
       );
     });
 
-    test("keeps the merchant portal in English", async ({ page }) => {
-      await gotoReady(page, "/ar/merchant/sign-in");
-      await expect(page).toHaveURL((u) => u.pathname === "/merchant/sign-in");
-      await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    test("the back office works in Arabic too", async ({ page }) => {
+      await gotoReady(page, "/admin/sign-in");
+      await expect(page).toHaveURL((u) => u.pathname === "/ar/admin/sign-in");
+      await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+      await page.locator("#signin-email").fill("admin@texora.test");
+      await page.locator("#signin-password").fill("Texora-demo-1");
+      await page.locator('form button[type="submit"]').click();
+      await expect(page).toHaveURL((u) => u.pathname === "/ar/admin", { timeout: 30_000 });
+      await expect(page.getByRole("heading", { level: 1, name: "لوحة التحكم" })).toBeVisible();
     });
   });
 

@@ -32,10 +32,10 @@ export const LOCALE_NAMES: Record<Locale, string> = { en: "English", ar: "الع
 export const HTML_LANG: Record<Locale, string> = { en: "en-EG", ar: "ar-EG" };
 
 /**
- * Areas still English-only: the back office (`/ar/admin…` opens the English
- * pages) and developer pages. The shop and the merchant portal are bilingual.
+ * English-only paths: developer pages and the API. The shop, the merchant
+ * portal and the back office are bilingual.
  */
-const ENGLISH_ONLY_PREFIXES = ["/admin", "/styleguide", "/api"] as const;
+const ENGLISH_ONLY_PREFIXES = ["/styleguide", "/api"] as const;
 
 export function isEnglishOnly(path: string): boolean {
   return ENGLISH_ONLY_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));

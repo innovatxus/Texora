@@ -7,11 +7,16 @@ import { AdminPageHeader, Panel } from "@/components/admin/ui";
 import { listAllCategories, listAllProducts } from "@/lib/admin/catalog-service";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 
 /** Category editor title. */
-export const metadata: Metadata = { title: "Category" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Category") };
+}
 
 async function EditCategory({ params }: PageProps<"/[lang]/admin/categories/[id]">) {
+  const t = await getT();
   await requirePagePermission("merch.write");
   const { id } = await params;
   const [categories, products] = await Promise.all([listAllCategories(), listAllProducts()]);
@@ -31,7 +36,7 @@ async function EditCategory({ params }: PageProps<"/[lang]/admin/categories/[id]
           </NextLink>
         }
         title={category.name}
-        description={`/${key} · ${inCategory.length} products`}
+        description={t("/{key} · {length} products", { key: key, length: inCategory.length })}
         actions={
           category.status === "live" && (
             <NextLink href={`/${key}`} target="_blank" className="text-sm underline">

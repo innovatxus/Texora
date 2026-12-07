@@ -15,13 +15,18 @@ import {
   ROLES,
   STAFF_ROLES,
 } from "@/lib/auth/rbac";
+import { getT } from "@/i18n/server";
 
 /** Users title. */
-export const metadata: Metadata = { title: "Users & roles" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Users & roles") };
+}
 
 const param = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 
 async function Users({ searchParams }: PageProps<"/[lang]/admin/users">) {
+  const t = await getT();
   const session = await requirePagePermission("users.read");
   const q = param((await searchParams).q);
   const canAssign = hasPermission(session.role, "users.assign_role");
@@ -35,11 +40,13 @@ async function Users({ searchParams }: PageProps<"/[lang]/admin/users">) {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        title="Users & roles"
-        description="Staff accounts and their roles. Role changes sign the person out so the new role applies at once."
+        title={t("Users & roles")}
+        description={t(
+          "Staff accounts and their roles. Role changes sign the person out so the new role applies at once.",
+        )}
       />
       <FilterBar action="/admin/users">
-        <AdminField label="Find any account by email or name">
+        <AdminField label={t("Find any account by email or name")}>
           <input name="q" defaultValue={q} className={`${adminControl} w-72`} />
         </AdminField>
       </FilterBar>
@@ -47,21 +54,21 @@ async function Users({ searchParams }: PageProps<"/[lang]/admin/users">) {
       <div
         tabIndex={0}
         role="region"
-        aria-label={q ? "Matching accounts" : "Staff"}
+        aria-label={q ? t("Matching accounts") : t("Staff")}
         className="overflow-x-auto border border-line bg-surface focus-visible:outline-2 focus-visible:outline-ink"
       >
         <table className="w-full text-sm">
-          <caption className="sr-only">{q ? "Matching accounts" : "Staff"}</caption>
+          <caption className="sr-only">{q ? t("Matching accounts") : t("Staff")}</caption>
           <thead>
             <tr className="border-b border-line text-start text-xs text-ink-subtle">
               <th scope="col" className="px-3 py-2 font-medium">
-                Person
+                {t("Person")}
               </th>
               <th scope="col" className="px-3 py-2 font-medium">
-                Role
+                {t("Role")}
               </th>
               <th scope="col" className="px-3 py-2 font-medium">
-                Sessions
+                {t("Sessions")}
               </th>
             </tr>
           </thead>
@@ -84,7 +91,7 @@ async function Users({ searchParams }: PageProps<"/[lang]/admin/users">) {
                         action={changeRoleAction}
                         payload={{ uid: u.uid }}
                         layout="inline"
-                        submitLabel="Change"
+                        submitLabel={t("Change")}
                         done="Role changed"
                         confirm={`Change the role for ${u.email}?`}
                         resetOnSuccess={false}
@@ -98,16 +105,16 @@ async function Users({ searchParams }: PageProps<"/[lang]/admin/users">) {
                             // Shopper and merchant accounts never become staff accounts.
                             options: assignable
                               .filter((r) => !joinsTeamFromShopAccount(u.role, r))
-                              .map((r) => ({ value: r, label: ROLE_LABELS[r] })),
+                              .map((r) => ({ value: r, label: t(ROLE_LABELS[r]) })),
                           },
                         ]}
                       />
                     ) : (
                       <>
-                        {ROLE_LABELS[u.role]}
+                        {t(ROLE_LABELS[u.role])}
                         {self && (
                           <span className="block text-xs text-ink-soft">
-                            You can&apos;t change your own role
+                            {t("You can't change your own role")}
                           </span>
                         )}
                       </>
@@ -121,7 +128,7 @@ async function Users({ searchParams }: PageProps<"/[lang]/admin/users">) {
                         confirm={`Sign ${u.email} out everywhere?`}
                         done="Signed out"
                       >
-                        Sign out everywhere
+                        {t("Sign out everywhere")}
                       </ActionButton>
                     )}
                   </td>
@@ -130,18 +137,21 @@ async function Users({ searchParams }: PageProps<"/[lang]/admin/users">) {
             })}
           </tbody>
         </table>
-        {users.length === 0 && <p className="p-6 text-sm text-ink-soft">No accounts match.</p>}
+        {users.length === 0 && (
+          <p className="p-6 text-sm text-ink-soft">{t("No accounts match.")}</p>
+        )}
       </div>
 
       {hasPermission(session.role, "users.invite") && (
-        <Panel title="Invite staff">
+        <Panel title={t("Invite staff")}>
           <p className="mb-3 text-sm text-ink-soft">
-            Use an email with no Texora account: back office accounts are separate from shopper and
-            merchant accounts.
+            {t(
+              "Use an email with no Texora account: back office accounts are separate from shopper and merchant accounts.",
+            )}
           </p>
           <ActionForm
             action={inviteStaffAction}
-            submitLabel="Send invitation"
+            submitLabel={t("Send invitation")}
             done="Invitation sent"
             layout="inline"
             fields={[
@@ -155,7 +165,7 @@ async function Users({ searchParams }: PageProps<"/[lang]/admin/users">) {
                 required: true,
                 options: STAFF_ROLES.filter(
                   (r) => session.role === "super_admin" || !isOwnerOnlyRole(r),
-                ).map((r) => ({ value: r, label: ROLE_LABELS[r] })),
+                ).map((r) => ({ value: r, label: t(ROLE_LABELS[r]) })),
               },
             ]}
           />

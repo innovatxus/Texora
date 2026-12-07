@@ -3,21 +3,25 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminLoading } from "@/components/admin/AdminLoading";
-import { formatDateTime } from "@/components/admin/status";
 import { AdminPageHeader, DetailList, Panel } from "@/components/admin/ui";
 import { updateSettingsAction, updateStoreAction } from "@/lib/admin/ops-actions";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { hasPermission } from "@/lib/auth/rbac";
 import { getStoreSettings } from "@/lib/data/admin-records";
 import { listStores } from "@/lib/data/catalog-structure";
-import { formatMoney } from "@/lib/format/money";
+import { getT } from "@/i18n/server";
+import { DATE_TIME } from "@/i18n/translate";
 
 /** Settings title. */
-export const metadata: Metadata = { title: "Settings" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Settings") };
+}
 
 const dollars = (cents: number) => (cents / 100).toFixed(2);
 
 async function Settings() {
+  const t = await getT();
   const session = await requirePagePermission("settings.read");
   const canWrite = hasPermission(session.role, "settings.write");
   const [settings, stores] = await Promise.all([getStoreSettings(), listStores()]);
@@ -25,14 +29,16 @@ async function Settings() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        title="Settings"
-        description={`Store-wide rules. Last changed ${formatDateTime(settings.updatedAt)}.`}
+        title={t("Settings")}
+        description={t("Store-wide rules. Last changed {value1}.", {
+          value1: t.date(settings.updatedAt, DATE_TIME),
+        })}
       />
       {canWrite ? (
-        <Panel title="Delivery, refunds, rewards and features">
+        <Panel title={t("Delivery, refunds, rewards and features")}>
           <ActionForm
             action={updateSettingsAction}
-            submitLabel="Save settings"
+            submitLabel={t("Save settings")}
             done="Settings saved"
             variant="primary"
             resetOnSuccess={false}
@@ -152,22 +158,19 @@ async function Settings() {
           />
         </Panel>
       ) : (
-        <Panel title="Store settings">
+        <Panel title={t("Store settings")}>
           <DetailList
             items={[
               [
                 "Delivery, Cairo and Giza",
-                `${formatMoney(settings.shippingRates.greater_cairo.standard)} standard · ${formatMoney(settings.shippingRates.greater_cairo.express)} express`,
+                `${t.money(settings.shippingRates.greater_cairo.standard)} standard · ${t.money(settings.shippingRates.greater_cairo.express)} express`,
               ],
               [
                 "Delivery, other governorates",
-                `${formatMoney(settings.shippingRates.rest_of_egypt.standard)} standard · ${formatMoney(settings.shippingRates.rest_of_egypt.express)} express`,
+                `${t.money(settings.shippingRates.rest_of_egypt.standard)} standard · ${t.money(settings.shippingRates.rest_of_egypt.express)} express`,
               ],
-              ["Free standard delivery from", formatMoney(settings.freeShippingThreshold)],
-              [
-                "Refund limit (customer service)",
-                formatMoney(settings.refundLimits.customer_service),
-              ],
+              ["Free standard delivery from", t.money(settings.freeShippingThreshold)],
+              ["Refund limit (customer service)", t.money(settings.refundLimits.customer_service)],
               ["Points per EGP 1", settings.loyalty.pointsPerCurrencyUnit],
               ["Pay on delivery", settings.features.cashOnDelivery ? "On" : "Off"],
             ]}
@@ -185,7 +188,7 @@ async function Settings() {
               <ActionForm
                 action={updateStoreAction}
                 payload={{ storeId: store.id }}
-                submitLabel="Save store"
+                submitLabel={t("Save store")}
                 done="Store saved"
                 resetOnSuccess={false}
                 fields={[

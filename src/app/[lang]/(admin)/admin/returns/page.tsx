@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AdminLoading } from "@/components/admin/AdminLoading";
-import { formatDateTime, ReturnStatusPill } from "@/components/admin/status";
+import { ReturnStatusPill } from "@/components/admin/status";
 import {
   AdminField,
   AdminPageHeader,
@@ -13,17 +13,22 @@ import {
 } from "@/components/admin/ui";
 import { listReturns } from "@/lib/admin/sales-queries";
 import { requirePagePermission } from "@/lib/auth/guard";
-import { formatMoney } from "@/lib/format/money";
 import { RETURN_STATUS_LABELS } from "@/lib/returns/policy";
 import { RETURN_STATUSES } from "@/lib/validation";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+import { DATE_TIME } from "@/i18n/translate";
 
 /** Returns queue title. */
-export const metadata: Metadata = { title: "Returns" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Returns") };
+}
 
 const param = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 
 async function Returns({ searchParams }: PageProps<"/[lang]/admin/returns">) {
+  const t = await getT();
   await connection();
   await requirePagePermission("returns.read");
   const sp = await searchParams;
@@ -32,26 +37,26 @@ async function Returns({ searchParams }: PageProps<"/[lang]/admin/returns">) {
   return (
     <div className="flex flex-col gap-5">
       <AdminPageHeader
-        title="Returns"
-        description="Approve, receive, inspect and refund returns."
+        title={t("Returns")}
+        description={t("Approve, receive, inspect and refund returns.")}
       />
       <FilterBar action="/admin/returns">
-        <AdminField label="Status">
+        <AdminField label={t("Status")}>
           <select name="status" defaultValue={filters.status ?? ""} className={adminControl}>
-            <option value="">All statuses</option>
+            <option value="">{t("All statuses")}</option>
             {RETURN_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {RETURN_STATUS_LABELS[s]}
+                {t(RETURN_STATUS_LABELS[s])}
               </option>
             ))}
           </select>
         </AdminField>
       </FilterBar>
       <DataTable
-        caption="Returns"
+        caption={t("Returns")}
         rows={page.items}
         rowKey={(r) => r.id}
-        empty="No returns match."
+        empty={t("No returns match.")}
         columns={[
           {
             header: "Return",
@@ -61,7 +66,7 @@ async function Returns({ searchParams }: PageProps<"/[lang]/admin/returns">) {
               </NextLink>
             ),
           },
-          { header: "Requested", cell: (r) => formatDateTime(r.createdAt) },
+          { header: "Requested", cell: (r) => t.date(r.createdAt, DATE_TIME) },
           { header: "Customer", cell: (r) => r.email },
           {
             header: "Method",
@@ -73,7 +78,7 @@ async function Returns({ searchParams }: PageProps<"/[lang]/admin/returns">) {
           },
           {
             header: "Amount",
-            cell: (r) => formatMoney(r.refundAmount ?? r.refundEstimate),
+            cell: (r) => t.money(r.refundAmount ?? r.refundEstimate),
             align: "right",
           },
           { header: "Status", cell: (r) => <ReturnStatusPill status={r.status} /> },

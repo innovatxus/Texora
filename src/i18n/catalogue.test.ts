@@ -6,7 +6,7 @@ import { emailAr } from "@/lib/email/locale-ar";
 
 import { ar } from "./ar";
 
-/** Folders whose text is translated: the shop and the merchant portal. */
+/** Folders whose text is translated: the shop, the merchant portal and the back office. */
 
 const SCOPE = [
   "src/app/[lang]/(storefront)",
@@ -14,6 +14,8 @@ const SCOPE = [
   "src/app/[lang]/(checkout)",
   "src/app/[lang]/(merchant)",
   "src/app/[lang]/(merchant-auth)",
+  "src/app/[lang]/(admin)",
+  "src/app/[lang]/(staff-auth)",
 
   "src/app/[lang]/access-denied",
 
@@ -24,7 +26,7 @@ const SCOPE = [
   "src/config",
 ];
 
-const OUT_OF_SCOPE = [/src\/components\/admin\//, /\.test\.tsx?$/];
+const OUT_OF_SCOPE = [/\.test\.tsx?$/];
 
 const ROOT_PAGES = [
   "not-found.tsx",
@@ -112,7 +114,8 @@ function emailKeys(): Map<string, string> {
   return keys;
 }
 
-describe("Arabic catalogue", () => {
+// Reading every source file takes a few seconds on a busy machine.
+describe("Arabic catalogue", { timeout: 30_000 }, () => {
   it("translates every text in the shopper emails", () => {
     const all = { ...ar, ...emailAr };
 

@@ -6,18 +6,23 @@ import { listAllCategories } from "@/lib/admin/catalog-service";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { DEPARTMENTS } from "@/lib/validation";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 
 /** Categories title. */
-export const metadata: Metadata = { title: "Categories" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Categories") };
+}
 
 async function Categories() {
+  const t = await getT();
   await requirePagePermission("merch.write");
   const categories = await listAllCategories();
   return (
     <div className="flex flex-col gap-5">
       <AdminPageHeader
-        title="Categories"
-        description="Edit names, menu order and visibility, and pin, boost or bury products."
+        title={t("Categories")}
+        description={t("Edit names, menu order and visibility, and pin, boost or bury products.")}
       />
       <div className="grid gap-6 lg:grid-cols-2">
         {DEPARTMENTS.map((department) => {
@@ -35,10 +40,11 @@ async function Categories() {
                     style={{ paddingLeft: `${(c.path.length - 1) * 1.25}rem` }}
                   >
                     <NextLink href={`/admin/categories/${c.id}`} className="underline">
-                      {c.name}
+                      {t(c.name)}
                     </NextLink>
                     <span className="flex items-center gap-3 text-xs text-ink-soft">
-                      {c.merchRules.pinned.length > 0 && `${c.merchRules.pinned.length} pinned`}
+                      {c.merchRules.pinned.length > 0 &&
+                        t("{length} pinned", { length: c.merchRules.pinned.length })}
                       <StatusPill tone={c.status === "live" ? "success" : "neutral"}>
                         {c.status}
                       </StatusPill>

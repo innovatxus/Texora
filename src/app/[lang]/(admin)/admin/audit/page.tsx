@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminLoading } from "@/components/admin/AdminLoading";
-import { formatDateTime } from "@/components/admin/status";
 import {
   AdminField,
   AdminPageHeader,
@@ -13,14 +12,20 @@ import {
 import { requirePagePermission } from "@/lib/auth/guard";
 import { hasPermission, ROLE_LABELS } from "@/lib/auth/rbac";
 import { listAuditLogs } from "@/lib/data/admin-records";
+import { getT } from "@/i18n/server";
+import { DATE_TIME } from "@/i18n/translate";
 
 /** Audit log title. */
-export const metadata: Metadata = { title: "Audit log" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Audit log") };
+}
 
 const param = (v: string | string[] | undefined) =>
   typeof v === "string" && v.trim() ? v.trim() : undefined;
 
 async function Audit({ searchParams }: PageProps<"/[lang]/admin/audit">) {
+  const t = await getT();
   const session = await requirePagePermission("audit.read");
   const sp = await searchParams;
   const filters = {
@@ -48,8 +53,10 @@ async function Audit({ searchParams }: PageProps<"/[lang]/admin/audit">) {
   return (
     <div className="flex flex-col gap-5">
       <AdminPageHeader
-        title="Audit log"
-        description="Every staff and system change, newest first. Records can't be edited or deleted."
+        title={t("Audit log")}
+        description={t(
+          "Every staff and system change, newest first. Records can't be edited or deleted.",
+        )}
         actions={
           hasPermission(session.role, "audit.export") && (
             <form action="/api/admin/audit/export" method="get">
@@ -60,27 +67,27 @@ async function Audit({ searchParams }: PageProps<"/[lang]/admin/audit">) {
                 type="submit"
                 className="inline-flex h-10 items-center border border-ink px-4 text-label hover:bg-ink hover:text-surface"
               >
-                Export CSV
+                {t("Export CSV")}
               </button>
             </form>
           )
         }
       />
       <FilterBar action="/admin/audit">
-        <AdminField label="Action" hint="e.g. orders.refund">
+        <AdminField label={t("Action")} hint={t("e.g. orders.refund")}>
           <input name="action" defaultValue={filters.action} className={`${adminControl} w-48`} />
         </AdminField>
-        <AdminField label="Actor user id">
+        <AdminField label={t("Actor user id")}>
           <input name="actor" defaultValue={filters.actor} className={`${adminControl} w-48`} />
         </AdminField>
-        <AdminField label="Target type" hint="e.g. order">
+        <AdminField label={t("Target type")} hint={t("e.g. order")}>
           <input
             name="targetType"
             defaultValue={filters.targetType}
             className={`${adminControl} w-32`}
           />
         </AdminField>
-        <AdminField label="Target id">
+        <AdminField label={t("Target id")}>
           <input
             name="targetId"
             defaultValue={filters.targetId}
@@ -89,22 +96,22 @@ async function Audit({ searchParams }: PageProps<"/[lang]/admin/audit">) {
         </AdminField>
       </FilterBar>
       <p className="text-xs text-ink-soft">
-        Filters apply one at a time: action, then actor, then target.
+        {t("Filters apply one at a time: action, then actor, then target.")}
       </p>
       <DataTable
-        caption="Audit log entries"
+        caption={t("Audit log entries")}
         rows={page.items}
         rowKey={(l) => l.id}
-        empty="No entries match."
+        empty={t("No entries match.")}
         columns={[
-          { header: "When", cell: (l) => formatDateTime(l.at) },
+          { header: "When", cell: (l) => t.date(l.at, DATE_TIME) },
           { header: "Action", cell: (l) => <span className="font-mono text-xs">{l.action}</span> },
           {
             header: "Actor",
             cell: (l) => (
               <>
                 {l.actor.email ?? l.actor.uid}
-                <span className="block text-xs text-ink-soft">{ROLE_LABELS[l.actor.role]}</span>
+                <span className="block text-xs text-ink-soft">{t(ROLE_LABELS[l.actor.role])}</span>
               </>
             ),
           },

@@ -1,4 +1,5 @@
 import type { Catalogue } from "../translate";
+import { admin } from "./admin";
 import { components } from "./components";
 import { data } from "./data";
 import { editor } from "./editor";
@@ -18,6 +19,7 @@ export const ar: Catalogue = {
   ...help,
   ...messages,
   ...merchant,
+  ...admin,
   ...merchantMessages,
   ...editor,
   ...components,

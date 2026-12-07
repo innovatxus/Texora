@@ -8,17 +8,21 @@ import { AdminPageHeader, DetailList, Panel, StatusPill } from "@/components/adm
 import { formatComposition, productConfigFor } from "@/config/product-attributes";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { PRODUCT_STATUS_LABELS } from "@/lib/catalog/product-status";
-import { formatMoney } from "@/lib/format/money";
 import { reviewProductAction } from "@/lib/merchant/actions/admin";
 import { draftPublishProblems, getDraftForReview } from "@/lib/merchant/publishing/publish";
 import { getShop } from "@/lib/merchant/repositories/shops";
 import { FIT_LABELS } from "@/lib/validation/common";
 import { productDraftDataSchema } from "@/lib/validation/merchant";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Review product" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Review product") };
+}
 
 async function Review({ params }: PageProps<"/[lang]/admin/merchants/products/[productId]">) {
+  const t = await getT();
   await requirePagePermission("merchants.review");
   const { productId } = await params;
   const draft = await getDraftForReview(productId);
@@ -35,10 +39,10 @@ async function Review({ params }: PageProps<"/[lang]/admin/merchants/products/[p
             Product reviews
           </NextLink>
         }
-        title={data.name || "Untitled product"}
+        title={data.name || t("Untitled product")}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <StatusPill>{PRODUCT_STATUS_LABELS[draft.status]}</StatusPill>
+            <StatusPill>{t(PRODUCT_STATUS_LABELS[draft.status])}</StatusPill>
             {shop && (
               <NextLink href={`/admin/merchants/${shop.id}`} className="underline">
                 {shop.name}
@@ -49,7 +53,7 @@ async function Review({ params }: PageProps<"/[lang]/admin/merchants/products/[p
       />
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="flex flex-col gap-5 lg:col-span-2">
-          <Panel title="Photos">
+          <Panel title={t("Photos")}>
             {data.colors.map((color) => (
               <div key={color.code} className="mb-4">
                 <p className="mb-2 text-sm font-medium">{color.name}</p>
@@ -72,14 +76,14 @@ async function Review({ params }: PageProps<"/[lang]/admin/merchants/products/[p
               </div>
             ))}
           </Panel>
-          <Panel title="Details">
+          <Panel title={t("Details")}>
             <DetailList
               items={[
                 ["Category", productConfigFor(data.categoryKey)?.label ?? data.categoryKey],
                 [
                   "Description",
                   <span key="d" className="whitespace-pre-line">
-                    {data.description}
+                    {t(data.description)}
                   </span>,
                 ],
                 [
@@ -92,13 +96,13 @@ async function Review({ params }: PageProps<"/[lang]/admin/merchants/products/[p
                   "Composition",
                   data.composition.length ? formatComposition(data.composition) : "—",
                 ],
-                ["Fits", data.fits.map((f) => FIT_LABELS[f]).join(", ")],
+                ["Fits", data.fits.map((f) => t(FIT_LABELS[f])).join(", ")],
                 ["Sizes", data.sizes.join(", ")],
                 ["Variants", `${data.matrix.length}`],
                 [
                   "Prices",
                   prices.length
-                    ? `${formatMoney(Math.min(...prices))} – ${formatMoney(Math.max(...prices))}`
+                    ? `${t.money(Math.min(...prices))} – ${t.money(Math.max(...prices))}`
                     : "—",
                 ],
               ]}
@@ -106,9 +110,9 @@ async function Review({ params }: PageProps<"/[lang]/admin/merchants/products/[p
           </Panel>
         </div>
         <div className="flex flex-col gap-5">
-          <Panel title="Checks">
+          <Panel title={t("Checks")}>
             {problems.length === 0 ? (
-              <p className="text-sm text-success">Everything required is in place.</p>
+              <p className="text-sm text-success">{t("Everything required is in place.")}</p>
             ) : (
               <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-sale">
                 {problems.map((p) => (
@@ -118,20 +122,22 @@ async function Review({ params }: PageProps<"/[lang]/admin/merchants/products/[p
             )}
           </Panel>
           {draft.status !== "in_review" && (
-            <Panel title="Decision">
+            <Panel title={t("Decision")}>
               <p role="status" className="text-sm">
                 {draft.status === "live"
-                  ? "Approved. It's live on the storefront once the shop is approved."
+                  ? t("Approved. It's live on the storefront once the shop is approved.")
                   : draft.status === "scheduled"
-                    ? "Approved. It goes live at the merchant's scheduled time."
+                    ? t("Approved. It goes live at the merchant's scheduled time.")
                     : draft.status === "changes_requested"
-                      ? "Changes requested. Waiting for the merchant."
-                      : `Not waiting for review (${PRODUCT_STATUS_LABELS[draft.status].toLowerCase()}).`}
+                      ? t("Changes requested. Waiting for the merchant.")
+                      : t("Not waiting for review ({value1}).", {
+                          value1: t(PRODUCT_STATUS_LABELS[draft.status]).toLowerCase(),
+                        })}
               </p>
             </Panel>
           )}
           {draft.status === "in_review" && (
-            <Panel title="Decision">
+            <Panel title={t("Decision")}>
               <DecisionForm
                 action={reviewProductAction}
                 payload={{ productId: draft.id }}

@@ -9,6 +9,8 @@ import { brand } from "@/config/brand";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { hasPermission, ROLE_LABELS } from "@/lib/auth/rbac";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+import { LanguageSwitcher } from "@/components/navigation/LanguageSwitcher";
 
 /** The back office is private: never indexed. */
 export const metadata: Metadata = {
@@ -17,6 +19,7 @@ export const metadata: Metadata = {
 };
 
 async function Chrome({ children }: { children: React.ReactNode }) {
+  const t = await getT();
   // The proxy already gates /admin; this re-checks against the live session.
   const session = await requirePagePermission("admin.access");
   const groups = ADMIN_NAV.map((g) => ({
@@ -34,7 +37,7 @@ async function Chrome({ children }: { children: React.ReactNode }) {
           >
             {brand.name}
           </NextLink>
-          <p className="text-xs text-ink-subtle lg:mt-1">Back office</p>
+          <p className="text-xs text-ink-subtle lg:mt-1">{t("Back office")}</p>
         </div>
         <div className="overflow-x-auto px-3 pb-5">
           <Suspense fallback={<AdminNavFallback groups={groups} />}>
@@ -45,11 +48,12 @@ async function Chrome({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col bg-canvas">
         <header className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 border-b border-line px-6 py-3 text-sm">
           <span className="text-ink-soft">
-            {session.email ?? session.uid} · {ROLE_LABELS[session.role]}
+            {session.email ?? session.uid} · {t(ROLE_LABELS[session.role])}
           </span>
           <NextLink href="/" className="underline underline-offset-4">
-            View store
+            {t("View store")}
           </NextLink>
+          <LanguageSwitcher className="min-h-0 px-0" />
           <SignOutButton />
         </header>
         <main id="main" tabIndex={-1} className="flex-1 px-6 py-6 outline-none">

@@ -7,7 +7,6 @@ import { Suspense } from "react";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminLoading } from "@/components/admin/AdminLoading";
-import { formatDateTime } from "@/components/admin/status";
 import { AdminPageHeader, DetailList, Panel, StatusPill } from "@/components/admin/ui";
 import {
   changePriceAction,
@@ -19,12 +18,16 @@ import { getProductForEdit } from "@/lib/admin/catalog-service";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { hasPermission, type Permission } from "@/lib/auth/rbac";
 import { compareSizes } from "@/lib/catalog/sizes";
-import { formatMoney } from "@/lib/format/money";
 import { ONLINE_LOCATION, PRODUCT_BADGES, type Variant } from "@/lib/validation";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+import { DATE_TIME } from "@/i18n/translate";
 
 /** Product editor title. */
-export const metadata: Metadata = { title: "Product" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Product") };
+}
 
 const BADGE_LABELS: Record<(typeof PRODUCT_BADGES)[number], string> = {
   sale: "Sale",
@@ -39,7 +42,8 @@ const BADGE_LABELS: Record<(typeof PRODUCT_BADGES)[number], string> = {
 const localInput = (d: Date) =>
   new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 
-function VariantMatrix({ variants, color }: { variants: Variant[]; color: string }) {
+async function VariantMatrix({ variants, color }: { variants: Variant[]; color: string }) {
+  const t = await getT();
   const inColor = variants.filter((v) => v.color === color);
   const fits = [...new Set(inColor.map((v) => v.fitFamily))];
   const sizes = [...new Set(inColor.map((v) => v.size))].sort(compareSizes);
@@ -47,15 +51,18 @@ function VariantMatrix({ variants, color }: { variants: Variant[]; color: string
     <div
       tabIndex={0}
       role="region"
-      aria-label={`Variants in ${color}`}
+      aria-label={t("Variants in {color}", { color: color })}
       className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ink"
     >
       <table className="text-xs tabular-nums">
-        <caption className="sr-only">Price and online stock for {color}, by fit and size</caption>
+        <caption className="sr-only">
+          {t("Price and online stock for")} {color}
+          {t(", by fit and size")}
+        </caption>
         <thead>
           <tr>
             <th scope="col" className="px-2 py-1 text-start font-medium text-ink-subtle">
-              Fit
+              {t("Fit")}
             </th>
             {sizes.map((s) => (
               <th key={s} scope="col" className="px-2 py-1 font-medium text-ink-subtle">
@@ -77,11 +84,11 @@ function VariantMatrix({ variants, color }: { variants: Variant[]; color: string
                   <td key={size} className="px-2 py-1 text-center" title={v?.sku}>
                     {v ? (
                       <>
-                        <span className="block">{formatMoney(v.price)}</span>
+                        <span className="block">{t.money(v.price)}</span>
                         <span
                           className={stock <= v.lowStockThreshold ? "text-sale" : "text-ink-soft"}
                         >
-                          {stock} online
+                          {t("{stock} online", { stock: stock })}
                         </span>
                       </>
                     ) : (
@@ -99,6 +106,7 @@ function VariantMatrix({ variants, color }: { variants: Variant[]; color: string
 }
 
 async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
+  const t = await getT();
   await connection();
   const session = await requirePagePermission("catalog.read_drafts");
   const can = (p: Permission) => hasPermission(session.role, p);
@@ -120,10 +128,10 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
         description={
           <span className="flex flex-wrap items-center gap-2">
             <StatusPill tone={PRODUCT_STATUS_TONES[product.status]}>
-              {PRODUCT_STATUS_LABELS[product.status]}
+              {t(PRODUCT_STATUS_LABELS[product.status])}
             </StatusPill>
             <span className="font-mono text-xs">{product.id}</span> · updated{" "}
-            {formatDateTime(product.updatedAt)}
+            {t.date(product.updatedAt, DATE_TIME)}
           </span>
         }
         actions={
@@ -161,12 +169,12 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
 
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">
-          <Panel title="Content">
+          <Panel title={t("Content")}>
             {can("catalog.write") ? (
               <ActionForm
                 action={updateProductAction}
                 payload={{ productId: product.id }}
-                submitLabel="Save"
+                submitLabel={t("Save")}
                 variant="primary"
                 resetOnSuccess={false}
                 fields={[
@@ -186,7 +194,7 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                   },
                   ...PRODUCT_BADGES.map((b) => ({
                     name: `badge_${b}`,
-                    label: `Badge: ${BADGE_LABELS[b]}`,
+                    label: `Badge: ${t(BADGE_LABELS[b])}`,
                     type: "checkbox" as const,
                     defaultChecked: product.badges.includes(b),
                   })),
@@ -214,7 +222,7 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                 ]}
               />
             ) : (
-              <p className="whitespace-pre-line text-ink-soft">{product.description}</p>
+              <p className="whitespace-pre-line text-ink-soft">{t(product.description)}</p>
             )}
           </Panel>
 
@@ -223,7 +231,9 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
               <div className="flex flex-col gap-5">
                 <VariantMatrix variants={variants} color={color.code} />
                 <div>
-                  <h3 className="mb-2 text-xs text-ink-soft">Images (first is the main image)</h3>
+                  <h3 className="mb-2 text-xs text-ink-soft">
+                    {t("Images (first is the main image)")}
+                  </h3>
                   <ol className="flex flex-wrap gap-3">
                     {color.images.map((image, i) => (
                       <li key={image.url} className="flex w-28 flex-col gap-1">
@@ -249,7 +259,10 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                               variant="secondary"
                               className={i === 0 ? "invisible w-11 px-0" : "w-11 px-0"}
                             >
-                              ← <span className="sr-only">Move image {i + 1} earlier</span>
+                              ←{" "}
+                              <span className="sr-only">
+                                {t("Move image {i} earlier", { i: i + 1 })}
+                              </span>
                             </ActionButton>
                             <ActionButton
                               action={moveImageAction}
@@ -264,7 +277,10 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                                 i === color.images.length - 1 ? "invisible w-11 px-0" : "w-11 px-0"
                               }
                             >
-                              → <span className="sr-only">Move image {i + 1} later</span>
+                              →{" "}
+                              <span className="sr-only">
+                                {t("Move image {i} later", { i: i + 1 })}
+                              </span>
                             </ActionButton>
                           </span>
                         )}
@@ -278,7 +294,7 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
         </div>
 
         <aside className="flex flex-col gap-6">
-          <Panel title="Summary">
+          <Panel title={t("Summary")}>
             <DetailList
               items={[
                 ["Category", product.categoryPath.join(" / ")],
@@ -288,8 +304,8 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                 [
                   "Price",
                   product.priceRange.min === product.priceRange.max
-                    ? formatMoney(product.priceRange.min)
-                    : `${formatMoney(product.priceRange.min)} – ${formatMoney(product.priceRange.max)}`,
+                    ? t.money(product.priceRange.min)
+                    : `${t.money(product.priceRange.min)} – ${t.money(product.priceRange.max)}`,
                 ],
                 [
                   "Rating",
@@ -302,15 +318,15 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
           </Panel>
 
           {can("catalog.write") && (
-            <Panel title={directPricing ? "Change a price" : "Request a price change"}>
+            <Panel title={directPricing ? t("Change a price") : t("Request a price change")}>
               <p className="mb-3 text-ink-soft">
                 {directPricing
-                  ? "Applies immediately and updates the product's price range and sale badge."
-                  : "A pricing manager approves the change before it goes live."}
+                  ? t("Applies immediately and updates the product's price range and sale badge.")
+                  : t("A pricing manager approves the change before it goes live.")}
               </p>
               <ActionForm
                 action={changePriceAction}
-                submitLabel={directPricing ? "Apply price" : "Send for approval"}
+                submitLabel={directPricing ? t("Apply price") : t("Send for approval")}
                 done={directPricing ? "Price updated" : "Request sent"}
                 fields={[
                   {
@@ -323,7 +339,7 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                       .sort((a, b) => a.sku.localeCompare(b.sku))
                       .map((v) => ({
                         value: v.sku,
-                        label: `${v.color} · ${v.fitFamily} · ${v.size} — ${formatMoney(v.price)}`,
+                        label: `${v.color} · ${v.fitFamily} · ${v.size} — ${t.money(v.price)}`,
                       })),
                   },
                   {

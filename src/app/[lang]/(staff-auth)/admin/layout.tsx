@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { LanguageSwitcher } from "@/components/navigation/LanguageSwitcher";
 import { Logo, SkipLink } from "@/components/navigation/Logo";
 import { brand } from "@/config/brand";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 
 /** The back office sign-in is never indexed. */
 export const metadata: Metadata = {
@@ -9,7 +11,8 @@ export const metadata: Metadata = {
 };
 
 /** Focused chrome for the team's sign-in: logo, "Back office", a way back to the shop. */
-export default function StaffAuthLayout({ children }: { children: React.ReactNode }) {
+export default async function StaffAuthLayout({ children }: { children: React.ReactNode }) {
+  const t = await getT();
   return (
     <>
       <SkipLink />
@@ -17,11 +20,14 @@ export default function StaffAuthLayout({ children }: { children: React.ReactNod
         <div className="container-page flex h-16 items-center justify-between gap-4 lg:h-20">
           <div className="flex items-center gap-3">
             <Logo />
-            <span className="text-label text-ink-soft">Back office</span>
+            <span className="text-label text-ink-soft">{t("Back office")}</span>
           </div>
-          <NextLink href="/" className="text-sm underline underline-offset-4">
-            Go to the shop
-          </NextLink>
+          <div className="flex items-center gap-4">
+            <NextLink href="/" className="text-sm underline underline-offset-4">
+              {t("Go to the shop")}
+            </NextLink>
+            <LanguageSwitcher />
+          </div>
         </div>
       </header>
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
@@ -29,7 +35,8 @@ export default function StaffAuthLayout({ children }: { children: React.ReactNod
       </main>
       <footer className="border-t border-line">
         <p className="container-page py-6 text-xs text-ink-subtle">
-          © {brand.name}. For the {brand.name} team only. Access is logged.
+          © {brand.name}
+          {t(". For the {name} team only. Access is logged.", { name: brand.name })}
         </p>
       </footer>
     </>

@@ -9,13 +9,14 @@ import { summariseSales } from "@/lib/admin/metrics";
 import { brand } from "@/config/brand";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { hasPermission } from "@/lib/auth/rbac";
-import { formatMoney } from "@/lib/format/money";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 
 /** Dashboard title. */
 export const metadata: Metadata = { title: { absolute: `Dashboard · ${brand.name} back office` } };
 
 async function Dashboard() {
+  const t = await getT();
   await connection();
   const session = await requirePagePermission("admin.access");
   const can = (p: Parameters<typeof hasPermission>[1]) => hasPermission(session.role, p);
@@ -31,73 +32,85 @@ async function Dashboard() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        title="Dashboard"
-        description="The last 30 days and the work waiting for you."
+        title={t("Dashboard")}
+        description={t("The last 30 days and the work waiting for you.")}
       />
 
       {showSales && (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Revenue" value={formatMoney(sales.revenue)} hint="Net of refunds" />
-          <StatCard label="Orders" value={sales.orders} href="/admin/orders" />
-          <StatCard label="Average order" value={formatMoney(sales.averageOrderValue)} />
-          <StatCard label="Conversion" value="—" hint="Needs the analytics integration (Phase 9)" />
+          <StatCard
+            label={t("Revenue")}
+            value={t.money(sales.revenue)}
+            hint={t("Net of refunds")}
+          />
+          <StatCard label={t("Orders")} value={sales.orders} href="/admin/orders" />
+          <StatCard label={t("Average order")} value={t.money(sales.averageOrderValue)} />
+          <StatCard
+            label={t("Conversion")}
+            value="—"
+            hint={t("Needs the analytics integration (Phase 9)")}
+          />
         </div>
       )}
 
       {can("merchants.review") && (
         <div className="grid gap-4 sm:grid-cols-2">
           <StatCard
-            label="Merchant shops to review"
+            label={t("Merchant shops to review")}
             value={queues.shopsToReview}
             href="/admin/merchants?status=pending_review"
-            hint={queues.shopsToReview ? "Waiting for approval" : "Nothing waiting"}
+            hint={queues.shopsToReview ? t("Waiting for approval") : t("Nothing waiting")}
           />
           <StatCard
-            label="Merchant products to review"
+            label={t("Merchant products to review")}
             value={queues.productsToReview}
             href="/admin/merchants/products"
-            hint={queues.productsToReview ? "Waiting for approval" : "Nothing waiting"}
+            hint={queues.productsToReview ? t("Waiting for approval") : t("Nothing waiting")}
           />
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {can("fulfillment.write") && (
-          <StatCard label="To ship" value={queues.ordersToShip} href="/admin/fulfillment" />
+          <StatCard label={t("To ship")} value={queues.ordersToShip} href="/admin/fulfillment" />
         )}
         {can("returns.read") && (
-          <StatCard label="Returns open" value={queues.returnsToProcess} href="/admin/returns" />
+          <StatCard
+            label={t("Returns open")}
+            value={queues.returnsToProcess}
+            href="/admin/returns"
+          />
         )}
         {can("reviews.moderate") && (
           <StatCard
-            label="Reviews to moderate"
+            label={t("Reviews to moderate")}
             value={queues.reviewsPending}
             href="/admin/reviews"
           />
         )}
         {can("pricing.approve") && (
           <StatCard
-            label="Price changes to approve"
+            label={t("Price changes to approve")}
             value={queues.priceRequestsPending}
             href="/admin/pricing"
           />
         )}
         {can("customers.read") && (
-          <StatCard label="Customer messages" value={queues.contactRequestsOpen} />
+          <StatCard label={t("Customer messages")} value={queues.contactRequestsOpen} />
         )}
       </div>
 
       {showSales && (
         <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
-          <Panel title="Revenue per day">
+          <Panel title={t("Revenue per day")}>
             <RevenueChart data={sales.daily} />
           </Panel>
-          <Panel title="Top products">
+          <Panel title={t("Top products")}>
             <DataTable
-              caption="Top products by units sold"
+              caption={t("Top products by units sold")}
               rows={sales.topProducts}
               rowKey={(p) => p.productId}
-              empty="No sales yet in this period."
+              empty={t("No sales yet in this period.")}
               columns={[
                 {
                   header: "Product",
@@ -111,7 +124,7 @@ async function Dashboard() {
                     ),
                 },
                 { header: "Units", cell: (p) => p.units, align: "right" },
-                { header: "Revenue", cell: (p) => formatMoney(p.revenue), align: "right" },
+                { header: "Revenue", cell: (p) => t.money(p.revenue), align: "right" },
               ]}
             />
           </Panel>
@@ -120,18 +133,18 @@ async function Dashboard() {
 
       {can("inventory.read") && (
         <Panel
-          title="Low stock online"
+          title={t("Low stock online")}
           actions={
             <NextLink href="/admin/inventory?low=1" className="text-xs underline">
-              All low stock
+              {t("All low stock")}
             </NextLink>
           }
         >
           <DataTable
-            caption="SKUs at or below their low-stock threshold"
+            caption={t("SKUs at or below their low-stock threshold")}
             rows={lowStock}
             rowKey={(v) => v.sku}
-            empty="Nothing is running low."
+            empty={t("Nothing is running low.")}
             columns={[
               { header: "SKU", cell: (v) => <span className="font-mono text-xs">{v.sku}</span> },
               { header: "Product", cell: (v) => v.productName },

@@ -8,9 +8,13 @@ import { ADDABLE_MODULES, getPage, moduleTemplate } from "@/lib/admin/site-servi
 import { requirePagePermission } from "@/lib/auth/guard";
 import type { CmsModule, CmsModuleType } from "@/lib/cms/modules";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 
 /** Page editor title. */
-export const metadata: Metadata = { title: "Edit page" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Edit page") };
+}
 
 async function EditPage({ params }: PageProps<"/[lang]/admin/content/[slug]">) {
   await requirePagePermission("content.write");

@@ -3,12 +3,13 @@
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/primitives";
 import { importProductsAction } from "@/lib/admin/catalog-actions";
-import { useRouter } from "@/i18n/client";
+import { useRouter, useT } from "@/i18n/client";
 
 type Result = { updated: number; skipped: number; errors: Array<{ row: number; message: string }> };
 
 /** Upload a CSV (id + name/description/status/badges) and see per-row results. */
 export function CsvImportForm() {
+  const t = useT();
   const router = useRouter();
   const id = useId();
   const [file, setFile] = useState<File | null>(null);
@@ -18,11 +19,11 @@ export function CsvImportForm() {
 
   const submit = () => {
     if (!file) {
-      setError("Choose a CSV file");
+      setError(t("Choose a CSV file"));
       return;
     }
     if (file.size > 2_000_000) {
-      setError("Files up to 2 MB, please");
+      setError(t("Files up to 2 MB, please"));
       return;
     }
     startTransition(async () => {
@@ -42,8 +43,9 @@ export function CsvImportForm() {
   return (
     <div className="flex flex-col gap-3 text-sm">
       <label htmlFor={id} className="text-xs text-ink-soft">
-        CSV with an <code>id</code> column and any of <code>name</code>, <code>description</code>,{" "}
-        <code>status</code>, <code>badges</code> (separate badges with |)
+        {t("CSV with an")} <code>id</code> {t("column and any of")} <code>name</code>,{" "}
+        <code>description</code>, <code>status</code>, <code>badges</code>{" "}
+        {t("(separate badges with |)")}
       </label>
       <div className="flex flex-wrap items-center gap-3">
         <input
@@ -54,7 +56,7 @@ export function CsvImportForm() {
           className="text-sm file:me-3 file:h-10 file:border file:border-ink file:bg-transparent file:px-4"
         />
         <Button size="sm" variant="secondary" loading={pending} onClick={submit}>
-          Import
+          {t("Import")}
         </Button>
       </div>
       <div aria-live="polite">
@@ -62,14 +64,14 @@ export function CsvImportForm() {
         {result && (
           <div className="text-xs">
             <p className="text-success">
-              {result.updated} updated, {result.skipped} unchanged, {result.errors.length} with
-              errors.
+              {result.updated} {t("updated, {skipped} unchanged,", { skipped: result.skipped })}{" "}
+              {result.errors.length} {t("with errors.")}
             </p>
             {result.errors.length > 0 && (
               <ul className="mt-2 list-disc ps-5 text-sale">
                 {result.errors.slice(0, 20).map((e) => (
                   <li key={e.row}>
-                    Row {e.row}: {e.message}
+                    {t("Row")} {e.row}: {e.message}
                   </li>
                 ))}
               </ul>

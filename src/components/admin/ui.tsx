@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { Link as NextLink } from "@/i18n/client";
+import { Link as NextLink, T, Tx } from "@/i18n/client";
 
 /**
  * Back office building blocks. Same tokens as the storefront, in the denser
@@ -45,9 +45,15 @@ export function StatCard({
 }) {
   const body = (
     <>
-      <p className="text-label text-ink-subtle">{label}</p>
+      <p className="text-label text-ink-subtle">
+        <Tx>{label}</Tx>
+      </p>
       <p className="mt-2 text-3xl font-medium tabular-nums">{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink-soft">{hint}</p>}
+      {hint && (
+        <p className="mt-1 text-xs text-ink-soft">
+          <Tx>{hint}</Tx>
+        </p>
+      )}
     </>
   );
   const className = "block border border-line bg-surface p-4";
@@ -133,7 +139,7 @@ export function DataTable<T>({
                   c.align === "right" && "text-end",
                 )}
               >
-                {c.header}
+                <Tx>{c.header}</Tx>
               </th>
             ))}
           </tr>
@@ -212,14 +218,14 @@ export function CursorPagination({
     <nav aria-label="Pagination" className="flex justify-between text-sm">
       {hasPrevious ? (
         <NextLink href={query()} className="underline underline-offset-4">
-          First page
+          <T>{"First page"}</T>
         </NextLink>
       ) : (
         <span />
       )}
       {nextCursor && (
         <NextLink href={query(nextCursor)} className="underline underline-offset-4">
-          Next page
+          <T>{"Next page"}</T>
         </NextLink>
       )}
     </nav>
@@ -243,10 +249,10 @@ export function FilterBar({ action, children }: { action: string; children: Reac
         type="submit"
         className="h-10 border border-ink px-4 text-label hover:bg-ink hover:text-surface"
       >
-        Apply
+        <T>{"Apply"}</T>
       </button>
       <NextLink href={action} className="h-10 px-2 leading-10 underline underline-offset-4">
-        Reset
+        <T>{"Reset"}</T>
       </NextLink>
     </form>
   );
@@ -266,9 +272,13 @@ export function AdminField({
 }) {
   return (
     <label className={cn("flex flex-col gap-1 text-xs text-ink-soft", className)}>
-      {label}
+      <Tx>{label}</Tx>
       {children}
-      {hint && <span className="text-ink-subtle">{hint}</span>}
+      {hint && (
+        <span className="text-ink-subtle">
+          <Tx>{hint}</Tx>
+        </span>
+      )}
     </label>
   );
 }
@@ -283,7 +293,9 @@ export function DetailList({ items }: { items: ReadonlyArray<[string, ReactNode]
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
       {items.map(([label, value]) => (
         <div key={label} className="contents">
-          <dt className="text-ink-subtle">{label}</dt>
+          <dt className="text-ink-subtle">
+            <Tx>{label}</Tx>
+          </dt>
           <dd>{value}</dd>
         </div>
       ))}

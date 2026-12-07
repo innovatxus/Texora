@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { AdminLoading } from "@/components/admin/AdminLoading";
 import { DecisionForm, type DecisionOption } from "@/components/admin/DecisionForm";
-import { formatDateTime } from "@/components/admin/status";
 import { AdminPageHeader, DetailList, Panel, StatusPill } from "@/components/admin/ui";
 import { ShopHeader } from "@/components/merchant/shop/ShopHeader";
 import { EARLY_REGISTRATION_OFFER } from "@/config/merchant";
@@ -18,8 +17,13 @@ import { getShop } from "@/lib/merchant/repositories/shops";
 import { SHOP_STATUS_LABELS } from "@/lib/merchant/status";
 import { returnSummary } from "@/lib/merchant/storefront";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+import { DATE_TIME } from "@/i18n/translate";
 
-export const metadata: Metadata = { title: "Merchant shop" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Merchant shop") };
+}
 
 const REVIEW: DecisionOption[] = [
   { value: "approve", label: "Approve", needsReason: false, variant: "primary" },
@@ -44,6 +48,7 @@ const MANAGE_PAUSED: DecisionOption[] = [
 ];
 
 async function ShopDetail({ params }: PageProps<"/[lang]/admin/merchants/[shopId]">) {
+  const t = await getT();
   const session = await requirePagePermission("merchants.review");
   const { shopId } = await params;
   const shop = await getShop(shopId);
@@ -71,16 +76,16 @@ async function ShopDetail({ params }: PageProps<"/[lang]/admin/merchants/[shopId
           </NextLink>
         }
         title={shop.name}
-        description={<StatusPill>{SHOP_STATUS_LABELS[shop.status]}</StatusPill>}
+        description={<StatusPill>{t(SHOP_STATUS_LABELS[shop.status])}</StatusPill>}
       />
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="flex flex-col gap-5 lg:col-span-2">
-          <Panel title="Shop page preview">
+          <Panel title={t("Shop page preview")}>
             <div className="-mx-4 overflow-hidden border-y border-line bg-canvas pb-6">
               <ShopHeader shop={shop} headingLevel={2} />
             </div>
           </Panel>
-          <Panel title="Details">
+          <Panel title={t("Details")}>
             <DetailList
               items={[
                 ["Address", `/shops/${shop.slug}`],
@@ -95,7 +100,7 @@ async function ShopDetail({ params }: PageProps<"/[lang]/admin/merchants/[shopId
                 [
                   "Early-registration offer",
                   shop.earlyOffer
-                    ? `Place ${shop.earlyOffer.place} of ${EARLY_REGISTRATION_OFFER.spots} · since ${formatDateTime(shop.earlyOffer.awardedAt)}`
+                    ? `Place ${shop.earlyOffer.place} of ${EARLY_REGISTRATION_OFFER.spots} · since ${t.date(shop.earlyOffer.awardedAt, DATE_TIME)}`
                     : "No place",
                 ],
                 [
@@ -110,15 +115,15 @@ async function ShopDetail({ params }: PageProps<"/[lang]/admin/merchants/[shopId
               ]}
             />
           </Panel>
-          <Panel title="Review history">
+          <Panel title={t("Review history")}>
             {shop.reviewNotes.length === 0 ? (
-              <p className="text-sm text-ink-soft">No decisions yet.</p>
+              <p className="text-sm text-ink-soft">{t("No decisions yet.")}</p>
             ) : (
               <ol className="flex flex-col gap-3 text-sm">
                 {[...shop.reviewNotes].reverse().map((note, i) => (
                   <li key={i}>
                     <span className="font-medium">{note.decision.replace("_", " ")}</span> ·{" "}
-                    {formatDateTime(note.at)}
+                    {t.date(note.at, DATE_TIME)}
                     {note.reasons.length > 0 && (
                       <ul className="mt-1 list-disc ps-5 text-ink-soft">
                         {note.reasons.map((r) => (
@@ -134,7 +139,7 @@ async function ShopDetail({ params }: PageProps<"/[lang]/admin/merchants/[shopId
         </div>
         <div className="flex flex-col gap-5">
           {options.length > 0 && (
-            <Panel title="Decision">
+            <Panel title={t("Decision")}>
               <DecisionForm
                 action={decideShopAction}
                 payload={{ shopId: shop.id }}
@@ -150,7 +155,7 @@ async function ShopDetail({ params }: PageProps<"/[lang]/admin/merchants/[shopId
             </Panel>
           )}
           {merchant && (
-            <Panel title="Merchant">
+            <Panel title={t("Merchant")}>
               <DetailList
                 items={[
                   ["Username", `@${merchant.username}`],
@@ -172,7 +177,7 @@ async function ShopDetail({ params }: PageProps<"/[lang]/admin/merchants/[shopId
                     }}
                     done="Trust level updated."
                   >
-                    {merchant.trustLevel === "trusted" ? "Make standard" : "Make trusted"}
+                    {merchant.trustLevel === "trusted" ? t("Make standard") : t("Make trusted")}
                   </ActionButton>
                 </div>
               )}

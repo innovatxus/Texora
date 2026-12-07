@@ -6,7 +6,7 @@ import type { ActionResult } from "@/lib/actions/run-action";
 import { cn } from "@/lib/utils/cn";
 import { withEmailNotice } from "./email-notice";
 import { adminControl } from "./ui";
-import { useRouter } from "@/i18n/client";
+import { useRouter, useT } from "@/i18n/client";
 
 export type ActionField =
   | {
@@ -72,6 +72,7 @@ export function ActionForm<T>({
 }) {
   const router = useRouter();
   const id = useId();
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
@@ -133,7 +134,7 @@ export function ActionForm<T>({
                 defaultChecked={field.defaultChecked}
                 className="size-4 accent-ink"
               />
-              {field.label}
+              {t(field.label)}
             </label>
           );
         }
@@ -144,7 +145,7 @@ export function ActionForm<T>({
               name={field.name}
               rows={field.rows ?? 3}
               required={field.required}
-              placeholder={field.placeholder}
+              placeholder={t(field.placeholder)}
               defaultValue={field.defaultValue}
               aria-invalid={error ? true : undefined}
               aria-describedby={describedBy}
@@ -163,7 +164,7 @@ export function ActionForm<T>({
               {!field.required && <option value="">—</option>}
               {field.options.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {t(o.label)}
                 </option>
               ))}
             </select>
@@ -174,7 +175,7 @@ export function ActionForm<T>({
               type={field.type}
               step={field.type === "number" ? (field.step ?? "1") : undefined}
               required={field.required}
-              placeholder={field.placeholder}
+              placeholder={t(field.placeholder)}
               defaultValue={field.defaultValue}
               aria-invalid={error ? true : undefined}
               aria-describedby={describedBy}
@@ -184,7 +185,7 @@ export function ActionForm<T>({
         return (
           <div key={field.name} className="flex min-w-0 flex-col gap-1">
             <label htmlFor={fieldId} className="text-xs text-ink-soft">
-              {field.label}
+              {t(field.label)}
               {"required" in field && field.required && (
                 <span aria-hidden className="text-ink-subtle">
                   {" "}
@@ -195,12 +196,12 @@ export function ActionForm<T>({
             {control}
             {field.hint && (
               <span id={`${fieldId}-hint`} className="text-xs text-ink-subtle">
-                {field.hint}
+                {t(field.hint)}
               </span>
             )}
             {error && (
               <span id={`${fieldId}-error`} className="text-xs text-sale">
-                {error}
+                {t(error)}
               </span>
             )}
           </div>
@@ -208,7 +209,7 @@ export function ActionForm<T>({
       })}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant={variant} size="sm" loading={pending}>
-          {submitLabel}
+          {t(submitLabel)}
         </Button>
         {status && (
           <span role="status" className={status.ok ? "text-xs text-success" : "text-xs text-sale"}>

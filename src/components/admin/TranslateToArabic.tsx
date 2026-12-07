@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/primitives";
 import { translateToArabicAction } from "@/lib/admin/ops-actions";
+import { useT } from "@/i18n/client";
 
 /**
  * "Translate to Arabic": the AI translates the shop's content and products
@@ -10,6 +11,7 @@ import { translateToArabicAction } from "@/lib/admin/ops-actions";
  * are left. New copy is translated automatically when it's saved.
  */
 export function TranslateToArabic() {
+  const t = useT();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -39,11 +41,11 @@ export function TranslateToArabic() {
 
   return (
     <section className="flex flex-col gap-3 border border-line bg-surface p-4 text-sm">
-      <h2 className="font-medium">Arabic</h2>
+      <h2 className="font-medium">{t("Arabic")}</h2>
       <p className="text-ink-soft">
-        Shoppers who browse in Arabic see the AI&apos;s translation of your pages, categories and
-        products. New copy is translated when you save it; this translates anything older that has
-        no Arabic yet.
+        {t(
+          "Shoppers who browse in Arabic see the AI's translation of your pages, categories and products. New copy is translated when you save it; this translates anything older that has no Arabic yet.",
+        )}
       </p>
       <Button
         type="button"
@@ -52,7 +54,7 @@ export function TranslateToArabic() {
         loading={pending}
         className="self-start"
       >
-        Translate to Arabic
+        {t("Translate to Arabic")}
       </Button>
       {message && (
         <p role="status" className="text-ink-soft">

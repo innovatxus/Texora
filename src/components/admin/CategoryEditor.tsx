@@ -5,7 +5,7 @@ import { Button } from "@/components/primitives";
 import { updateCategoryAction } from "@/lib/admin/catalog-actions";
 import type { Category } from "@/lib/validation";
 import { AdminField, adminControl } from "./ui";
-import { useRouter } from "@/i18n/client";
+import { useRouter, useT } from "@/i18n/client";
 
 type Rule = "none" | "pinned" | "boosted" | "buried";
 
@@ -29,6 +29,7 @@ export function CategoryEditor({
   category: Pick<Category, "id" | "name" | "sortOrder" | "status" | "merchRules">;
   products: Array<{ id: string; name: string; status: string }>;
 }) {
+  const t = useT();
   const router = useRouter();
   const id = useId();
   const initial = new Map<string, Rule>();
@@ -75,7 +76,7 @@ export function CategoryEditor({
         merchRules: { pinned: pinOrder, boosted: of("boosted"), buried: of("buried"), defaultSort },
       });
       if (result.ok) {
-        setMessage({ ok: true, text: "Saved" });
+        setMessage({ ok: true, text: t("Saved") });
         router.refresh();
       } else {
         setMessage({
@@ -90,14 +91,14 @@ export function CategoryEditor({
   return (
     <div className="flex flex-col gap-6 text-sm">
       <div className="flex flex-wrap gap-4">
-        <AdminField label="Name">
+        <AdminField label={t("Name")}>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             className={`${adminControl} w-56`}
           />
         </AdminField>
-        <AdminField label="Menu order">
+        <AdminField label={t("Menu order")}>
           <input
             type="number"
             min={0}
@@ -106,7 +107,7 @@ export function CategoryEditor({
             className={`${adminControl} w-24`}
           />
         </AdminField>
-        <AdminField label="Status">
+        <AdminField label={t("Status")}>
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as Category["status"])}
@@ -119,7 +120,7 @@ export function CategoryEditor({
             ))}
           </select>
         </AdminField>
-        <AdminField label="Default sort">
+        <AdminField label={t("Default sort")}>
           <select
             value={defaultSort}
             onChange={(e) => setDefaultSort(e.target.value as typeof defaultSort)}
@@ -127,7 +128,7 @@ export function CategoryEditor({
           >
             {SORTS.map((s) => (
               <option key={s.value} value={s.value}>
-                {s.label}
+                {t(s.label)}
               </option>
             ))}
           </select>
@@ -137,7 +138,7 @@ export function CategoryEditor({
       {pinOrder.length > 0 && (
         <section aria-labelledby={`${id}-pins`}>
           <h3 id={`${id}-pins`} className="mb-2 text-xs text-ink-soft">
-            Pinned order (shown first, in this order, in the Featured sort)
+            {t("Pinned order (shown first, in this order, in the Featured sort)")}
           </h3>
           <ol className="flex flex-col gap-1">
             {pinOrder.map((p, i) => (
@@ -150,7 +151,7 @@ export function CategoryEditor({
                   disabled={i === 0}
                   className="size-9 border border-line disabled:opacity-40"
                 >
-                  ↑<span className="sr-only"> Move {nameOf(p)} up</span>
+                  ↑<span className="sr-only"> {t("Move {p} up", { p: nameOf(p) })}</span>
                 </button>
                 <button
                   type="button"
@@ -158,7 +159,7 @@ export function CategoryEditor({
                   disabled={i === pinOrder.length - 1}
                   className="size-9 border border-line disabled:opacity-40"
                 >
-                  ↓<span className="sr-only"> Move {nameOf(p)} down</span>
+                  ↓<span className="sr-only"> {t("Move {p} down", { p: nameOf(p) })}</span>
                 </button>
               </li>
             ))}
@@ -169,23 +170,23 @@ export function CategoryEditor({
       <div
         tabIndex={0}
         role="region"
-        aria-label="Products and rules"
+        aria-label={t("Products and rules")}
         className="overflow-x-auto border border-line focus-visible:outline-2 focus-visible:outline-ink"
       >
         <table className="w-full text-sm">
           <caption className="sr-only">
-            Products in this category and their merchandising rule
+            {t("Products in this category and their merchandising rule")}
           </caption>
           <thead>
             <tr className="border-b border-line text-start text-xs text-ink-subtle">
               <th scope="col" className="px-3 py-2 font-medium">
-                Product
+                {t("Product")}
               </th>
               <th scope="col" className="px-3 py-2 font-medium">
-                Status
+                {t("Status")}
               </th>
               <th scope="col" className="px-3 py-2 font-medium">
-                Rule
+                {t("Rule")}
               </th>
             </tr>
           </thead>
@@ -196,15 +197,15 @@ export function CategoryEditor({
                 <td className="px-3 py-2 text-ink-soft">{p.status}</td>
                 <td className="px-3 py-2">
                   <select
-                    aria-label={`Rule for ${p.name}`}
+                    aria-label={t("Rule for {name}", { name: p.name })}
                     value={rules.get(p.id) ?? "none"}
                     onChange={(e) => setRule(p.id, e.target.value as Rule)}
                     className={adminControl}
                   >
-                    <option value="none">None</option>
-                    <option value="pinned">Pin</option>
-                    <option value="boosted">Boost</option>
-                    <option value="buried">Bury</option>
+                    <option value="none">{t("None")}</option>
+                    <option value="pinned">{t("Pin")}</option>
+                    <option value="boosted">{t("Boost")}</option>
+                    <option value="buried">{t("Bury")}</option>
                   </select>
                 </td>
               </tr>
@@ -215,7 +216,7 @@ export function CategoryEditor({
 
       <div className="flex items-center gap-3">
         <Button size="sm" loading={pending} onClick={save}>
-          Save category
+          {t("Save category")}
         </Button>
         {message && (
           <span role="status" className={message.ok ? "text-xs text-success" : "text-xs text-sale"}>

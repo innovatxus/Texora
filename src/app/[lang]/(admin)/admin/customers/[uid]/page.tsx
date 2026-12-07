@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminLoading } from "@/components/admin/AdminLoading";
-import { formatDate, formatDateTime, OrderStatusPill } from "@/components/admin/status";
+import { OrderStatusPill } from "@/components/admin/status";
 import { AdminPageHeader, DataTable, DetailList, Panel } from "@/components/admin/ui";
 import { addCustomerNoteAction, adjustLoyaltyAction } from "@/lib/admin/ops-actions";
 import { listCustomerNotes, listLoyaltyLedger } from "@/lib/admin/people-service";
@@ -12,14 +12,19 @@ import { requirePagePermission } from "@/lib/auth/guard";
 import { hasPermission, ROLE_LABELS, type Permission } from "@/lib/auth/rbac";
 import { getStoreSettings, getUserProfile } from "@/lib/data/admin-records";
 import { listOrdersForUser } from "@/lib/data/orders";
-import { formatMoney } from "@/lib/format/money";
 import { TIER_NAMES, tierProgress } from "@/lib/loyalty/tiers";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+import { DATE_TIME } from "@/i18n/translate";
 
 /** Customer detail title. */
-export const metadata: Metadata = { title: "Customer" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Customer") };
+}
 
 async function Customer({ params }: PageProps<"/[lang]/admin/customers/[uid]">) {
+  const t = await getT();
   const session = await requirePagePermission("customers.read");
   const can = (p: Permission) => hasPermission(session.role, p);
   const { uid } = await params;
@@ -47,16 +52,25 @@ async function Customer({ params }: PageProps<"/[lang]/admin/customers/[uid]">) 
           </NextLink>
         }
         title={`${user.firstName} ${user.lastName}`}
-        description={`${user.email} · ${ROLE_LABELS[user.role]} · joined ${formatDate(user.createdAt)}`}
+        description={t("{email} · {value2} · joined {value3}", {
+          email: user.email,
+          value2: t(ROLE_LABELS[user.role]),
+          value3: t.date(user.createdAt),
+        })}
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
-          <Panel title={`Orders (${orders.items.length}${orders.nextCursor ? "+" : ""})`}>
+          <Panel
+            title={t("Orders ({length}{value2})", {
+              length: orders.items.length,
+              value2: orders.nextCursor ? "+" : "",
+            })}
+          >
             <DataTable
-              caption="Orders"
+              caption={t("Orders")}
               rows={orders.items}
               rowKey={(o) => o.id}
-              empty="No orders yet."
+              empty={t("No orders yet.")}
               columns={[
                 {
                   header: "Order",
@@ -69,21 +83,21 @@ async function Customer({ params }: PageProps<"/[lang]/admin/customers/[uid]">) 
                       o.number
                     ),
                 },
-                { header: "Placed", cell: (o) => formatDate(o.placedAt) },
-                { header: "Total", cell: (o) => formatMoney(o.totals.total), align: "right" },
+                { header: "Placed", cell: (o) => t.date(o.placedAt) },
+                { header: "Total", cell: (o) => t.money(o.totals.total), align: "right" },
                 { header: "Status", cell: (o) => <OrderStatusPill status={o.status} /> },
               ]}
             />
           </Panel>
           {user.loyalty && (
-            <Panel title="Rewards history">
+            <Panel title={t("Rewards history")}>
               <DataTable
-                caption="Rewards points history"
+                caption={t("Rewards points history")}
                 rows={ledger}
                 rowKey={(e) => e.id}
-                empty="No points activity yet."
+                empty={t("No points activity yet.")}
                 columns={[
-                  { header: "When", cell: (e) => formatDateTime(e.at) },
+                  { header: "When", cell: (e) => t.date(e.at, DATE_TIME) },
                   { header: "Type", cell: (e) => e.type },
                   { header: "Detail", cell: (e) => e.reason ?? "—" },
                   {
@@ -98,11 +112,11 @@ async function Customer({ params }: PageProps<"/[lang]/admin/customers/[uid]">) 
           )}
         </div>
         <aside className="flex flex-col gap-6">
-          <Panel title="Profile">
+          <Panel title={t("Profile")}>
             <DetailList
               items={[
                 ["Phone", user.phone ?? "—"],
-                ["Spend (last 20 orders)", formatMoney(lifetime)],
+                ["Spend (last 20 orders)", t.money(lifetime)],
                 ["Marketing email", user.preferences.marketingEmail ? "Yes" : "No"],
                 ["Fit", user.preferences.fitFamily ?? "—"],
                 ["Account", user.disabled ? "Disabled" : "Active"],
@@ -110,16 +124,16 @@ async function Customer({ params }: PageProps<"/[lang]/admin/customers/[uid]">) 
             />
           </Panel>
           {user.loyalty && progress && (
-            <Panel title="Rewards">
+            <Panel title={t("Rewards")}>
               <DetailList
                 items={[
-                  ["Tier", TIER_NAMES[user.loyalty.tier]],
+                  ["Tier", t(TIER_NAMES[user.loyalty.tier])],
                   ["Points", user.loyalty.points.toLocaleString(LOCALE)],
-                  ["Spend this period", formatMoney(user.loyalty.periodSpend)],
+                  ["Spend this period", t.money(user.loyalty.periodSpend)],
                   [
                     "Next tier",
                     progress.next
-                      ? `${TIER_NAMES[progress.next]} in ${formatMoney(progress.remaining)}`
+                      ? `${t(TIER_NAMES[progress.next])} in ${t.money(progress.remaining)}`
                       : "Top tier",
                   ],
                 ]}
@@ -129,7 +143,7 @@ async function Customer({ params }: PageProps<"/[lang]/admin/customers/[uid]">) 
                   <ActionForm
                     action={adjustLoyaltyAction}
                     payload={{ uid }}
-                    submitLabel="Adjust points"
+                    submitLabel={t("Adjust points")}
                     done="Points updated"
                     fields={[
                       {
@@ -146,14 +160,14 @@ async function Customer({ params }: PageProps<"/[lang]/admin/customers/[uid]">) 
               )}
             </Panel>
           )}
-          <Panel title="Notes">
+          <Panel title={t("Notes")}>
             {notes.length > 0 && (
               <ul className="mb-4 flex flex-col gap-3">
                 {notes.map((n) => (
                   <li key={n.id}>
                     <p>{n.text}</p>
                     <p className="text-xs text-ink-subtle">
-                      {ROLE_LABELS[n.byRole]} · {formatDateTime(n.at)}
+                      {t(ROLE_LABELS[n.byRole])} · {t.date(n.at, DATE_TIME)}
                     </p>
                   </li>
                 ))}
@@ -163,7 +177,7 @@ async function Customer({ params }: PageProps<"/[lang]/admin/customers/[uid]">) 
               <ActionForm
                 action={addCustomerNoteAction}
                 payload={{ uid }}
-                submitLabel="Add note"
+                submitLabel={t("Add note")}
                 done="Note added"
                 fields={[
                   {
@@ -176,7 +190,7 @@ async function Customer({ params }: PageProps<"/[lang]/admin/customers/[uid]">) 
                 ]}
               />
             ) : (
-              notes.length === 0 && <p className="text-ink-soft">No notes.</p>
+              notes.length === 0 && <p className="text-ink-soft">{t("No notes.")}</p>
             )}
           </Panel>
         </aside>

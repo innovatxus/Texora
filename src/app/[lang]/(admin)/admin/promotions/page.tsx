@@ -3,41 +3,52 @@ import { Suspense } from "react";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminLoading } from "@/components/admin/AdminLoading";
 import { PROMOTION_TYPE_LABELS, promotionFields } from "@/components/admin/promotion-fields";
-import { formatDate } from "@/components/admin/status";
 import { AdminPageHeader, DataTable, Panel, StatusPill } from "@/components/admin/ui";
 import { listPromotions } from "@/lib/admin/merch-service";
 import { savePromotionAction } from "@/lib/admin/ops-actions";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { isScheduledNow } from "@/lib/data/promotions";
 import { requestTime } from "@/lib/time";
-import { formatMoney } from "@/lib/format/money";
 import type { Promotion } from "@/lib/validation";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+import type { Translator } from "@/i18n/translate";
 
 /** Promotions title. */
-export const metadata: Metadata = { title: "Promotions" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Promotions") };
+}
 
-const describe = (p: Promotion) =>
+const describe = (t: Translator, p: Promotion) =>
   p.type === "percent"
-    ? `${p.value}% off`
+    ? t("{value}% off", { value: p.value })
     : p.type === "fixed"
-      ? `${formatMoney(p.value)} off`
+      ? t("{amount} off", { amount: t.money(p.value) })
       : p.type === "tiered"
-        ? (p.tiers ?? []).map((t) => `${t.value}% over ${formatMoney(t.minSubtotal)}`).join(", ")
-        : PROMOTION_TYPE_LABELS[p.type];
+        ? (p.tiers ?? [])
+            .map((tier) =>
+              t("{value}% over {amount}", { value: tier.value, amount: t.money(tier.minSubtotal) }),
+            )
+            .join(t(", "))
+        : t(PROMOTION_TYPE_LABELS[p.type]);
 
 async function Promotions() {
+  const t = await getT();
   await requirePagePermission("promotions.write");
   const promotions = await listPromotions();
   const now = requestTime();
   return (
     <div className="flex flex-col gap-6">
-      <AdminPageHeader title="Promotions" description="Discounts, free shipping and their codes." />
+      <AdminPageHeader
+        title={t("Promotions")}
+        description={t("Discounts, free shipping and their codes.")}
+      />
       <DataTable
-        caption="Promotions"
+        caption={t("Promotions")}
         rows={promotions}
         rowKey={(p) => p.id}
-        empty="No promotions yet."
+        empty={t("No promotions yet.")}
         columns={[
           {
             header: "Promotion",
@@ -47,13 +58,13 @@ async function Promotions() {
               </NextLink>
             ),
           },
-          { header: "Offer", cell: describe },
-          { header: "How", cell: (p) => (p.automatic ? "Automatic" : "Code") },
+          { header: "Offer", cell: (p) => describe(t, p) },
+          { header: "How", cell: (p) => (p.automatic ? t("Automatic") : t("Code")) },
           {
             header: "Window",
             cell: (p) =>
               p.schedule.startsAt || p.schedule.endsAt
-                ? `${p.schedule.startsAt ? formatDate(p.schedule.startsAt) : "Now"} – ${p.schedule.endsAt ? formatDate(p.schedule.endsAt) : "open"}`
+                ? `${p.schedule.startsAt ? t.date(p.schedule.startsAt) : "Now"} – ${p.schedule.endsAt ? t.date(p.schedule.endsAt) : "open"}`
                 : "Always",
           },
           { header: "Priority", cell: (p) => p.priority, align: "right" },
@@ -70,10 +81,10 @@ async function Promotions() {
           },
         ]}
       />
-      <Panel title="New promotion">
+      <Panel title={t("New promotion")}>
         <ActionForm
           action={savePromotionAction}
-          submitLabel="Create promotion"
+          submitLabel={t("Create promotion")}
           done="Promotion created"
           variant="primary"
           className="grid gap-4 md:grid-cols-2"

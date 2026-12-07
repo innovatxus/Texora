@@ -8,17 +8,21 @@ import { AdminField, AdminPageHeader, adminControl, FilterBar, Panel } from "@/c
 import { listAllProducts } from "@/lib/admin/catalog-service";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { hasPermission } from "@/lib/auth/rbac";
-import { formatMoney } from "@/lib/format/money";
 import { DEPARTMENTS } from "@/lib/validation";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 
 /** Products list title. */
-export const metadata: Metadata = { title: "Products" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Products") };
+}
 
 const param = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 const PAGE_SIZE = 50;
 
 async function Catalog({ searchParams }: PageProps<"/[lang]/admin/catalog">) {
+  const t = await getT();
   await connection();
   const session = await requirePagePermission("catalog.read_drafts");
   const sp = await searchParams;
@@ -43,8 +47,8 @@ async function Catalog({ searchParams }: PageProps<"/[lang]/admin/catalog">) {
     colors: p.colors.length,
     price:
       p.priceRange.min === p.priceRange.max
-        ? formatMoney(p.priceRange.min)
-        : `${formatMoney(p.priceRange.min)} – ${formatMoney(p.priceRange.max)}`,
+        ? t.money(p.priceRange.min)
+        : `${t.money(p.priceRange.min)} – ${t.money(p.priceRange.max)}`,
   }));
   const more = new URLSearchParams(
     Object.entries({ q, status, department, page: String(page + 1) }).filter(
@@ -55,8 +59,8 @@ async function Catalog({ searchParams }: PageProps<"/[lang]/admin/catalog">) {
   return (
     <div className="flex flex-col gap-5">
       <AdminPageHeader
-        title="Products"
-        description={`${matches.length} products`}
+        title={t("Products")}
+        description={t("{length} products", { length: matches.length })}
         actions={
           // A GET form, not a link: it downloads a file and must never be prefetched.
           <form action="/api/admin/catalog/export" method="get">
@@ -64,31 +68,31 @@ async function Catalog({ searchParams }: PageProps<"/[lang]/admin/catalog">) {
               type="submit"
               className="inline-flex h-10 items-center border border-ink px-4 text-label hover:bg-ink hover:text-surface"
             >
-              Export CSV
+              {t("Export CSV")}
             </button>
           </form>
         }
       />
       <FilterBar action="/admin/catalog">
-        <AdminField label="Name or id">
+        <AdminField label={t("Name or id")}>
           <input name="q" defaultValue={q} className={`${adminControl} w-56`} />
         </AdminField>
-        <AdminField label="Status">
+        <AdminField label={t("Status")}>
           <select name="status" defaultValue={status ?? ""} className={adminControl}>
-            <option value="">All</option>
+            <option value="">{t("All")}</option>
             {["draft", "scheduled", "live", "archived"].map((s) => (
               <option key={s} value={s}>
-                {s}
+                {t(s.charAt(0).toUpperCase() + s.slice(1))}
               </option>
             ))}
           </select>
         </AdminField>
-        <AdminField label="Department">
+        <AdminField label={t("Department")}>
           <select name="department" defaultValue={department ?? ""} className={adminControl}>
-            <option value="">All</option>
+            <option value="">{t("All")}</option>
             {DEPARTMENTS.map((d) => (
               <option key={d} value={d}>
-                {d}
+                {t(d === "men" ? "Men" : "Women")}
               </option>
             ))}
           </select>
@@ -97,11 +101,11 @@ async function Catalog({ searchParams }: PageProps<"/[lang]/admin/catalog">) {
       <ProductBulkTable rows={rows} canPublish={hasPermission(session.role, "catalog.publish")} />
       {shown.length < matches.length && (
         <NextLink href={`/admin/catalog?${more}`} className="self-center text-sm underline">
-          Show more ({matches.length - shown.length} left)
+          {t("Show more ({count} left)", { count: matches.length - shown.length })}
         </NextLink>
       )}
       {hasPermission(session.role, "catalog.write") && (
-        <Panel title="Import from CSV">
+        <Panel title={t("Import from CSV")}>
           <CsvImportForm />
         </Panel>
       )}

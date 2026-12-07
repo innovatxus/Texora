@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminLoading } from "@/components/admin/AdminLoading";
-import { formatDateTime } from "@/components/admin/status";
 import { AdminField, AdminPageHeader, adminControl, FilterBar, Panel } from "@/components/admin/ui";
 import { adjustStockAction } from "@/lib/admin/inventory-actions";
 import { ADJUSTMENT_REASONS, listAdjustments, listInventory } from "@/lib/admin/inventory-service";
@@ -12,14 +11,20 @@ import { listStores } from "@/lib/data/catalog-structure";
 import { cn } from "@/lib/utils/cn";
 import { ONLINE_LOCATION } from "@/lib/validation";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+import { DATE_TIME } from "@/i18n/translate";
 
 /** Inventory title. */
-export const metadata: Metadata = { title: "Inventory" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Inventory") };
+}
 
 const param = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 const PAGE_SIZE = 50;
 
 async function Inventory({ searchParams }: PageProps<"/[lang]/admin/inventory">) {
+  const t = await getT();
   const session = await requirePagePermission("inventory.read");
   const sp = await searchParams;
   const q = param(sp.q);
@@ -45,11 +50,14 @@ async function Inventory({ searchParams }: PageProps<"/[lang]/admin/inventory">)
   return (
     <div className="flex flex-col gap-5">
       <AdminPageHeader
-        title="Inventory"
-        description={`${rows.length} SKUs${lowOnly ? " at or below their low-stock threshold online" : ""}`}
+        title={t("Inventory")}
+        description={t("{length} SKUs{value2}", {
+          length: rows.length,
+          value2: lowOnly ? " at or below their low-stock threshold online" : "",
+        })}
       />
       <FilterBar action="/admin/inventory">
-        <AdminField label="SKU or product">
+        <AdminField label={t("SKU or product")}>
           <input name="q" defaultValue={q} className={`${adminControl} w-56`} />
         </AdminField>
         <label className="flex h-10 items-center gap-2 text-sm">
@@ -60,7 +68,7 @@ async function Inventory({ searchParams }: PageProps<"/[lang]/admin/inventory">)
             defaultChecked={lowOnly}
             className="size-4 accent-ink"
           />
-          Low stock only
+          {t("Low stock only")}
         </label>
       </FilterBar>
 
@@ -68,18 +76,18 @@ async function Inventory({ searchParams }: PageProps<"/[lang]/admin/inventory">)
         <div
           tabIndex={0}
           role="region"
-          aria-label="Stock by SKU"
+          aria-label={t("Stock by SKU")}
           className="overflow-x-auto border border-line bg-surface focus-visible:outline-2 focus-visible:outline-ink"
         >
           <table className="w-full text-sm tabular-nums">
-            <caption className="sr-only">Stock by SKU and location</caption>
+            <caption className="sr-only">{t("Stock by SKU and location")}</caption>
             <thead>
               <tr className="border-b border-line text-start text-xs text-ink-subtle">
                 <th scope="col" className="px-3 py-2 font-medium">
-                  SKU
+                  {t("SKU")}
                 </th>
                 <th scope="col" className="px-3 py-2 font-medium">
-                  Product
+                  {t("Product")}
                 </th>
                 {locations.map((l) => (
                   <th key={l.id} scope="col" className="px-3 py-2 text-end font-medium">
@@ -131,11 +139,11 @@ async function Inventory({ searchParams }: PageProps<"/[lang]/admin/inventory">)
               })}
             </tbody>
           </table>
-          {rows.length === 0 && <p className="p-6 text-sm text-ink-soft">No SKUs match.</p>}
+          {rows.length === 0 && <p className="p-6 text-sm text-ink-soft">{t("No SKUs match.")}</p>}
           {shown.length < rows.length && (
             <p className="border-t border-line p-3 text-center text-sm">
               <NextLink href={link({ page: String(page + 1) })} className="underline">
-                Show more ({rows.length - shown.length} left)
+                {t("Show more ({count} left)", { count: rows.length - shown.length })}
               </NextLink>
             </p>
           )}
@@ -146,14 +154,14 @@ async function Inventory({ searchParams }: PageProps<"/[lang]/admin/inventory">)
             <>
               <Panel title={current.sku}>
                 <p className="mb-3 text-ink-soft">
-                  {current.productName}, {current.color}, {current.size.replace("x", " × ")}.
-                  Low-stock threshold {current.threshold}.
+                  {current.productName}, {current.color}, {current.size.replace("x", " × ")}
+                  {t(". Low-stock threshold")} {current.threshold}.
                 </p>
                 {canWrite ? (
                   <ActionForm
                     action={adjustStockAction}
                     payload={{ sku: current.sku }}
-                    submitLabel="Adjust stock"
+                    submitLabel={t("Adjust stock")}
                     done="Stock updated"
                     fields={[
                       {
@@ -185,12 +193,12 @@ async function Inventory({ searchParams }: PageProps<"/[lang]/admin/inventory">)
                     ]}
                   />
                 ) : (
-                  <p className="text-ink-soft">You can view stock but not change it.</p>
+                  <p className="text-ink-soft">{t("You can view stock but not change it.")}</p>
                 )}
               </Panel>
-              <Panel title="Recent changes">
+              <Panel title={t("Recent changes")}>
                 {history.length === 0 ? (
-                  <p className="text-ink-soft">No adjustments yet.</p>
+                  <p className="text-ink-soft">{t("No adjustments yet.")}</p>
                 ) : (
                   <ul className="flex flex-col gap-2">
                     {history.map((h) => (
@@ -203,7 +211,7 @@ async function Inventory({ searchParams }: PageProps<"/[lang]/admin/inventory">)
                         {locations.find((l) => l.id === h.location)?.name ?? h.location} → {h.after}
                         <span className="block text-xs text-ink-soft">
                           {ADJUSTMENT_REASONS.find((r) => r.value === h.reason)?.label}
-                          {h.note ? ` · ${h.note}` : ""} · {formatDateTime(h.at)}
+                          {h.note ? ` · ${h.note}` : ""} · {t.date(h.at, DATE_TIME)}
                         </span>
                       </li>
                     ))}
@@ -212,8 +220,10 @@ async function Inventory({ searchParams }: PageProps<"/[lang]/admin/inventory">)
               </Panel>
             </>
           ) : (
-            <Panel title="Adjust stock">
-              <p className="text-ink-soft">Choose a SKU to see its history and adjust its stock.</p>
+            <Panel title={t("Adjust stock")}>
+              <p className="text-ink-soft">
+                {t("Choose a SKU to see its history and adjust its stock.")}
+              </p>
             </Panel>
           )}
         </aside>

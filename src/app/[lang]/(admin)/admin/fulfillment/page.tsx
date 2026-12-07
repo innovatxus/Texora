@@ -4,31 +4,37 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { AdminLoading } from "@/components/admin/AdminLoading";
-import { formatDateTime, OrderStatusPill } from "@/components/admin/status";
+import { OrderStatusPill } from "@/components/admin/status";
 import { AdminPageHeader, DataTable } from "@/components/admin/ui";
 import { markProcessingAction } from "@/lib/admin/sales-actions";
 import { listOrdersToShip } from "@/lib/admin/sales-queries";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+import { DATE_TIME } from "@/i18n/translate";
 
 /** Fulfilment queue title. */
-export const metadata: Metadata = { title: "Fulfilment" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Fulfilment") };
+}
 
 async function Queue() {
+  const t = await getT();
   await connection();
   await requirePagePermission("fulfillment.write");
   const orders = await listOrdersToShip();
   return (
     <div className="flex flex-col gap-5">
       <AdminPageHeader
-        title="Fulfilment"
-        description="Orders waiting to ship, oldest first. Add parcels from the order page."
+        title={t("Fulfilment")}
+        description={t("Orders waiting to ship, oldest first. Add parcels from the order page.")}
       />
       <DataTable
-        caption="Orders waiting to ship"
+        caption={t("Orders waiting to ship")}
         rows={orders}
         rowKey={(o) => o.id}
-        empty="Everything has shipped."
+        empty={t("Everything has shipped.")}
         columns={[
           {
             header: "Order",
@@ -38,7 +44,7 @@ async function Queue() {
               </NextLink>
             ),
           },
-          { header: "Placed", cell: (o) => formatDateTime(o.placedAt) },
+          { header: "Placed", cell: (o) => t.date(o.placedAt, DATE_TIME) },
           {
             header: "Delivery",
             cell: (o) => (o.delivery.method === "express" ? "Express" : "Standard"),

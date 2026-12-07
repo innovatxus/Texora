@@ -6,7 +6,7 @@ import { setProductStatusAction } from "@/lib/admin/catalog-actions";
 import { PRODUCT_STATUS_LABELS, PRODUCT_STATUS_TONES } from "@/lib/catalog/product-status";
 import type { ProductStatus } from "@/lib/validation/catalog";
 import { StatusPill } from "./ui";
-import { Link as NextLink, useRouter } from "@/i18n/client";
+import { Link as NextLink, useRouter, useT } from "@/i18n/client";
 
 export interface ProductRow {
   id: string;
@@ -26,6 +26,7 @@ export function ProductBulkTable({
   rows: ProductRow[];
   canPublish: boolean;
 }) {
+  const t = useT();
   const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -44,7 +45,10 @@ export function ProductBulkTable({
     startTransition(async () => {
       const result = await setProductStatusAction({ productIds: [...selected], status });
       if (result.ok) {
-        setMessage({ ok: true, text: `${result.data.changed} product(s) ${label}` });
+        setMessage({
+          ok: true,
+          text: t("{changed} product(s) {label}", { changed: result.data.changed, label: label }),
+        });
         setSelected(new Set());
         router.refresh();
       } else setMessage({ ok: false, text: result.error.message });
@@ -53,7 +57,7 @@ export function ProductBulkTable({
   if (rows.length === 0) {
     return (
       <p className="border border-dashed border-line p-6 text-sm text-ink-soft">
-        No products match.
+        {t("No products match.")}
       </p>
     );
   }
@@ -63,10 +67,10 @@ export function ProductBulkTable({
       {canPublish && (
         <div
           role="toolbar"
-          aria-label="Bulk actions"
+          aria-label={t("Bulk actions")}
           className="flex flex-wrap items-center gap-2 text-sm"
         >
-          <span className="text-ink-soft">{selected.size} selected</span>
+          <span className="text-ink-soft">{t("{size} selected", { size: selected.size })}</span>
           <Button
             size="sm"
             variant="secondary"
@@ -74,7 +78,7 @@ export function ProductBulkTable({
             loading={pending}
             onClick={() => apply("live", "published")}
           >
-            Publish
+            {t("Publish")}
           </Button>
           <Button
             size="sm"
@@ -82,7 +86,7 @@ export function ProductBulkTable({
             disabled={selected.size === 0}
             onClick={() => apply("draft", "unpublished")}
           >
-            Unpublish
+            {t("Unpublish")}
           </Button>
           <Button
             size="sm"
@@ -90,7 +94,7 @@ export function ProductBulkTable({
             disabled={selected.size === 0}
             onClick={() => apply("archived", "archived")}
           >
-            Archive
+            {t("Archive")}
           </Button>
           {message && (
             <span
@@ -105,18 +109,18 @@ export function ProductBulkTable({
       <div
         tabIndex={0}
         role="region"
-        aria-label="Products"
+        aria-label={t("Products")}
         className="overflow-x-auto border border-line bg-surface focus-visible:outline-2 focus-visible:outline-ink"
       >
         <table className="w-full text-sm">
-          <caption className="sr-only">Products</caption>
+          <caption className="sr-only">{t("Products")}</caption>
           <thead>
             <tr className="border-b border-line text-start text-xs text-ink-subtle">
               {canPublish && (
                 <th scope="col" className="w-10 px-3 py-2">
                   <input
                     type="checkbox"
-                    aria-label="Select all products"
+                    aria-label={t("Select all products")}
                     checked={all}
                     onChange={() => setSelected(all ? new Set() : new Set(rows.map((r) => r.id)))}
                     className="size-4 accent-ink"
@@ -124,19 +128,19 @@ export function ProductBulkTable({
                 </th>
               )}
               <th scope="col" className="px-3 py-2 font-medium">
-                Product
+                {t("Product")}
               </th>
               <th scope="col" className="px-3 py-2 font-medium">
-                Category
+                {t("Category")}
               </th>
               <th scope="col" className="px-3 py-2 text-end font-medium">
-                Colours
+                {t("Colours")}
               </th>
               <th scope="col" className="px-3 py-2 text-end font-medium">
-                Price
+                {t("Price")}
               </th>
               <th scope="col" className="px-3 py-2 font-medium">
-                Status
+                {t("Status")}
               </th>
             </tr>
           </thead>
@@ -147,7 +151,7 @@ export function ProductBulkTable({
                   <td className="px-3 py-2">
                     <input
                       type="checkbox"
-                      aria-label={`Select ${row.name}`}
+                      aria-label={t("Select {name}", { name: row.name })}
                       checked={selected.has(row.id)}
                       onChange={() => toggle(row.id)}
                       className="size-4 accent-ink"
@@ -165,7 +169,7 @@ export function ProductBulkTable({
                 <td className="px-3 py-2 text-end tabular-nums">{row.price}</td>
                 <td className="px-3 py-2">
                   <StatusPill tone={PRODUCT_STATUS_TONES[row.status]}>
-                    {PRODUCT_STATUS_LABELS[row.status]}
+                    {t(PRODUCT_STATUS_LABELS[row.status])}
                   </StatusPill>
                 </td>
               </tr>

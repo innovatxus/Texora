@@ -2,7 +2,7 @@
 
 import { LOCALE } from "@/config/locale";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { formatMoney } from "@/lib/format/money";
+import { useT } from "@/i18n/client";
 
 const shortDate = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString(LOCALE, {
@@ -20,6 +20,7 @@ export function RevenueChart({
 }: {
   data: ReadonlyArray<{ date: string; revenue: number; orders: number }>;
 }) {
+  const t = useT();
   return (
     <figure>
       <div aria-hidden className="h-64 w-full">
@@ -47,27 +48,27 @@ export function RevenueChart({
             />
             <Tooltip
               cursor={{ fill: "var(--color-surface-muted)" }}
-              formatter={(value) => [formatMoney(Number(value)), "Revenue"]}
+              formatter={(value) => [t.money(Number(value)), "Revenue"]}
               labelFormatter={(label) => shortDate(String(label))}
             />
             <Bar dataKey="revenue" fill="var(--color-ink)" maxBarSize={24} />
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <figcaption className="sr-only">Revenue per day</figcaption>
+      <figcaption className="sr-only">{t("Revenue per day")}</figcaption>
       <table className="sr-only">
         <thead>
           <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Revenue</th>
-            <th scope="col">Orders</th>
+            <th scope="col">{t("Date")}</th>
+            <th scope="col">{t("Revenue")}</th>
+            <th scope="col">{t("Orders")}</th>
           </tr>
         </thead>
         <tbody>
           {data.map((d) => (
             <tr key={d.date}>
               <th scope="row">{shortDate(d.date)}</th>
-              <td>{formatMoney(d.revenue)}</td>
+              <td>{t.money(d.revenue)}</td>
               <td>{d.orders}</td>
             </tr>
           ))}

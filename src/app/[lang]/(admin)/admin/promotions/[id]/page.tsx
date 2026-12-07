@@ -15,11 +15,16 @@ import {
 import { requirePagePermission } from "@/lib/auth/guard";
 import { getPromotion } from "@/lib/data/promotions";
 import { Link as NextLink } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 
 /** Promotion editor title. */
-export const metadata: Metadata = { title: "Promotion" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Promotion") };
+}
 
 async function EditPromotion({ params }: PageProps<"/[lang]/admin/promotions/[id]">) {
+  const t = await getT();
   await requirePagePermission("promotions.write");
   const { id } = await params;
   const [promotion, codes] = await Promise.all([getPromotion(id), listPromoCodes(id)]);
@@ -35,14 +40,14 @@ async function EditPromotion({ params }: PageProps<"/[lang]/admin/promotions/[id
           </NextLink>
         }
         title={promotion.name}
-        description={`${codes.length} codes · used ${used} times`}
+        description={t("{length} codes · used {used} times", { length: codes.length, used: used })}
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
-        <Panel title="Details">
+        <Panel title={t("Details")}>
           <ActionForm
             action={savePromotionAction}
             payload={{ id: promotion.id }}
-            submitLabel="Save"
+            submitLabel={t("Save")}
             variant="primary"
             resetOnSuccess={false}
             className="grid gap-4 md:grid-cols-2"
@@ -50,11 +55,11 @@ async function EditPromotion({ params }: PageProps<"/[lang]/admin/promotions/[id
           />
         </Panel>
         <aside className="flex flex-col gap-6">
-          <Panel title="Generate codes">
+          <Panel title={t("Generate codes")}>
             <ActionForm
               action={generateCodesAction}
               payload={{ promotionId: promotion.id }}
-              submitLabel="Generate"
+              submitLabel={t("Generate")}
               done="Codes created"
               fields={[
                 {
@@ -83,12 +88,12 @@ async function EditPromotion({ params }: PageProps<"/[lang]/admin/promotions/[id
           </Panel>
         </aside>
       </div>
-      <Panel title="Codes">
+      <Panel title={t("Codes")}>
         <DataTable
-          caption="Promo codes for this promotion"
+          caption={t("Promo codes for this promotion")}
           rows={codes}
           rowKey={(c) => c.code}
-          empty="No codes. Automatic promotions don't need one."
+          empty={t("No codes. Automatic promotions don't need one.")}
           columns={[
             { header: "Code", cell: (c) => <span className="font-mono">{c.code}</span> },
             {
