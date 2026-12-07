@@ -4,7 +4,8 @@
  * a draft describes. Pure.
  */
 import { colourFromName, UNKNOWN_SWATCH } from "@/config/colour-names";
-import { MERCHANT_LIMITS } from "@/config/merchant";
+import { MERCHANT_LIMITS, SIZE_RUNS } from "@/config/merchant";
+import { productConfigFor } from "@/config/product-attributes";
 import { suggestShopSlug, type DraftColor, type ProductDraftData } from "@/lib/validation/merchant";
 import { buildMatrix, type MatrixDefaults, type MatrixOptions } from "./variants/matrix";
 
@@ -139,4 +140,31 @@ export function addColourChanges(
   const next = { ...data, colors };
   const result = buildMatrix(matrixOptions(next), next.matrix, next.parked, matrixDefaults(next));
   return { colors, matrix: result.rows, parked: result.parked };
+}
+
+/**
+ * What changes when the merchant (or the AI) picks a category: the size run
+ * follows it, fits are limited to what it allows, attributes start over, and
+ * a style id is suggested if there isn't one.
+ */
+export function categoryChange(
+  current: ProductDraftData,
+  key: string,
+  shop: { slug: string; id: string },
+  productCount: number,
+): Partial<ProductDraftData> {
+  const config = productConfigFor(key);
+  const firstRun = config ? SIZE_RUNS[config.sizeType][0] : undefined;
+  const fits = config ? current.fits.filter((f) => config.fitFamilies.includes(f)) : current.fits;
+  return {
+    categoryKey: key,
+    ...(config && current.categoryKey !== key
+      ? {
+          sizes: firstRun && !firstRun.allowCustom ? [] : current.sizes,
+          fits: fits.length ? fits : ["regular"],
+          attributes: {},
+        }
+      : {}),
+    ...(current.styleId ? {} : { styleId: suggestStyleId(shop.slug, shop.id, key, productCount) }),
+  };
 }

@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { CheckIcon } from "@/components/icons";
 import { ProductList } from "@/components/merchant/products/ProductList";
 import { ButtonLink } from "@/components/primitives";
 import { PRODUCT_STATUS_LABELS } from "@/lib/catalog/product-status";
 import { getMerchantContext } from "@/lib/merchant/context";
-import { listShopDrafts, type DraftListFilter } from "@/lib/merchant/product-service";
+import {
+  listShopDrafts,
+  type DraftListFilter,
+  type DraftListItem,
+} from "@/lib/merchant/product-service";
 import { listLocations } from "@/lib/merchant/repositories/locations";
 import { PRODUCT_STATUSES, type ProductStatus } from "@/lib/validation/catalog";
 
@@ -14,6 +19,56 @@ const PAGE_SIZE = 25;
 
 const one = (value: string | string[] | undefined) =>
   typeof value === "string" ? value : undefined;
+
+/** After "Submit for review" / "Publish": what happened, and where to go next. */
+function SubmittedBanner({ item }: { item: DraftListItem }) {
+  const name = item.summary?.name?.trim() || "Your product";
+  const { title, text } =
+    item.status === "in_review"
+      ? {
+          title: `${name} is submitted`,
+          text: "Submitted for review — we usually reply within 1 business day. We'll email you when it's approved or if anything needs changing.",
+        }
+      : item.status === "scheduled"
+        ? { title: `${name} is scheduled`, text: "Scheduled. It goes live at the time you set." }
+        : item.status === "live"
+          ? {
+              title: `${name} is live`,
+              text: "Published. It can take a minute to appear in search.",
+            }
+          : { title: `${name} is saved`, text: "Your changes are saved." };
+  return (
+    <section
+      role="status"
+      aria-labelledby="submitted-title"
+      className="flex flex-col gap-4 border border-l-4 border-line border-l-brand bg-brand-tint p-5 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-surface"
+        >
+          <CheckIcon className="size-4" />
+        </span>
+        <div className="flex flex-col gap-1">
+          <h2 id="submitted-title" className="font-medium">
+            {title}
+          </h2>
+          <p className="text-sm text-ink-soft">{text}</p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink href="/merchant/products/new">Add another product</ButtonLink>
+        <ButtonLink href="/merchant" variant="secondary">
+          Go to your dashboard
+        </ButtonLink>
+        <ButtonLink href={`/merchant/products/${item.id}`} variant="tertiary">
+          Open {name === "Your product" ? "it" : name}
+        </ButtonLink>
+      </div>
+    </section>
+  );
+}
 
 /** The merchant's products with search, filters, sort and paging in the URL (journey §8). */
 export default async function Page({ searchParams }: PageProps<"/merchant/products">) {
@@ -50,9 +105,12 @@ export default async function Page({ searchParams }: PageProps<"/merchant/produc
   );
   nextParams.set("pages", String(pages + 1));
   const filtered = Boolean(filter.q || filter.category || filter.stock || status);
+  const submittedId = one(params.submitted);
+  const submitted = submittedId ? list.items.find((i) => i.id === submittedId) : undefined;
 
   return (
     <div className="flex max-w-6xl flex-col gap-6">
+      {submitted && <SubmittedBanner item={submitted} />}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-4xl">Products</h1>
         <ButtonLink href="/merchant/products/new">Add a product</ButtonLink>

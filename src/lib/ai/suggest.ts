@@ -1,20 +1,44 @@
 import "server-only";
 import { ActionError } from "@/lib/actions/run-action";
 import {
+  ANALYSIS_SCHEMA,
+  DEFAULT_VISION_MODEL,
+  buildAnalysisMessages,
+  parseAnalysis,
+  type ProductAnalysis,
+} from "./product-analysis";
+import {
   buildKeywordMessages,
   buildMessages,
   buildSeoMessages,
   parseKeywords,
   parseSeo,
   parseSuggestions,
+  withPhotos,
   type AiTextField,
   type ProductFacts,
   type SeoSuggestion,
   type VisionMessage,
 } from "./product-text";
 
-/** Override with CHATGPT_MODEL; a small, fast model is plenty for short copy. */
-const DEFAULT_MODEL = "gpt-4o-mini";
+/** Text suggestions. Override with CHATGPT_MODEL. */
+const textModel = () => process.env.CHATGPT_MODEL || DEFAULT_VISION_MODEL;
+/** Anything that looks at photos. Override with CHATGPT_VISION_MODEL. */
+const visionModel = () =>
+  process.env.CHATGPT_VISION_MODEL || process.env.CHATGPT_MODEL || DEFAULT_VISION_MODEL;
+
+/** GPT-5 and o-series models reason first: they take different parameters. */
+const reasons = (model: string) => /^(gpt-5|o\d)/.test(model);
+
+interface ChatOptions {
+  model: string;
+  /** Strict structured output; without it, any JSON object. */
+  schema?: { name: string; strict: boolean; schema: object };
+  timeoutMs?: number;
+  maxTokens?: number;
+  /** How hard a reasoning model thinks first. */
+  effort?: "low" | "medium";
+}
 
 /**
  * One JSON chat request to OpenAI with CHATGPT_API_KEY. The key stays on the
@@ -22,7 +46,7 @@ const DEFAULT_MODEL = "gpt-4o-mini";
  */
 async function chatJson(
   messages: ReturnType<typeof buildMessages> | VisionMessage[],
-  timeoutMs = 25_000,
+  { model, schema, timeoutMs = 25_000, maxTokens = 800, effort = "low" }: ChatOptions,
 ): Promise<string> {
   const key = process.env.CHATGPT_API_KEY;
   if (!key) throw new ActionError("conflict", "AI suggestions aren't set up yet.");
@@ -32,11 +56,15 @@ async function chatJson(
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: process.env.CHATGPT_MODEL || DEFAULT_MODEL,
+        model,
         messages,
-        response_format: { type: "json_object" },
-        temperature: 0.7,
-        max_tokens: 800,
+        response_format: schema
+          ? { type: "json_schema", json_schema: schema }
+          : { type: "json_object" },
+        // Reasoning models spend some tokens thinking, so they get more room.
+        ...(reasons(model)
+          ? { reasoning_effort: effort, max_completion_tokens: maxTokens * 4 }
+          : { temperature: 0.7, max_tokens: maxTokens }),
       }),
       signal: AbortSignal.timeout(timeoutMs),
     });
@@ -44,7 +72,7 @@ async function chatJson(
     throw new ActionError("conflict", "The AI didn't answer in time. Try again.");
   }
   if (!response.ok) {
-    console.error(`AI suggestion failed: ${response.status}`);
+    console.error(`AI request failed: ${response.status} (${model})`);
     throw new ActionError(
       "conflict",
       "AI suggestions aren't available right now. Try again later.",
@@ -56,13 +84,22 @@ async function chatJson(
 
 const NOTHING_GOOD = "The AI didn't have a good suggestion. Add more details and try again.";
 
-/** Three suggestions (or corrections of what's there) for one product text field. */
+/**
+ * Three suggestions (or corrections of what's there) for one product text
+ * field, looking at the product's photos (data URLs) when there are any.
+ */
 export async function suggestProductText(
   field: AiTextField,
   current: string,
   facts: ProductFacts,
+  photos: readonly string[] = [],
 ): Promise<string[]> {
-  const suggestions = parseSuggestions(field, await chatJson(buildMessages(field, current, facts)));
+  const messages = withPhotos(buildMessages(field, current, facts), photos);
+  const raw = await chatJson(messages, {
+    model: photos.length ? visionModel() : textModel(),
+    timeoutMs: photos.length ? 40_000 : 25_000,
+  });
+  const suggestions = parseSuggestions(field, raw);
   if (suggestions.length === 0) throw new ActionError("conflict", NOTHING_GOOD);
   return suggestions;
 }
@@ -73,17 +110,50 @@ export async function generateProductKeywords(
   photos: readonly string[],
   timeoutMs?: number,
 ): Promise<string[]> {
-  const keywords = parseKeywords(await chatJson(buildKeywordMessages(facts, photos), timeoutMs));
+  const raw = await chatJson(buildKeywordMessages(facts, photos), {
+    model: visionModel(),
+    ...(timeoutMs ? { timeoutMs } : {}),
+  });
+  const keywords = parseKeywords(raw);
   if (keywords.length === 0) throw new ActionError("conflict", NOTHING_GOOD);
   return keywords;
 }
 
-/** A search title, description and keywords for the product. */
+/** A search title, description and keywords for the product, from its details and photos. */
 export async function suggestProductSeo(
   facts: ProductFacts,
   current?: SeoSuggestion,
+  photos: readonly string[] = [],
 ): Promise<SeoSuggestion> {
-  const seo = parseSeo(await chatJson(buildSeoMessages(facts, current)));
+  const messages = withPhotos(buildSeoMessages(facts, current), photos);
+  const seo = parseSeo(
+    await chatJson(messages, {
+      model: photos.length ? visionModel() : textModel(),
+      timeoutMs: photos.length ? 40_000 : 25_000,
+    }),
+  );
   if (!seo) throw new ActionError("conflict", NOTHING_GOOD);
   return seo;
+}
+
+/** Studies the photos with the merchant's details and proposes every field (see product-analysis). */
+export async function analyzeProduct(
+  input: Parameters<typeof buildAnalysisMessages>[0],
+): Promise<ProductAnalysis> {
+  const raw = await chatJson(buildAnalysisMessages(input), {
+    model: visionModel(),
+    schema: ANALYSIS_SCHEMA,
+    timeoutMs: 90_000,
+    maxTokens: 1500,
+    // Cataloguing from photos is worth a closer look.
+    effort: "medium",
+  });
+  const analysis = parseAnalysis(raw, input);
+  if (!analysis) {
+    throw new ActionError(
+      "conflict",
+      "The AI couldn't make out this product. Try clearer photos or add a few details.",
+    );
+  }
+  return analysis;
 }

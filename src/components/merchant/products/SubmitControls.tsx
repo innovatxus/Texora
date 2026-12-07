@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Modal } from "@/components/feedback/Modal";
-import { Button } from "@/components/primitives";
+import { Button, ButtonLink } from "@/components/primitives";
 import { MERCHANT_LIMITS } from "@/config/merchant";
 import type { SeoSuggestion } from "@/lib/ai/product-text";
 import { suggestProductSeoAction } from "@/lib/merchant/actions/ai";
@@ -13,6 +13,16 @@ import type { ProductStatus } from "@/lib/validation/catalog";
 import type { ProductDraftData } from "@/lib/validation/merchant";
 import { productFacts } from "./AiSuggest";
 import type { DraftUpdate } from "./types";
+
+/** What the merchant is told after submitting, by the product's new status. */
+const DONE: Partial<Record<ProductStatus, { title: string; text: string }>> = {
+  in_review: {
+    title: "Submitted for review",
+    text: "Submitted for review — we usually reply within 1 business day. We'll email you when it's approved or if anything needs changing.",
+  },
+  scheduled: { title: "Scheduled", text: "Scheduled. It goes live at the time you set." },
+  live: { title: "Published", text: "Published. It can take a minute to appear in search." },
+};
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -64,6 +74,8 @@ export function SubmitControls({
   const [message, setMessage] = useState<string | null>(null);
   const [seoReview, setSeoReview] = useState<SeoSuggestion | null>(null);
   const [sendAfterUpdate, setSendAfterUpdate] = useState(false);
+  /** After a successful submit: what happened, for the "what next?" prompt. */
+  const [done, setDone] = useState<ProductStatus | null>(null);
 
   const label = trusted ? "Publish" : status === "live" ? "Submit changes" : "Submit for review";
   const canSubmit = status !== "in_review" && status !== "archived";
@@ -73,6 +85,8 @@ export function SubmitControls({
     setMessage(data.name.trim() ? "Checking your search details with AI…" : null);
     if (data.name.trim()) {
       const ai = await suggestProductSeoAction({
+        productId,
+        data,
         facts: productFacts(data),
         current: {
           title: data.seo.title,
@@ -109,13 +123,10 @@ export function SubmitControls({
       setProblems(result.data.problems);
       return;
     }
-    setMessage(
-      result.data.status === "in_review"
-        ? "Submitted for review — we usually reply within 1 business day."
-        : result.data.status === "scheduled"
-          ? "Scheduled. It goes live at the time you set."
-          : "Published. It can take a minute to appear in search.",
-    );
+    // Done here: confirm it and ask what's next.
+    const status = result.data.status ?? "in_review";
+    setDone(status);
+    setMessage(DONE[status]?.text ?? null);
     router.refresh();
   };
 
@@ -213,6 +224,37 @@ export function SubmitControls({
             >
               Keep mine and {label.toLowerCase()}
             </Button>
+          </div>
+        </Modal>
+      )}
+      {done && (
+        <Modal
+          open
+          onOpenChange={(open) => !open && setDone(null)}
+          title={`${DONE[done]?.title ?? "Saved"}${data.name.trim() ? `: ${data.name.trim()}` : ""}`}
+          description={DONE[done]?.text ?? "Your product is saved."}
+        >
+          <p className="text-sm text-ink-soft">What would you like to do next?</p>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <ButtonLink href="/merchant/products/new">Add a new product</ButtonLink>
+            <ButtonLink href="/merchant" variant="secondary">
+              Back to my store
+            </ButtonLink>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-x-5 text-sm">
+            <a
+              href={`/merchant/products?submitted=${encodeURIComponent(productId)}`}
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
+            >
+              See all my products
+            </a>
+            <button
+              type="button"
+              onClick={() => setDone(null)}
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
+            >
+              Stay on this product
+            </button>
           </div>
         </Modal>
       )}

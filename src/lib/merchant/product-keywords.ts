@@ -21,23 +21,36 @@ export function photoUrlsFor(data: ProductDraftData, max = PHOTOS_MAX): string[]
   return [...new Set([...main, ...rest])].slice(0, max);
 }
 
-/** Reads the merchant's own photos from the private bucket as data URLs for the AI. */
-async function photoDataUrls(vendorId: string, shopId: string, urls: readonly string[]) {
+/**
+ * Reads the merchant's own photos from the private bucket as data URLs for
+ * the AI. Only this shop's processed photos are read, never anything else in
+ * the bucket; unreadable or foreign URLs are skipped.
+ */
+export async function photoDataUrls(
+  vendorId: string,
+  shopId: string,
+  urls: readonly string[],
+): Promise<Array<string | null>> {
   const bucket = getFirebaseAdmin().storage.bucket();
-  const out: string[] = [];
-  for (const url of urls) {
-    const match = MEDIA_URL.exec(url);
-    // Only this shop's processed photos, never anything else in the bucket.
-    const file = match?.[3];
-    if (!match || match[1] !== vendorId || match[2] !== shopId || !file) continue;
-    try {
-      const [bytes] = await bucket.file(mediaPath(vendorId, shopId, file)).download();
-      out.push(`data:image/webp;base64,${bytes.toString("base64")}`);
-    } catch (error) {
-      logger.warn("ai.keywords_photo_unreadable", { error });
-    }
-  }
-  return out;
+  return Promise.all(
+    urls.map(async (url) => {
+      const match = MEDIA_URL.exec(url);
+      const file = match?.[3];
+      if (!match || match[1] !== vendorId || match[2] !== shopId || !file) return null;
+      try {
+        const [bytes] = await bucket.file(mediaPath(vendorId, shopId, file)).download();
+        return `data:image/webp;base64,${bytes.toString("base64")}`;
+      } catch (error) {
+        logger.warn("ai.photo_unreadable", { error });
+        return null;
+      }
+    }),
+  );
+}
+
+/** Just the photos that could be read. */
+export async function readablePhotos(vendorId: string, shopId: string, urls: readonly string[]) {
+  return (await photoDataUrls(vendorId, shopId, urls)).filter((u): u is string => Boolean(u));
 }
 
 /**
@@ -58,10 +71,15 @@ export async function refreshDraftKeywords(
   if (!data.name.trim() && data.colors.every((c) => c.images.length === 0)) {
     throw new ActionError("conflict", "Add a product name or a photo first.");
   }
-  const photos = await photoDataUrls(draft.vendorId, draft.shopId, photoUrlsFor(data));
+  const photos = await readablePhotos(draft.vendorId, draft.shopId, photoUrlsFor(data));
   const keywords = await generateProductKeywords(factsFromDraft(data), photos, timeoutMs);
-  await draftRef(draft.id).update({ "data.searchKeywords": keywords });
+  await storeDraftKeywords(draft.id, keywords);
   return keywords;
+}
+
+/** Stores AI keywords on the draft without bumping its version (autosave keeps them). */
+export async function storeDraftKeywords(draftId: string, keywords: readonly string[]) {
+  await draftRef(draftId).update({ "data.searchKeywords": keywords });
 }
 
 /** On submit: refresh the keywords, but never block submitting if the AI is unavailable. */

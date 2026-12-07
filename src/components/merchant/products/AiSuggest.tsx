@@ -13,7 +13,7 @@ import type { ProductDraftData } from "@/lib/validation/merchant";
 import type { DraftUpdate } from "./types";
 
 /** The AI actions as small outlined buttons, so they read as something to press. */
-const AI_BUTTON = cn(
+export const AI_BUTTON = cn(
   buttonVariants({ variant: "secondary", size: "sm" }),
   "min-h-11 self-start disabled:cursor-wait",
 );
@@ -129,8 +129,9 @@ export function AiKeywords({
 
 /**
  * "Suggest with AI" under a text field: three options (corrections of what's
- * there, or new text when it's empty), each with "Use this". Nothing changes
- * until the merchant picks one.
+ * there, or new text when it's empty), written from the details and, with a
+ * product id, the photos; each with "Use this". Nothing changes until the
+ * merchant picks one.
  */
 export function AiSuggest({
   field,
@@ -138,7 +139,10 @@ export function AiSuggest({
   data,
   onUse,
   label,
+  productId,
 }: {
+  /** With it, the AI also looks at the product's photos. */
+  productId?: string;
   field: AiTextField;
   value: string;
   data: ProductDraftData;
@@ -157,6 +161,7 @@ export function AiSuggest({
       field,
       current: value,
       facts: productFacts(data),
+      ...(productId ? { productId, data } : {}),
     });
     setPending(false);
     if (!result.ok) {
@@ -227,7 +232,15 @@ export function AiSuggest({
  * empty search fields; the button runs it again. Only empty fields are
  * filled automatically; the button replaces the title and description.
  */
-export function AiSeoFill({ data, update }: { data: ProductDraftData; update: DraftUpdate }) {
+export function AiSeoFill({
+  data,
+  update,
+  productId,
+}: {
+  data: ProductDraftData;
+  update: DraftUpdate;
+  productId?: string;
+}) {
   const box = useRef<HTMLDivElement | null>(null);
   const tried = useRef(false);
   const [pending, setPending] = useState(false);
@@ -241,7 +254,10 @@ export function AiSeoFill({ data, update }: { data: ProductDraftData; update: Dr
   const fill = async (replace: boolean) => {
     setPending(true);
     setError(null);
-    const result = await suggestProductSeoAction({ facts: productFacts(latest.current) });
+    const result = await suggestProductSeoAction({
+      facts: productFacts(latest.current),
+      ...(productId ? { productId, data: latest.current } : {}),
+    });
     setPending(false);
     if (!result.ok) {
       setError(result.error.message);
@@ -257,7 +273,7 @@ export function AiSeoFill({ data, update }: { data: ProductDraftData; update: Dr
             : current.seo.description,
       },
     }));
-    setMessage("Filled with AI from your product details. Check and edit them as you like.");
+    setMessage("Filled with AI from your photos and details. Check and edit them as you like.");
   };
 
   const ready = data.name.trim().length > 0;

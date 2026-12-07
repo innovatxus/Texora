@@ -100,11 +100,18 @@ test.describe("marketplace", () => {
     for (let i = 0; i < colours.length; i++) await confirms.nth(i).check();
     await page.locator("#field-weight").fill("450");
     await page.getByRole("button", { name: "Submit for review" }).click();
+    // Submitting confirms it and asks what's next: a new product or back to the store.
+    const next = page.getByRole("dialog", { name: "Submitted for review: Linen Midi Dress" });
+    await expect(next).toBeVisible({ timeout: 30_000 });
+    await expect(next).toContainText("we usually reply within 1 business day");
+    await expect(next.getByRole("link", { name: "Add a new product" })).toHaveAttribute(
+      "href",
+      "/merchant/products/new",
+    );
+    await next.getByRole("link", { name: "See all my products" }).click();
     await expect(
-      page.getByText("Submitted for review — we usually reply within 1 business day."),
-    ).toBeVisible({
-      timeout: 30_000,
-    });
+      page.getByRole("status").filter({ hasText: "Linen Midi Dress is submitted" }),
+    ).toBeVisible();
 
     // Back office: approve the shop, then the product.
     const staff = await newVisitor(browser, baseURL);

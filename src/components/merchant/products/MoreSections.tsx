@@ -12,7 +12,7 @@ const numberOrNull = (value: string) =>
   value.trim() === "" ? null : Math.max(0, Number(value) || 0);
 
 /** Fit notes, care lines and the size guide (platform or the merchant's own table). */
-export function DetailsSection({ data, update }: SectionProps) {
+export function DetailsSection({ data, update, context }: SectionProps) {
   const d = data.details;
   const set = (patch: Partial<typeof d>) =>
     update((c) => ({ details: { ...c.details, ...patch } }));
@@ -35,6 +35,7 @@ export function DetailsSection({ data, update }: SectionProps) {
         onChange={(e) => set({ fitNotes: e.target.value })}
       />
       <AiSuggest
+        productId={context.productId}
         field="fitNotes"
         label="fit notes"
         value={d.fitNotes}
@@ -271,7 +272,7 @@ export function SeoSection({ data, update, context, errors }: SectionProps) {
         onChange={(e) => update({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })}
         error={errors["field-slug"]}
       />
-      <AiSeoFill data={data} update={update} />
+      <AiSeoFill data={data} update={update} productId={context.productId} />
       <div className="flex flex-col gap-2">
         <Input
           id="field-seo-title"
@@ -283,6 +284,7 @@ export function SeoSection({ data, update, context, errors }: SectionProps) {
           onChange={(e) => update((c) => ({ seo: { ...c.seo, title: e.target.value } }))}
         />
         <AiSuggest
+          productId={context.productId}
           field="seoTitle"
           label="search title"
           value={data.seo.title}
@@ -309,6 +311,7 @@ export function SeoSection({ data, update, context, errors }: SectionProps) {
           onChange={(e) => update((c) => ({ seo: { ...c.seo, description: e.target.value } }))}
         />
         <AiSuggest
+          productId={context.productId}
           field="seoDescription"
           label="search description"
           value={data.seo.description}

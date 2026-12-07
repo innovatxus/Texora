@@ -3,13 +3,12 @@
 import { useMemo } from "react";
 import { Input, Select, Textarea } from "@/components/primitives";
 import { MERCHANT_LIMITS } from "@/config/merchant";
-import { productConfigFor } from "@/config/product-attributes";
 import { productNameSuggestions } from "@/config/product-names";
 import { checkProductName } from "@/lib/merchant/product-name";
+import { AiAnalyze } from "./AiAnalyze";
 import { AiSuggest } from "./AiSuggest";
 import { MediaSection } from "./MediaSection";
-import { suggestStyleId } from "@/lib/merchant/editor";
-import { SIZE_RUNS } from "@/config/merchant";
+import { categoryChange } from "@/lib/merchant/editor";
 import type { SectionProps } from "./types";
 
 const P = MERCHANT_LIMITS.product;
@@ -32,33 +31,7 @@ export function BasicsSection(props: SectionProps) {
   const nameCheck = useMemo(() => checkProductName(data.name), [data.name]);
 
   const chooseCategory = (key: string) =>
-    update((current) => {
-      const config = productConfigFor(key);
-      const firstRun = config ? SIZE_RUNS[config.sizeType][0] : undefined;
-      return {
-        categoryKey: key,
-        // The size run follows the category; fits are limited to what it allows.
-        ...(config && current.categoryKey !== key
-          ? {
-              sizes: firstRun && !firstRun.allowCustom ? [] : current.sizes,
-              fits: current.fits.filter((f) => config.fitFamilies.includes(f)).length
-                ? current.fits.filter((f) => config.fitFamilies.includes(f))
-                : ["regular"],
-              attributes: {},
-            }
-          : {}),
-        ...(current.styleId
-          ? {}
-          : {
-              styleId: suggestStyleId(
-                context.shop.slug,
-                context.shop.id,
-                key,
-                context.productCount,
-              ),
-            }),
-      };
-    });
+    update((current) => categoryChange(current, key, context.shop, context.productCount));
 
   return (
     <div className="flex flex-col gap-6">
@@ -98,6 +71,7 @@ export function BasicsSection(props: SectionProps) {
         </div>
       )}
       <AiSuggest
+        productId={context.productId}
         field="name"
         label="product name"
         value={data.name}
@@ -110,6 +84,7 @@ export function BasicsSection(props: SectionProps) {
         </h3>
         <MediaSection {...props} />
       </section>
+      <AiAnalyze {...props} />
       <Textarea
         id="field-description"
         label="Description"
@@ -121,6 +96,7 @@ export function BasicsSection(props: SectionProps) {
         error={errors["field-description"]}
       />
       <AiSuggest
+        productId={context.productId}
         field="description"
         label="description"
         value={data.description}
@@ -154,6 +130,7 @@ export function BasicsSection(props: SectionProps) {
               </button>
             </div>
             <AiSuggest
+              productId={context.productId}
               field="highlight"
               label={`highlight ${i + 1}`}
               value={h}
