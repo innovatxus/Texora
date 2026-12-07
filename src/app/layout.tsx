@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { HydrationMarker } from "@/components/HydrationMarker";
+import { NewVersionReload } from "@/components/NewVersionReload";
 import { brand } from "@/config/brand";
 import { TEXT_DIRECTION } from "@/config/locale";
 import { GOOGLE_TAG_ID } from "@/lib/analytics/google-tag";
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         )}
         {children}
         <HydrationMarker />
+        <NewVersionReload />
       </body>
     </html>
   );
