@@ -1,5 +1,6 @@
 import "server-only";
 import { FieldValue } from "firebase-admin/firestore";
+import { invalidate } from "@/lib/admin/revalidate";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { creditOrderPoints } from "@/lib/loyalty/credit";
 import { logger } from "@/lib/observability/logger";
@@ -89,6 +90,8 @@ export async function settleCardPayment(
       ),
     ]);
   }
+  // Stock returned by a failed or abandoned payment shows on product pages again.
+  if (settled && outcome === "failed") invalidate("inventory");
   return settled ? "settled" : "ignored";
 }
 

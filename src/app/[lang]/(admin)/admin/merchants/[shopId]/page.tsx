@@ -72,13 +72,13 @@ async function ShopDetail({ params }: PageProps<"/[lang]/admin/merchants/[shopId
       <AdminPageHeader
         eyebrow={
           <NextLink href="/admin/merchants" className="underline">
-            Merchant shops
+            {t("Merchant shops")}
           </NextLink>
         }
         title={shop.name}
         description={<StatusPill>{t(SHOP_STATUS_LABELS[shop.status])}</StatusPill>}
       />
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="flex flex-col gap-5 lg:col-span-2">
           <Panel title={t("Shop page preview")}>
             <div className="-mx-4 overflow-hidden border-y border-line bg-canvas pb-6">

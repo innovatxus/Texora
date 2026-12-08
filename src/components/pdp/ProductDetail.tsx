@@ -236,16 +236,16 @@ export function ProductDetail({
 
   return (
     <div
-      className="grid gap-8 lg:grid-cols-12 lg:gap-12"
+      className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12"
       data-interactive={interactive || undefined}
     >
-      <div className="lg:col-span-7">
+      <div className="min-w-0 lg:col-span-7">
         {colorView && (
           <Gallery key={colorView.code} images={colorView.images} productName={product.name} />
         )}
       </div>
 
-      <div className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
+      <div className="min-w-0 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
         {breadcrumbs}
         {badge && (
           <Badge tone={badge.tone === "neutral" ? "muted" : badge.tone} className="mt-4">
@@ -329,7 +329,7 @@ export function ProductDetail({
               fullWidth
               disabled={outOfStock || preview}
               onClick={onAdd}
-              className="flex-1"
+              className="min-w-0 flex-1 px-4 sm:px-8"
             >
               {preview
                 ? t("Preview — not for sale yet")

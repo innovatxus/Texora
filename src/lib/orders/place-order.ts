@@ -19,6 +19,8 @@ import { estimateDelivery } from "@/lib/catalog/variant-selection";
 import { ONLINE_LOCATION, type OrderLine } from "@/lib/validation";
 import type { PlaceOrderInput } from "./checkout-schema";
 import { notifyMerchantsOfOrder, sendOrderConfirmation } from "./notifications";
+import { releaseExpiredReservations } from "./payments";
+import { invalidate } from "@/lib/admin/revalidate";
 import { orderAccessToken } from "./token";
 import { localizePath } from "@/i18n/config";
 import { getRequestLocale } from "@/i18n/request";
@@ -56,6 +58,13 @@ export async function placeOrder(
   const idempotencyRef = db.collection("idempotency").doc(input.idempotencyKey);
   const existing = await idempotencyRef.get();
   if (existing.exists) return existing.get("result") as PlacedOrder;
+
+  // Stock held by card payments abandoned over 15 minutes ago goes back on sale
+  // first: the scheduled release only runs daily, and a shop's last unit
+  // shouldn't stay blocked until then.
+  await releaseExpiredReservations().catch((error: unknown) =>
+    logger.warn("checkout.release_reservations_failed", { error: String(error) }),
+  );
 
   const settings = await getStoreSettings();
   const bag = await priceBag({
@@ -298,6 +307,9 @@ export async function placeOrder(
     });
     payment = { kind: "card", checkoutUrl: intent.checkoutUrl };
   }
+
+  // Product pages and listings show the stock this order just took.
+  invalidate("inventory");
 
   const result: PlacedOrder = {
     orderId: orderRef.id,

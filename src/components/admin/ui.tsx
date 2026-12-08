@@ -242,7 +242,7 @@ export function FilterBar({ action, children }: { action: string; children: Reac
       action={action}
       method="get"
       role="search"
-      className="flex flex-wrap items-end gap-3 border border-line bg-surface p-3 text-sm"
+      className="flex flex-wrap items-end gap-3 border border-line bg-surface p-3 text-sm *:max-w-full"
     >
       {children}
       <button
@@ -290,13 +290,13 @@ export const adminControl =
 /** Definition list of label/value pairs. */
 export function DetailList({ items }: { items: ReadonlyArray<[string, ReactNode]> }) {
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">
       {items.map(([label, value]) => (
         <div key={label} className="contents">
           <dt className="text-ink-subtle">
             <Tx>{label}</Tx>
           </dt>
-          <dd>{value}</dd>
+          <dd className="break-words">{value}</dd>
         </div>
       ))}
     </dl>

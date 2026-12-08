@@ -36,7 +36,7 @@ async function Review({ params }: PageProps<"/[lang]/admin/merchants/products/[p
       <AdminPageHeader
         eyebrow={
           <NextLink href="/admin/merchants/products" className="underline">
-            Product reviews
+            {t("Product reviews")}
           </NextLink>
         }
         title={data.name || t("Untitled product")}
@@ -51,7 +51,7 @@ async function Review({ params }: PageProps<"/[lang]/admin/merchants/products/[p
           </span>
         }
       />
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="flex flex-col gap-5 lg:col-span-2">
           <Panel title={t("Photos")}>
             {data.colors.map((color) => (

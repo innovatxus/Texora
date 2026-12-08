@@ -35,7 +35,7 @@ async function Customers({ searchParams }: PageProps<"/[lang]/admin/customers">)
       />
       <FilterBar action="/admin/customers">
         <AdminField label={t("Email or name")}>
-          <input name="q" defaultValue={q} className={`${adminControl} w-64`} />
+          <input name="q" defaultValue={q} className={`${adminControl} w-64 max-w-full`} />
         </AdminField>
       </FilterBar>
       <DataTable

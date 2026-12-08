@@ -53,7 +53,7 @@ export function CsvImportForm() {
           type="file"
           accept=".csv,text/csv"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="text-sm file:me-3 file:h-10 file:border file:border-ink file:bg-transparent file:px-4"
+          className="max-w-full min-w-0 text-sm file:me-3 file:h-10 file:border file:border-ink file:bg-transparent file:px-4"
         />
         <Button size="sm" variant="secondary" loading={pending} onClick={submit}>
           {t("Import")}

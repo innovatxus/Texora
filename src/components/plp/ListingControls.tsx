@@ -46,7 +46,7 @@ export function SortMenu({
       options={options}
       value={sort}
       onChange={(e) => navigate(filters, e.target.value as SortKey)}
-      className="w-48"
+      className="w-40 sm:w-48"
     />
   );
 }

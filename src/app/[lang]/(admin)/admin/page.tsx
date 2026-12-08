@@ -101,7 +101,7 @@ async function Dashboard() {
       </div>
 
       {showSales && (
-        <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <Panel title={t("Revenue per day")}>
             <RevenueChart data={sales.daily} />
           </Panel>

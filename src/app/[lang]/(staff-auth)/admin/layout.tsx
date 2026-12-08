@@ -20,10 +20,13 @@ export default async function StaffAuthLayout({ children }: { children: React.Re
         <div className="container-page flex h-16 items-center justify-between gap-4 lg:h-20">
           <div className="flex items-center gap-3">
             <Logo />
-            <span className="text-label text-ink-soft">{t("Back office")}</span>
+            <span className="hidden text-label text-ink-soft sm:inline">{t("Back office")}</span>
           </div>
-          <div className="flex items-center gap-4">
-            <NextLink href="/" className="text-sm underline underline-offset-4">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <NextLink
+              href="/"
+              className="text-end text-sm leading-snug underline underline-offset-4"
+            >
               {t("Go to the shop")}
             </NextLink>
             <LanguageSwitcher />

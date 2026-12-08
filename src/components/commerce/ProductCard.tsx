@@ -153,7 +153,10 @@ export function ProductCard({
         )}
 
         {badge && (
-          <Badge tone={badge.tone} className="pointer-events-none absolute start-2 top-2">
+          <Badge
+            tone={badge.tone}
+            className="pointer-events-none absolute start-2 top-2 max-w-[calc(100%-3.5rem)] whitespace-normal"
+          >
             {t(badge.label)}
           </Badge>
         )}

@@ -58,7 +58,7 @@ async function Customer({ params }: PageProps<"/[lang]/admin/customers/[uid]">) 
           value3: t.date(user.createdAt),
         })}
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-6">
           <Panel
             title={t("Orders ({length}{value2})", {

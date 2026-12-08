@@ -47,7 +47,7 @@ async function Users({ searchParams }: PageProps<"/[lang]/admin/users">) {
       />
       <FilterBar action="/admin/users">
         <AdminField label={t("Find any account by email or name")}>
-          <input name="q" defaultValue={q} className={`${adminControl} w-72`} />
+          <input name="q" defaultValue={q} className={`${adminControl} w-72 max-w-full`} />
         </AdminField>
       </FilterBar>
 

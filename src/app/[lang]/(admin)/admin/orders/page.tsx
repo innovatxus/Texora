@@ -43,7 +43,7 @@ async function Orders({ searchParams }: PageProps<"/[lang]/admin/orders">) {
       />
       <FilterBar action="/admin/orders">
         <AdminField label={t("Order number or email")}>
-          <input name="q" defaultValue={filters.q} className={`${adminControl} w-64`} />
+          <input name="q" defaultValue={filters.q} className={`${adminControl} w-64 max-w-full`} />
         </AdminField>
         <AdminField label={t("Status")}>
           <select name="status" defaultValue={filters.status ?? ""} className={adminControl}>

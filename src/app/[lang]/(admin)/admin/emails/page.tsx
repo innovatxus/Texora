@@ -49,7 +49,7 @@ async function Outbox({ searchParams }: PageProps<"/[lang]/admin/emails">) {
             type="email"
             defaultValue={to}
             placeholder={t("name@example.com")}
-            className={`${adminControl} w-72`}
+            className={`${adminControl} w-72 max-w-full`}
           />
         </AdminField>
       </FilterBar>

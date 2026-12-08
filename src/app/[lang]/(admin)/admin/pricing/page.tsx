@@ -94,7 +94,7 @@ async function Pricing() {
         />
       </Panel>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Panel title={t("Recently decided")}>
           <DataTable
             caption={t("Recently decided price changes")}

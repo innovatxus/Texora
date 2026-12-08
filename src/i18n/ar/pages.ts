@@ -157,6 +157,10 @@ export const pages: Catalogue = {
   Collection: "مجموعة",
   "Error 500": "خطأ 500",
   "Something went wrong": "حصلت مشكلة",
+  "We couldn't load this page. Please try again in a moment.":
+    "معرفناش نفتح الصفحة دي. جرّب تاني كمان شوية.",
+  "Reference: {code}": "رقم المرجع: {code}",
+  "Go to the dashboard": "روح للوحة التحكم",
 
   // Gift cards
   "We email the card to the recipient on the day you choose, and send you a receipt.":

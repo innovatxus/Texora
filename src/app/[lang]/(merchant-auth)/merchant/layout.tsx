@@ -20,10 +20,13 @@ export default async function MerchantAuthLayout({ children }: { children: React
         <div className="container-page flex h-16 items-center justify-between gap-4 lg:h-20">
           <div className="flex items-center gap-3">
             <Logo />
-            <span className="text-label text-ink-soft">{t("Merchants")}</span>
+            <span className="hidden text-label text-ink-soft sm:inline">{t("Merchants")}</span>
           </div>
-          <div className="flex items-center gap-4">
-            <NextLink href="/merchants" className="text-sm underline underline-offset-4">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <NextLink
+              href="/merchants"
+              className="text-end text-sm leading-snug underline underline-offset-4"
+            >
               {t("About selling on {name}", { name: brand.name })}
             </NextLink>
             <LanguageSwitcher />
