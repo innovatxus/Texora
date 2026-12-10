@@ -342,4 +342,40 @@ export const merchant: Catalogue = {
   "choose a file": "اختار ملف",
   "Take a photo": "صوّر",
   "Crop your image": "قصّ صورتك",
+  // Order progress
+  Preparing: "بيتجهّز",
+  "Ready to ship": "جاهز للشحن",
+  "Confirm you received it": "أكّد إنك استلمت الطلب",
+  "Mark ready to ship": "علّمه جاهز للشحن",
+  "Order progress": "تقدّم الطلب",
+  "Each update is shared with the customer and the Texora team.":
+    "كل تحديث بيوصل للعميل ولفريق تكسورا.",
+  "Delivered. Nothing left to do on this order.": "اتسلّم. مفيش حاجة تانية تتعمل في الطلب ده.",
+  "Ship your items": "اشحن منتجاتك",
+  "Expected delivery": "التوصيل المتوقع",
+  "Expected delivery: {date}": "التوصيل المتوقع: {date}",
+  "Expected delivery {date}": "التوصيل المتوقع {date}",
+  "Change the expected delivery": "غيّر ميعاد التوصيل المتوقع",
+  "Update delivery date": "حدّث ميعاد التوصيل",
+  "Delivery date updated. We let the customer know.": "ميعاد التوصيل اتحدّث. بلّغنا العميل.",
+  "Marked as shipped. We emailed the customer the tracking details.":
+    "اتعلّم إنه اتشحن. بعتنا للعميل بيانات التتبّع.",
+  "Marked as delivered. We let the customer know.": "اتعلّم إنه اتسلّم. بلّغنا العميل.",
+  "Updated to “{stage}”. The customer and the Texora team can see it.":
+    "اتحدّث لـ«{stage}». العميل وفريق تكسورا شايفينه.",
+  Updates: "التحديثات",
+  "Delivery date changed to {date}": "ميعاد التوصيل اتغيّر لـ{date}",
+  "Mark the items shipped before they can be delivered.":
+    "علّم المنتجات إنها اتشحنت الأول قبل ما تتسلّم.",
+  "This order has already moved past that step.": "الطلب ده عدّى الخطوة دي خلاص.",
+  "These items were already delivered.": "المنتجات دي اتسلّمت خلاص.",
+  "Add the carrier and tracking number.": "ضيف شركة الشحن ورقم التتبّع.",
+  "This order was cancelled.": "الطلب ده اتلغى.",
+  "Choose the expected delivery date": "اختار ميعاد التوصيل المتوقع",
+  "The expected delivery can't be in the past": "ميعاد التوصيل المتوقع مينفعش يكون فات",
+  "Choose a date within the next 90 days": "اختار ميعاد خلال الـ٩٠ يوم الجايين",
+  // Back office
+  "Seller progress": "تقدّم التجار",
+  "Placed {date} by {email} (account)": "اتطلب {date} من {email} (حساب)",
+  "Placed {date} by {email} (guest)": "اتطلب {date} من {email} (زائر)",
 };

@@ -6,6 +6,7 @@ import {
   EmailLayout,
   EmailProgress,
   EmailText,
+  type EmailItem,
 } from "./Layout";
 import { et } from "../locale";
 import { rich } from "@/i18n/rich";
@@ -81,6 +82,76 @@ export function MerchantShippedEmail({
           ["Tracking number", trackingNumber],
         ]}
       />
+      <EmailButton href={link}>{et("Track your order")}</EmailButton>
+    </EmailLayout>
+  );
+}
+
+/** What changed for the customer's items, sent by a merchant's update. */
+export type ProgressUpdate = "preparing" | "shipped" | "delivered" | "expected";
+
+const PROGRESS_STAGES = ["Confirmed", "Preparing", "Shipped", "Delivered"] as const;
+const PROGRESS_AT: Record<ProgressUpdate, number> = {
+  preparing: 1,
+  shipped: 2,
+  delivered: 3,
+  expected: 2,
+};
+
+/**
+ * To the customer as a merchant moves their items along: being prepared,
+ * shipped (with tracking), delivered, or a new expected delivery date. It
+ * names the items, never the shop.
+ */
+export function OrderProgressEmail({
+  brandName,
+  orderNumber,
+  update,
+  whole,
+  items,
+  expected,
+  carrier,
+  trackingNumber,
+  link,
+}: {
+  brandName: string;
+  orderNumber: string;
+  update: ProgressUpdate;
+  /** The update covers the whole order, not part of it. */
+  whole: boolean;
+  items: EmailItem[];
+  /** The expected delivery day, already formatted in the email's language. */
+  expected?: string;
+  carrier?: string;
+  trackingNumber?: string;
+  link: string;
+}) {
+  const heading = {
+    preparing: whole ? "Your order is being prepared" : "Part of your order is being prepared",
+    shipped: whole ? "Your order is on its way" : "Part of your order is on its way",
+    delivered: "Part of your order has been delivered",
+    expected: "A new delivery date for your order",
+  }[update];
+  const text = {
+    preparing: "The seller has your order and is getting it ready to ship.",
+    shipped: "These items have shipped. Track them with the details below.",
+    delivered: "These items have arrived. We'll let you know as the rest of your order moves.",
+    expected: "The seller updated when these items should reach you.",
+  }[update];
+  const facts: Array<readonly [string, string]> = [
+    ...(carrier ? [[et("Carrier"), carrier] as const] : []),
+    ...(trackingNumber ? [[et("Tracking number"), trackingNumber] as const] : []),
+    ...(expected && update !== "delivered" ? [[et("Expected delivery"), expected] as const] : []),
+  ];
+  return (
+    <EmailLayout brandName={brandName} preview={`${et(heading)} · ${orderNumber}`}>
+      <EmailHeading eyebrow={et("Order {orderNumber}", { orderNumber })}>
+        {et(heading)}
+      </EmailHeading>
+      <EmailText>{et(text)}</EmailText>
+      <EmailProgress stages={PROGRESS_STAGES} current={PROGRESS_AT[update]} />
+      <EmailFacts rows={facts} />
+      <EmailItems title={et("Items")} items={items} />
       <EmailButton href={link}>{et("Track your order")}</EmailButton>
     </EmailLayout>
   );

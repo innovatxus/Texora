@@ -85,6 +85,40 @@ export type OrderStatus = z.infer<typeof orderStatusSchema>;
 
 const actorSchema = z.object({ uid: idSchema, role: roleSchema });
 
+/**
+ * A merchant's progress on their part of an order, step by step. "Shipped"
+ * and "delivered" also follow from the parcels; the earlier steps are the
+ * merchant's own updates.
+ */
+export const FULFILMENT_STAGES = [
+  "received",
+  "preparing",
+  "ready",
+  "shipped",
+  "delivered",
+] as const;
+export type FulfilmentStage = (typeof FULFILMENT_STAGES)[number];
+
+export const fulfilmentSchema = z.object({
+  stage: z.enum(FULFILMENT_STAGES),
+  /** When the merchant expects the items to arrive (a day, or a window). */
+  expectedFrom: timestampSchema.optional(),
+  expectedTo: timestampSchema.optional(),
+  history: z
+    .array(
+      z.object({
+        stage: z.enum(FULFILMENT_STAGES),
+        at: timestampSchema,
+        by: actorSchema.optional(),
+        /** Set when only the expected delivery changed. */
+        expectedTo: timestampSchema.optional(),
+      }),
+    )
+    .max(50),
+  updatedAt: timestampSchema,
+});
+export type Fulfilment = z.infer<typeof fulfilmentSchema>;
+
 /** An order: snapshotted lines, totals, addresses, payments, shipments and history. */
 export const orderSchema = z.object({
   id: idSchema,
@@ -152,6 +186,8 @@ export const orderSchema = z.object({
     }),
   ),
   notes: z.array(z.object({ text: z.string().max(2000), by: actorSchema, at: timestampSchema })),
+  /** Each merchant's progress on their part, by vendor id. */
+  fulfilment: z.record(idSchema, fulfilmentSchema).optional(),
   /** Set when staff placed the order for a customer (audited). */
   placedOnBehalfBy: actorSchema.optional(),
   idempotencyKey: z.string().min(16).max(128),

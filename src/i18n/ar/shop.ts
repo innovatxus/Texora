@@ -361,4 +361,10 @@ export const shop: Catalogue = {
   "A woman in a fitted ivory tee and high-waisted jeans":
     "ست لابسة تيشيرت عاجي مظبوط وجينز وسط عالي",
   "Free standard delivery on orders over EGP 2,500": "توصيل عادي مجاني للطلبات فوق ٢٬٥٠٠ جنيه",
+  // Seller updates on the order page
+  "Confirmed by the seller": "البائع أكّد الطلب",
+  "Being prepared": "بيتجهّز",
+  "Updates on your items": "تحديثات منتجاتك",
+  "Update from the seller": "تحديث من البائع",
+  "Updated {date}": "اتحدّث {date}",
 };

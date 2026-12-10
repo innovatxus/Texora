@@ -191,7 +191,9 @@ test.describe("marketplace", () => {
       shopper.getByRole("dialog", { name: /^Bag/ }).getByText("Added to your bag"),
     ).toBeVisible();
     await gotoReady(shopper, "/checkout");
-    await shopper.getByRole("textbox", { name: "Email", exact: true }).fill("grace@example.com");
+    // Unique per run, so each viewport reads its own emails.
+    const buyer = `grace-${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}@example.com`;
+    await shopper.getByRole("textbox", { name: "Email", exact: true }).fill(buyer);
     await shopper.getByRole("button", { name: "Continue to shipping" }).click();
     const field = (name: string) => shopper.getByRole("textbox", { name, exact: true });
     await field("First name").fill("Grace");
@@ -222,11 +224,62 @@ test.describe("marketplace", () => {
     await expect(page.getByRole("heading", { level: 1, name: orderNumber ?? "" })).toBeVisible();
     await expect(page.getByText("Grace Hopper")).toBeVisible();
     await page.waitForSelector("html[data-hydrated]", { state: "attached" });
+
+    // ...and moves it along step by step; the customer and the team follow each update.
+    const step = async (button: string, stage: string) => {
+      await page.getByRole("button", { name: button }).click();
+      await expect(page.getByText(`Updated to “${stage}”`, { exact: false })).toBeVisible();
+    };
+    await step("Confirm you received it", "Received");
+    await step("Start preparing", "Preparing");
+    const preparing = await latestEmail(buyer, "merchant_preparing");
+    expect(preparing.subject).toContain(`order ${orderNumber} is being prepared`);
+    await step("Mark ready to ship", "Ready to ship");
+
+    const expected = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
     await page.getByRole("combobox", { name: "Carrier" }).selectOption("UPS");
     await page.getByRole("textbox", { name: "Tracking number" }).fill("1Z999AA10123456784");
+    await page.locator("#ship-expected").fill(expected);
     await page.getByRole("button", { name: "Mark shipped" }).click();
-    await expect(page.getByText(/All your items in this order have shipped/)).toBeVisible();
+    await expect(page.getByText(/Marked as shipped/)).toBeVisible();
     await expect(page.getByText("UPS · 1Z999AA10123456784")).toBeVisible();
+
+    // The customer's email has the tracking and the date; their order page shows the step.
+    const shipped = await latestEmail(buyer, "merchant_shipped");
+    expect(shipped.html).toContain("1Z999AA10123456784");
+    const orderLink = shipped.html.match(/https?:\/\/[^"]*(\/orders\/[^"?]+\?t=[^"]+)/)?.[1];
+    expect(orderLink).toBeTruthy();
+    await gotoReady(shopper, (orderLink ?? "").replace(/&amp;/g, "&"));
+    const updates = shopper.getByRole("region", { name: "Update from the seller" });
+    await expect(updates).toContainText("On its way");
+    await expect(updates).toContainText("Expected delivery");
+    await expect(shopper.getByText(shopName)).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Mark delivered" }).click();
+    await expect(page.getByText("Delivered. Nothing left to do on this order.")).toBeVisible();
+    await latestEmail(buyer, "order_delivered");
+    await shopper.reload();
+    await expect(shopper.getByRole("heading", { level: 1, name: "Delivered" })).toBeVisible();
+
+    // The team sees each step on the order.
+    const orderId = /\/orders\/([^?]+)/.exec(orderLink ?? "")?.[1] ?? "";
+    await gotoReady(staff, `/admin/orders/${orderId}`);
+    const progress = staff
+      .getByRole("region", { name: "Seller progress" })
+      .or(
+        staff
+          .locator("section")
+          .filter({ has: staff.getByRole("heading", { name: "Seller progress" }) }),
+      );
+    for (const stage of [
+      shopName,
+      "Received",
+      "Preparing",
+      "Ready to ship",
+      "Shipped",
+      "Delivered",
+    ])
+      await expect(progress.first()).toContainText(stage);
 
     // Pausing the shop hides it and its products.
     await gotoReady(staff, "/admin/merchants?status=approved");

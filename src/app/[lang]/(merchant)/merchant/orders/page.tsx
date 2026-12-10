@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ButtonLink } from "@/components/primitives";
 import { getMerchantContext } from "@/lib/merchant/context";
 import { listMerchantOrders } from "@/lib/merchant/order-service";
-import { MERCHANT_ORDER_STATUS_LABELS } from "@/lib/merchant/orders";
+import { MERCHANT_STAGE_LABELS } from "@/lib/merchant/orders";
 import { Link as NextLink } from "@/i18n/client";
 import { getT } from "@/i18n/server";
 
@@ -69,7 +69,7 @@ export default async function Page({ searchParams }: PageProps<"/[lang]/merchant
                   <td className="px-3 py-3">{t.date(order.placedAt)}</td>
                   <td className="px-3 py-3 tabular-nums">{order.items}</td>
                   <td className="px-3 py-3 text-end tabular-nums">{t.money(order.total)}</td>
-                  <td className="px-3 py-3">{t(MERCHANT_ORDER_STATUS_LABELS[order.status])}</td>
+                  <td className="px-3 py-3">{t(MERCHANT_STAGE_LABELS[order.stage])}</td>
                 </tr>
               ))}
             </tbody>

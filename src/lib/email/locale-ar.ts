@@ -245,4 +245,25 @@ export const emailAr: Catalogue = {
   "Shop reinstated": "المحل رجع",
   "{shopName} is visible to shoppers again. Thank you for working with us.":
     "{shopName} ظاهر للعملاء تاني. شكراً إنك بتشتغل معانا.",
+  // Seller progress emails
+  Confirmed: "اتأكّد",
+  Preparing: "بيتجهّز",
+  "Expected delivery": "التوصيل المتوقع",
+  "Your order is being prepared": "طلبك بيتجهّز",
+  "Part of your order is being prepared": "جزء من طلبك بيتجهّز",
+  "Part of your order has been delivered": "جزء من طلبك اتسلّم",
+  "A new delivery date for your order": "ميعاد توصيل جديد لطلبك",
+  "The seller has your order and is getting it ready to ship.": "البائع استلم طلبك وبيجهّزه للشحن.",
+  "These items have shipped. Track them with the details below.":
+    "المنتجات دي اتشحنت. تابعها بالبيانات اللي تحت.",
+  "These items have arrived. We'll let you know as the rest of your order moves.":
+    "المنتجات دي وصلت. هنبلّغك لما باقي طلبك يتحرّك.",
+  "The seller updated when these items should reach you.":
+    "البائع حدّث ميعاد وصول المنتجات دي ليك.",
+  "Your {brand} order {number} is being prepared": "طلبك من {brand} رقم {number} بيتجهّز",
+  "Your {brand} order {number} has shipped": "طلبك من {brand} رقم {number} اتشحن",
+  "Part of your {brand} order {number} has been delivered":
+    "جزء من طلبك من {brand} رقم {number} اتسلّم",
+  "A new delivery date for your {brand} order {number}":
+    "ميعاد توصيل جديد لطلبك من {brand} رقم {number}",
 };

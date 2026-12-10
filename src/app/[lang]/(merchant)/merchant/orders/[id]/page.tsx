@@ -2,10 +2,10 @@ import { cityLine } from "@/config/locale";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ShipForm } from "@/components/merchant/orders/ShipForm";
+import { OrderProgress } from "@/components/merchant/orders/OrderProgress";
 import { getMerchantContext } from "@/lib/merchant/context";
 import { getMerchantOrder } from "@/lib/merchant/order-service";
-import { MERCHANT_ORDER_STATUS_LABELS } from "@/lib/merchant/orders";
+import { MERCHANT_STAGE_LABELS } from "@/lib/merchant/orders";
 import { Link as NextLink } from "@/i18n/client";
 import { getT } from "@/i18n/server";
 import { DATE_TIME } from "@/i18n/translate";
@@ -39,7 +39,7 @@ export default async function Page({ params }: PageProps<"/[lang]/merchant/order
         </NextLink>
         <h1 className="font-display text-4xl">{order.number}</h1>
         <p className="text-sm text-ink-soft">
-          {t("Placed")} {t.date(order.placedAt)} · {t(MERCHANT_ORDER_STATUS_LABELS[order.status])} ·{" "}
+          {t("Placed")} {t.date(order.placedAt)} · {t(MERCHANT_STAGE_LABELS[order.stage])} ·{" "}
           {order.deliveryMethod === "express" ? t("Express") : t("Standard")} {t("delivery")}
         </p>
       </div>
@@ -100,26 +100,55 @@ export default async function Page({ params }: PageProps<"/[lang]/merchant/order
             </address>
           </section>
 
-          {order.unshipped.length > 0 && order.status !== "cancelled" && (
-            <section aria-labelledby="ship" className="border border-line bg-surface p-5">
-              <h2 id="ship" className="mb-3 text-label">
-                {t("Ship {rest}", {
-                  rest:
-                    order.unshipped.length === order.lines.length ? t("your items") : t("the rest"),
-                })}
+          {order.stage !== "cancelled" && (
+            <section aria-labelledby="progress" className="border border-line bg-surface p-5">
+              <h2 id="progress" className="mb-1 text-label">
+                {t("Order progress")}
               </h2>
-              <ShipForm orderId={order.id} />
+              <p className="mb-4 text-xs text-ink-soft">
+                {t("Each update is shared with the customer and the Texora team.")}
+              </p>
+              {order.stage === "delivered" ? (
+                <p role="status" className="text-sm text-success">
+                  {t("Delivered. Nothing left to do on this order.")}
+                </p>
+              ) : (
+                <OrderProgress
+                  orderId={order.id}
+                  stage={order.stage}
+                  estimatedTo={order.estimated.to}
+                  {...(order.expectedTo ? { expectedTo: order.expectedTo } : {})}
+                />
+              )}
+              {order.expectedTo && order.stage !== "delivered" && (
+                <p className="mt-4 text-sm">
+                  {t("Expected delivery: {date}", { date: t.date(order.expectedTo) })}
+                </p>
+              )}
             </section>
           )}
-
-          {order.unshipped.length === 0 && order.status !== "cancelled" && (
-            <p role="status" className="border border-line bg-surface p-5 text-sm text-success">
-              {t(
-                "All your items in this order have shipped. We emailed the customer the tracking details.",
-              )}
-            </p>
+          {order.history.length > 0 && (
+            <section
+              aria-labelledby="updates"
+              className="border border-line bg-surface p-5 text-sm"
+            >
+              <h2 id="updates" className="text-label">
+                {t("Updates")}
+              </h2>
+              <ol className="mt-3 flex flex-col gap-2">
+                {[...order.history].reverse().map((h, i) => (
+                  <li key={i} className="flex justify-between gap-3">
+                    <span>
+                      {h.expectedTo
+                        ? t("Delivery date changed to {date}", { date: t.date(h.expectedTo) })
+                        : t(MERCHANT_STAGE_LABELS[h.stage])}
+                    </span>
+                    <span className="shrink-0 text-ink-soft">{t.date(h.at, DATE_TIME)}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
           )}
-
           {order.shipments.length > 0 && (
             <section
               aria-labelledby="parcels"

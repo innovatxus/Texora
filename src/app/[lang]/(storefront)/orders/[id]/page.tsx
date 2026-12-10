@@ -16,8 +16,10 @@ import { listReturnsForOrder } from "@/lib/data/returns";
 import { getAuthorisedOrder } from "@/lib/orders/access";
 import { orderAccessToken } from "@/lib/orders/token";
 import { isTrackable, STATUS_LABELS, trackingTimeline } from "@/lib/orders/tracking";
+import { merchantOrderView, SHOPPER_STAGE_LABELS } from "@/lib/merchant/orders";
 import { INELIGIBLE_MESSAGES, RETURN_STATUS_LABELS, returnEligibility } from "@/lib/returns/policy";
 import { Link as NextLink } from "@/i18n/client";
+import { DATE_TIME } from "@/i18n/translate";
 import { getT } from "@/i18n/server";
 
 /** Order pages are private: never indexed. */
@@ -54,6 +56,17 @@ async function OrderStatus({ params, searchParams }: PageProps<"/[lang]/orders/[
   const eligibility = returnEligibility(order, returns, new Date());
   const signed = `t=${encodeURIComponent(orderAccessToken(order.id))}`;
   const trackable = isTrackable(order.status);
+  // Each seller's progress on their items; the shop's name is never shown to shoppers.
+  const sellers = order.vendorIds
+    .map((vendorId) => merchantOrderView(order, vendorId))
+    .filter((v): v is NonNullable<typeof v> => v !== null)
+    .map((v) => ({
+      key: v.lines[0]?.sku ?? v.id,
+      stage: v.stage,
+      expectedTo: v.expectedTo,
+      updatedAt: v.history.at(-1)?.at,
+      items: v.lines.map((l) => l.name),
+    }));
   const delivered = ["delivered", "partially_refunded", "refunded"].includes(order.status);
 
   return (
@@ -123,6 +136,34 @@ async function OrderStatus({ params, searchParams }: PageProps<"/[lang]/orders/[
                   ))}
                 </ul>
               )}
+            </section>
+          )}
+
+          {trackable && sellers.length > 0 && (
+            <section aria-labelledby="sellers-title">
+              <h2 id="sellers-title" className="text-label">
+                {sellers.length > 1 ? t("Updates on your items") : t("Update from the seller")}
+              </h2>
+              <ul className="mt-5 flex flex-col gap-3">
+                {sellers.map((seller) => (
+                  <li key={seller.key} className="bg-surface p-4 text-sm">
+                    <p className="font-medium">{t(SHOPPER_STAGE_LABELS[seller.stage])}</p>
+                    {seller.expectedTo && seller.stage !== "delivered" && (
+                      <p className="mt-1">
+                        {t("Expected delivery {date}", {
+                          date: t.date(seller.expectedTo, longDate),
+                        })}
+                      </p>
+                    )}
+                    <p className="mt-1 text-ink-soft">{seller.items.join(", ")}</p>
+                    {seller.updatedAt && (
+                      <p className="mt-1 text-xs text-ink-subtle">
+                        {t("Updated {date}", { date: t.date(seller.updatedAt, DATE_TIME) })}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 

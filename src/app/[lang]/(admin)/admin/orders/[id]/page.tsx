@@ -26,6 +26,7 @@ import { getOrder } from "@/lib/data/orders";
 import { listReturnsForOrder } from "@/lib/data/returns";
 import { refundableAmount, refundedTotal } from "@/lib/orders/refund-policy";
 import { STATUS_LABELS } from "@/lib/orders/tracking";
+import { MERCHANT_STAGE_LABELS, merchantOrderView } from "@/lib/merchant/orders";
 import { Link as NextLink } from "@/i18n/client";
 import { getT } from "@/i18n/server";
 import { DATE_TIME } from "@/i18n/translate";
@@ -55,6 +56,11 @@ async function OrderDetail({ params }: PageProps<"/[lang]/admin/orders/[id]">) {
     getStoreSettings(),
   ]);
   if (!order) notFound();
+  // Each merchant's own progress on their items in this order.
+  const sellers = order.vendorIds.flatMap((vendorId) => {
+    const view = merchantOrderView(order, vendorId);
+    return view ? [{ vendorId, view, shopName: view.lines[0]?.shopName ?? vendorId }] : [];
+  });
 
   const refundable = refundableAmount(order);
   const unlimited = can("orders.refund_unlimited");
@@ -67,15 +73,22 @@ async function OrderDetail({ params }: PageProps<"/[lang]/admin/orders/[id]">) {
       <AdminPageHeader
         eyebrow={
           <NextLink href="/admin/orders" className="underline">
-            Orders
+            {t("Orders")}
           </NextLink>
         }
         title={order.number}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <OrderStatusPill status={order.status} /> Placed {t.date(order.placedAt, DATE_TIME)} by{" "}
-            {order.email}
-            {order.userId ? " (account)" : " (guest)"}
+            <OrderStatusPill status={order.status} />{" "}
+            {t(
+              order.userId
+                ? "Placed {date} by {email} (account)"
+                : "Placed {date} by {email} (guest)",
+              {
+                date: t.date(order.placedAt, DATE_TIME),
+                email: order.email,
+              },
+            )}
           </span>
         }
         actions={
@@ -152,6 +165,42 @@ async function OrderDetail({ params }: PageProps<"/[lang]/admin/orders/[id]">) {
               ]}
             />
           </Panel>
+
+          {sellers.length > 0 && (
+            <Panel title={t("Seller progress")}>
+              <ul className="flex flex-col divide-y divide-line text-sm">
+                {sellers.map((seller) => (
+                  <li
+                    key={seller.vendorId}
+                    className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="font-medium">{seller.shopName}</span>
+                      <span>{t(MERCHANT_STAGE_LABELS[seller.view.stage])}</span>
+                    </div>
+                    <p className="text-ink-soft">
+                      {seller.view.lines.map((l) => l.name).join(", ")}
+                      {seller.view.expectedTo && seller.view.stage !== "delivered"
+                        ? ` · ${t("Expected delivery {date}", { date: t.date(seller.view.expectedTo) })}`
+                        : ""}
+                    </p>
+                    {seller.view.history.length > 0 && (
+                      <ol className="flex flex-col gap-1 text-xs text-ink-soft">
+                        {seller.view.history.map((h, i) => (
+                          <li key={i}>
+                            {t.date(h.at, DATE_TIME)} ·{" "}
+                            {h.expectedTo
+                              ? t("Delivery date changed to {date}", { date: t.date(h.expectedTo) })
+                              : t(MERCHANT_STAGE_LABELS[h.stage])}
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
 
           <Panel title={t("Shipments")}>
             <DataTable
