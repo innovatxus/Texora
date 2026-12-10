@@ -1,5 +1,6 @@
 import type { Catalogue } from "../translate";
 import { admin } from "./admin";
+import { analytics } from "./analytics";
 import { components } from "./components";
 import { data } from "./data";
 import { editor } from "./editor";
@@ -15,6 +16,8 @@ import { shop } from "./shop";
  * its own file; catalogue.test.ts checks every `t("…")` in the shop has an entry.
  */
 export const ar: Catalogue = {
+  // First, so an existing wording elsewhere wins for shared words.
+  ...analytics,
   ...data,
   ...help,
   ...messages,

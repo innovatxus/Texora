@@ -12,7 +12,7 @@ import {
 } from "./registry";
 
 /** The registry as last published on the cookie policy. */
-const POLICY = { updated: "2026-12-07", fingerprint: "f73693ac1356eb6e" };
+const POLICY = { updated: "2026-12-10", fingerprint: "d1494e91a6d50fe5" };
 
 describe("storage registry", () => {
   it("prefixes every key with tx_ (except the hosting session cookie)", () => {

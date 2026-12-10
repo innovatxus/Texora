@@ -1,73 +1,82 @@
 "use client";
 
-import { LOCALE } from "@/config/locale";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { useT } from "@/i18n/client";
-
-const shortDate = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString(LOCALE, {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
+import { intlLocale } from "@/i18n/config";
+import { useLocale, useT } from "@/i18n/client";
 
 /**
- * Daily revenue bars. The chart is decorative for assistive technology;
- * the same numbers are in a visually hidden table right after it.
+ * Sales per day as bars, in the visitor's language and direction. The chart
+ * is hidden from assistive technology; the same numbers follow in a visually
+ * hidden table.
  */
-export function RevenueChart({
+export function SalesChart({
   data,
+  caption,
 }: {
   data: ReadonlyArray<{ date: string; revenue: number; orders: number }>;
+  caption: string;
 }) {
   const t = useT();
+  const locale = useLocale();
+  const rtl = locale === "ar";
+  const day = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString(intlLocale(locale), {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    });
+  const compact = new Intl.NumberFormat(intlLocale(locale), {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
   return (
     <figure>
       <div aria-hidden className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
-            data={[...data]}
+            data={rtl ? [...data].reverse() : [...data]}
             margin={{ top: 8, right: 8, bottom: 0, left: 8 }}
             accessibilityLayer={false}
           >
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
             <XAxis
               dataKey="date"
-              tickFormatter={shortDate}
+              tickFormatter={day}
               tick={{ fontSize: 11, fill: "var(--color-ink-subtle)" }}
               interval="preserveStartEnd"
               tickLine={false}
               axisLine={{ stroke: "var(--color-line)" }}
             />
             <YAxis
-              tickFormatter={(v: number) => `EGP ${Math.round(v / 100).toLocaleString(LOCALE)}`}
+              orientation={rtl ? "right" : "left"}
+              tickFormatter={(v: number) => compact.format(Math.round(v / 100))}
               tick={{ fontSize: 11, fill: "var(--color-ink-subtle)" }}
               tickLine={false}
               axisLine={false}
-              width={64}
+              width={48}
             />
             <Tooltip
               cursor={{ fill: "var(--color-surface-muted)" }}
-              formatter={(value) => [t.money(Number(value)), "Revenue"]}
-              labelFormatter={(label) => shortDate(String(label))}
+              formatter={(value) => [t.money(Number(value)), t("Sales")]}
+              labelFormatter={(label) => day(String(label))}
             />
             <Bar dataKey="revenue" fill="var(--color-ink)" maxBarSize={24} />
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <figcaption className="sr-only">{t("Revenue per day")}</figcaption>
+      <figcaption className="sr-only">{caption}</figcaption>
       <table className="sr-only">
         <thead>
           <tr>
             <th scope="col">{t("Date")}</th>
-            <th scope="col">{t("Revenue")}</th>
+            <th scope="col">{t("Sales")}</th>
             <th scope="col">{t("Orders")}</th>
           </tr>
         </thead>
         <tbody>
           {data.map((d) => (
             <tr key={d.date}>
-              <th scope="row">{shortDate(d.date)}</th>
+              <th scope="row">{day(d.date)}</th>
               <td>{t.money(d.revenue)}</td>
               <td>{d.orders}</td>
             </tr>

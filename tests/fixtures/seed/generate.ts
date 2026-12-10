@@ -583,10 +583,16 @@ export function generateSeed(options: { seed?: number; now?: Date } = {}): SeedD
   const live = products.filter((p) => p.status === "live");
   const collections = buildCollections(live);
 
+  const merchants = generateMerchantSeed(
+    now,
+    products.map((p) => p.slug),
+    SEED_PASSWORD,
+  );
+
   // ----------------------------------------------------------- orders
   // Sample order history for order lookup, tracking and returns demos.
   const demoOrderEmail = "guest@texora.test";
-  const productById = new Map(products.map((p) => [p.id, p]));
+  const productById = new Map([...products, ...merchants.products].map((p) => [p.id, p]));
   const orderable = variants.filter((v) => {
     const p = productById.get(v.productId);
     return p?.status === "live" && !p.badges.includes("final_sale");
@@ -611,6 +617,8 @@ export function generateSeed(options: { seed?: number; now?: Date } = {}): SeedD
       discount: 0,
       lineTotal: v.price * quantity,
       finalSale: p.badges.includes("final_sale"),
+      ...(p.vendorId ? { vendorId: p.vendorId } : {}),
+      ...(p.shop ? { shopId: p.shop.id, shopName: p.shop.name } : {}),
     };
   };
   const orderVariant = (i: number) => orderable[(i * 37) % orderable.length] as Variant;
@@ -634,11 +642,13 @@ export function generateSeed(options: { seed?: number; now?: Date } = {}): SeedD
     placedDaysAgo: number;
     shippedDaysAgo?: number;
     deliveredDaysAgo?: number;
+    region?: string;
   }): Order => {
     orderNumber += 1;
     const subtotal = spec.lines.reduce((sum, l) => sum + l.lineTotal, 0);
     const shipping = subtotal >= cents(2_500) ? 0 : cents(60);
-    const tax = Math.round((subtotal + shipping) * taxRateFor(demoAddress.region));
+    const address = spec.region ? { ...demoAddress, region: spec.region } : demoAddress;
+    const tax = Math.round((subtotal + shipping) * taxRateFor(address.region));
     const total = subtotal + shipping + tax;
     const placedAt = ago(spec.placedDaysAgo);
     const shipped = spec.shippedDaysAgo !== undefined;
@@ -652,7 +662,7 @@ export function generateSeed(options: { seed?: number; now?: Date } = {}): SeedD
     const number = `TX-${orderNumber}`;
     return orderSchema.parse({
       id: spec.id,
-      vendorIds: [],
+      vendorIds: [...new Set(spec.lines.flatMap((l) => (l.vendorId ? [l.vendorId] : [])))],
       number,
       userId: spec.userId,
       email: spec.email,
@@ -660,8 +670,8 @@ export function generateSeed(options: { seed?: number; now?: Date } = {}): SeedD
       currency: CURRENCY,
       lines: spec.lines,
       totals: { subtotal, discount: 0, shipping, tax, giftCard: 0, rewards: 0, total },
-      shippingAddress: demoAddress,
-      billingAddress: demoAddress,
+      shippingAddress: address,
+      billingAddress: address,
       delivery: {
         method: "standard",
         cost: shipping,
@@ -764,6 +774,34 @@ export function generateSeed(options: { seed?: number; now?: Date } = {}): SeedD
       createdAt: ago(2),
     }),
   ];
+  // Merchant sales: delivered orders from each approved shop over the last few
+  // weeks, so shop analytics and the anonymised market have numbers to show.
+  const liveByVendor = new Map<string, Variant[]>();
+  for (const v of merchants.variants) {
+    if (productById.get(v.productId)?.status !== "live" || !v.vendorId) continue;
+    liveByVendor.set(v.vendorId, [...(liveByVendor.get(v.vendorId) ?? []), v]);
+  }
+  const regions = ["C", "GZ", "ALX", "C", "GZ"];
+  for (const [vi, [vendorId, list]] of [...liveByVendor]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .entries()) {
+    for (let k = 0; k < 4; k += 1) {
+      const placed = 3 + k * 5 + vi;
+      orders.push(
+        makeOrder({
+          id: `seed-market-${vendorId}-${k}`,
+          email: "market-buyer@texora.test",
+          userId: null,
+          lines: [orderLine(list[(k * 7 + vi) % list.length] as Variant, 1 + (k % 2))],
+          status: "delivered",
+          placedDaysAgo: placed,
+          shippedDaysAgo: placed - 1,
+          deliveredDaysAgo: placed - 2,
+          region: regions[(k + vi) % regions.length],
+        }),
+      );
+    }
+  }
   const orderCounter = orderNumber;
 
   // --------------------------------------------------------- settings
@@ -775,11 +813,6 @@ export function generateSeed(options: { seed?: number; now?: Date } = {}): SeedD
   };
 
   const pages = buildPages(products, now);
-  const merchants = generateMerchantSeed(
-    now,
-    products.map((p) => p.slug),
-    SEED_PASSWORD,
-  );
 
   return {
     pages,

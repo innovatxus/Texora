@@ -248,6 +248,16 @@ export const STORAGE = {
     maxBytes: 100,
     legacy: { name: "texora-merchant-promo-seen", format: "raw" },
   },
+  installTipSeen: {
+    kind: "local",
+    name: "tx_install_tip_seen",
+    category: "necessary",
+    purpose:
+      "Remembers that you closed the tip to add Texora to your home screen, so it stays away for 30 days.",
+    provider: "Texora",
+    maxAgeSeconds: 30 * DAY,
+    maxBytes: 100,
+  },
   gridDesktop: {
     kind: "local",
     name: "tx_grid_desktop",
@@ -378,7 +388,7 @@ export const THIRD_PARTY_COOKIES: readonly ThirdPartyCookieEntry[] = [
  * When the registry (and so the cookie policy) last changed, shown on the
  * policy. A test fails if an entry changes without this date moving on.
  */
-export const REGISTRY_UPDATED = "2026-12-07";
+export const REGISTRY_UPDATED = "2026-12-10";
 
 /** Every first-party entry, for the cookie policy and the preferences centre. */
 export const REGISTRY: readonly RegistryEntry[] = [

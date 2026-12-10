@@ -418,6 +418,8 @@ export const data: Catalogue = {
     "بتخلي شريط الإعلانات مقفول بعد ما تقفله، لحد ما تقفل التاب.",
   "Signed-in shoppers: a copy of the fit and sizes saved to your account, so product pages pre-select them. Cleared when you sign out.":
     "للمسجّلين: نسخة من القصّة والمقاسات المحفوظة في حسابك، عشان صفحات المنتجات تختارها لوحدها. بتتمسح لما تخرج.",
+  "Remembers that you closed the tip to add Texora to your home screen, so it stays away for 30 days.":
+    "بتفتكر إنك قفلت نصيحة إضافة تكسورا للشاشة الرئيسية، عشان متظهرش تاني لمدة ٣٠ يوم.",
   "Shows the merchant offer once per visit, not on every page.":
     "بتعرض عرض التجار مرة في الزيارة، مش في كل صفحة.",
   "Remembers how many products show per row on larger screens.":

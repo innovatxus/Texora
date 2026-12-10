@@ -41,6 +41,8 @@ export const merchantPromoSeenItem = storedItem("merchantPromoSeen", timestamp);
 
 export const signupSeenItem = storedItem("signupSeen", timestamp);
 
+export const installTipSeenItem = storedItem("installTipSeen", timestamp);
+
 export const GRID_DESKTOP_OPTIONS = ["2", "3", "4"] as const;
 export const GRID_MOBILE_OPTIONS = ["1", "2"] as const;
 export const gridDesktopItem = storedItem("gridDesktop", {

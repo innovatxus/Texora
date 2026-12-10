@@ -16,7 +16,10 @@ export interface AdminNavGroup {
 export const ADMIN_NAV: readonly AdminNavGroup[] = [
   {
     title: "Overview",
-    items: [{ href: "/admin", label: "Dashboard", permission: "admin.access" }],
+    items: [
+      { href: "/admin", label: "Dashboard", permission: "admin.access" },
+      { href: "/admin/reports", label: "Analytics", permission: "reports.read" },
+    ],
   },
   {
     title: "Sales",

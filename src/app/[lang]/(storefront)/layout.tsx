@@ -3,6 +3,7 @@ import { AccountSyncGate } from "@/components/account/AccountSyncGate";
 import { BagDrawer } from "@/components/bag/BagDrawer";
 import { ConsentBanner } from "@/components/marketing/ConsentBanner";
 import { EarlyRegistrationOffer } from "@/components/merchant/EarlyRegistrationOffer";
+import { InstallOfferCatcher, InstallPrompt } from "@/components/marketing/InstallPrompt";
 import { SignupModal } from "@/components/marketing/SignupModal";
 import { AnnouncementBar } from "@/components/navigation/AnnouncementBar";
 import { Footer } from "@/components/navigation/Footer";
@@ -39,6 +40,11 @@ export default function StorefrontLayout({ children }: LayoutProps<"/[lang]">) {
       </Suspense>
       <Suspense fallback={null}>
         <SignupModal />
+      </Suspense>
+      {/* In the HTML itself, so the browser's install offer is caught however early it comes. */}
+      <InstallOfferCatcher />
+      <Suspense fallback={null}>
+        <InstallPrompt />
       </Suspense>
       {/* Request-time (session): its own boundary, so pages still prerender. */}
       <Suspense fallback={null}>

@@ -28,6 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: t(brand.description),
     applicationName: brand.name,
+    // Added to an iPhone's home screen, it opens full screen under this name.
+    appleWebApp: { capable: true, title: brand.name, statusBarStyle: "default" },
     // The share image is app/opengraph-image.jpg and app/twitter-image.jpg (the home hero),
     // used everywhere a page doesn't set its own (products and shops show theirs).
     openGraph: {

@@ -136,7 +136,7 @@ export function DataTable<T>({
                 scope="col"
                 className={cn(
                   "px-3 py-2 font-medium whitespace-nowrap",
-                  c.align === "right" && "text-end",
+                  c.align === "right" ? "text-end" : "text-start",
                 )}
               >
                 <Tx>{c.header}</Tx>

@@ -178,6 +178,12 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Browsers centre table headers; line them up with their column instead
+     (left in English, right in Arabic). A table can still say text-end. */
+  th {
+    text-align: start;
+  }
+
   /* Arabic letters join: letter-spacing breaks them, and Arabic has no capitals. */
   html[lang^="ar"] * {
     letter-spacing: normal !important;

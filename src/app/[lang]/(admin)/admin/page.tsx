@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AdminLoading } from "@/components/admin/AdminLoading";
-import { RevenueChart } from "@/components/admin/RevenueChart";
+import { SalesChart } from "@/components/analytics/SalesChart";
 import { AdminPageHeader, DataTable, Panel, StatCard } from "@/components/admin/ui";
 import { getQueueCounts, listLowStock, listRecentOrders } from "@/lib/admin/dashboard";
 import { summariseSales } from "@/lib/admin/metrics";
@@ -103,7 +103,7 @@ async function Dashboard() {
       {showSales && (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <Panel title={t("Revenue per day")}>
-            <RevenueChart data={sales.daily} />
+            <SalesChart data={sales.daily} caption={t("Revenue per day")} />
           </Panel>
           <Panel title={t("Top products")}>
             <DataTable

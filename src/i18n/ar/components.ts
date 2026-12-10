@@ -341,4 +341,12 @@ export const components: Catalogue = {
   "Other amount": "مبلغ تاني",
   "Amount in EGP": "المبلغ بالجنيه",
   "From EGP 250 to EGP 25,000": "من ٢٥٠ لـ ٢٥٬٠٠٠ جنيه",
+  // Add to home screen tip
+  "Get the Texora app": "نزّل تطبيق تكسورا",
+  "Add Texora to your home screen to shop in one tap, full screen.":
+    "ضيف تكسورا على الشاشة الرئيسية وتسوّق بلمسة واحدة، على الشاشة كلها.",
+  "Add to home screen": "ضيف للشاشة الرئيسية",
+  "1. Tap Share": "١. دوس على مشاركة",
+  "in your browser's bar.": "في شريط المتصفح.",
+  "2. Choose Add to Home Screen.": "٢. اختار «إضافة إلى الشاشة الرئيسية».",
 };

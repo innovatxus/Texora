@@ -186,6 +186,16 @@ export function CheckIcon(props: IconProps) {
 }
 
 /** Every icon by name, for the styleguide. */
+/** A box with an arrow out of it: the phone's Share button (iPhone's look). */
+export function ShareIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3.75v11M8.25 7.5 12 3.75l3.75 3.75" />
+      <path d="M8.75 10.25h-3v10h12.5v-10h-3" />
+    </Icon>
+  );
+}
+
 export const iconCatalog = {
   search: SearchIcon,
   bag: BagIcon,
@@ -199,6 +209,7 @@ export const iconCatalog = {
   "chevron-left": ChevronLeftIcon,
   "chevron-right": ChevronRightIcon,
   plus: PlusIcon,
+  share: ShareIcon,
   minus: MinusIcon,
   filter: FilterIcon,
   zoom: ZoomIcon,

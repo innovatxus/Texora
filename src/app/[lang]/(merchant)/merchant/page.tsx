@@ -3,6 +3,7 @@ import { CheckIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/primitives";
 import { MERCHANT_LIMITS } from "@/config/merchant";
 import { listAuditLogs } from "@/lib/data/admin-records";
+import { getShopAnalytics } from "@/lib/analytics/service";
 import { getMerchantContext } from "@/lib/merchant/context";
 import { setupChecklist } from "@/lib/merchant/onboarding";
 import { listLocations } from "@/lib/merchant/repositories/locations";
@@ -120,8 +121,11 @@ async function StatusCard({ shop, stepsDone }: { shop: Shop | null; stepsDone: n
 /** Merchant home (journey §7): status and next action, checklist, counts, recent activity. */
 export default async function Page() {
   const t = await getT();
-  const { merchant, shop } = await getMerchantContext();
-  const locations = shop ? await listLocations(shop.id) : [];
+  const { merchant, shop, session } = await getMerchantContext();
+  const [locations, sales] = await Promise.all([
+    shop ? listLocations(shop.id) : Promise.resolve([]),
+    shop?.status === "approved" ? getShopAnalytics(session.vendorId, 30) : Promise.resolve(null),
+  ]);
   const counters = shop?.counters;
   const productCount = counters
     ? counters.live + counters.draft + counters.inReview + counters.changesRequested
@@ -140,6 +144,34 @@ export default async function Page() {
         shop={shop}
         stepsDone={shop?.completedSteps.filter((s) => s !== "review").length ?? 0}
       />
+
+      {sales && (
+        <section aria-labelledby="sales-title" className="border border-line bg-surface p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="sales-title" className="text-label">
+              {t("Sales, last 30 days")}
+            </h2>
+            <NextLink href="/merchant/analytics" className="text-sm underline underline-offset-4">
+              {t("See analytics")}
+            </NextLink>
+          </div>
+          <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {(
+              [
+                ["Net sales", t.money(sales.totals.net)],
+                ["Orders", t.number(sales.totals.orders)],
+                ["Items sold", t.number(sales.totals.units)],
+                ["Your earnings", t.money(sales.payout)],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label} className="min-w-0">
+                <dt className="text-sm text-ink-soft">{t(label)}</dt>
+                <dd className="font-display text-2xl tabular-nums sm:text-3xl">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="checklist-title" className="border border-line bg-surface p-6">
