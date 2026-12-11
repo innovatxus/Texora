@@ -1,4 +1,5 @@
 import Image, { type ImageProps } from "next/image";
+import { skipOptimizer } from "@/lib/media/optimizer";
 import { cn } from "@/lib/utils/cn";
 
 export interface ProductImageProps extends Omit<ImageProps, "alt"> {
@@ -7,15 +8,15 @@ export interface ProductImageProps extends Omit<ImageProps, "alt"> {
 
 /**
  * Product and editorial imagery. Sharp corners, muted placeholder colour while
- * loading. SVG placeholders skip the optimiser (they are already vector).
+ * loading. Merchant photos (already processed on upload) and SVG placeholders
+ * skip the optimiser.
  */
 export function ProductImage({ src, alt, className, ...props }: ProductImageProps) {
-  const isSvg = typeof src === "string" && src.endsWith(".svg");
   return (
     <Image
       src={src}
       alt={alt}
-      unoptimized={isSvg}
+      unoptimized={skipOptimizer(src)}
       className={cn("rounded-none bg-surface-muted object-cover", className)}
       {...props}
     />

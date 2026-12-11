@@ -5,8 +5,7 @@ import type { Translator } from "@/i18n/translate";
 import { getDepartmentCategories, getListingIndex } from "@/lib/catalog/queries";
 import { DEPARTMENTS } from "@/lib/validation/common";
 import { RETURN_REASONS } from "@/lib/returns/policy";
-
-const DEPARTMENT_NAMES: Record<string, string> = { women: "Women", men: "Men" };
+import { departmentLabel } from "@/config/departments";
 
 /** Names for what analytics groups by, in the reader's language. */
 export async function analyticsLabels(locale: Locale, t: Translator) {
@@ -17,9 +16,9 @@ export async function analyticsLabels(locale: Locale, t: Translator) {
   const categories = new Map<string, string>();
   for (const [i, dept] of DEPARTMENTS.entries()) {
     const list = departments[i] ?? [];
-    categories.set(dept, t(DEPARTMENT_NAMES[dept] ?? dept));
+    categories.set(dept, t(departmentLabel(dept)));
     for (const c of list)
-      categories.set(c.path.join("/"), `${t(DEPARTMENT_NAMES[dept] ?? dept)} › ${c.name}`);
+      categories.set(c.path.join("/"), `${t(departmentLabel(dept))} › ${c.name}`);
   }
   const products = new Map(listing.map((p) => [p.id, p.name]));
   const reasons = new Map<string, string>(RETURN_REASONS.map((r) => [r.value, r.label]));

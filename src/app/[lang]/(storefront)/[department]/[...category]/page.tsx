@@ -12,11 +12,10 @@ import {
 import { getCategory, getDepartmentCategories } from "@/lib/catalog/queries";
 import { DEPARTMENTS } from "@/lib/validation";
 import { brand } from "@/config/brand";
+import { departmentLabel as labelOf, departmentPossessive } from "@/config/departments";
 import { getT, languageAlternates, getLocale } from "@/i18n/server";
 
-const DEPARTMENT_LABELS: Record<string, string> = { women: "Women", men: "Men" };
-
-/** Prerenders every live category path in both departments. */
+/** Prerenders every live category path in every department. */
 export async function generateStaticParams() {
   const lists = await Promise.all(DEPARTMENTS.map((d) => getDepartmentCategories(d)));
   return lists
@@ -54,7 +53,8 @@ async function CategoryContent({
   const { path, category } = await load(params);
   if (!category) notFound();
   const basePath = `/${path.join("/")}`;
-  const departmentLabel = t(DEPARTMENT_LABELS[category.department]) ?? category.department;
+  const departmentLabel = t(labelOf(category.department));
+  const possessive = departmentPossessive(category.department);
 
   return (
     <>
@@ -79,10 +79,12 @@ async function CategoryContent({
           ]}
         />
         <h1 className="mt-4 mb-8 font-display text-5xl">
-          <span className="sr-only">
-            {departmentLabel}
-            {t("'s")}{" "}
-          </span>
+          {possessive && (
+            <span className="sr-only">
+              {departmentLabel}
+              {t("'s")}{" "}
+            </span>
+          )}
           {t(category.name)}
         </h1>
         <Suspense fallback={<ListingSkeleton />}>

@@ -8,6 +8,7 @@
 import { formatComposition, productConfigFor } from "@/config/product-attributes";
 import { categoryKeysFor, type Product, type Variant } from "@/lib/validation/catalog";
 import { ONLINE_LOCATION } from "@/lib/validation/catalog";
+import { departmentSchema } from "@/lib/validation/common";
 import { merchantStockKey, type ProductDraftData, type Shop } from "@/lib/validation/merchant";
 import { suggestProductSlug, suggestSeoDescription, suggestSeoTitle } from "../editor";
 import { storefrontTranslation } from "../translation-source";
@@ -71,7 +72,7 @@ export function toStorefrontDocs(input: {
     description: [smoothProse(data.description.trim()), highlightsAsProse(data.highlights)]
       .filter(Boolean)
       .join("\n\n"),
-    department: (categoryPath[0] === "men" ? "men" : "women") as Product["department"],
+    department: departmentSchema.catch("women").parse(categoryPath[0]),
     categoryPath,
     categoryKeys: categoryKeysFor(categoryPath),
     attributes,

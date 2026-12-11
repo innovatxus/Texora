@@ -84,81 +84,86 @@ export function AttributesSection({ data, update, errors }: SectionProps) {
         )}
       </div>
 
-      <fieldset id="field-composition" tabIndex={-1} className="flex flex-col gap-3">
-        <legend className="mb-2 text-sm font-medium">{t("Composition")}</legend>
-        {data.composition.map((row, i) => (
-          <div key={i} className="flex flex-wrap items-end gap-3">
-            <Select
-              label={t("Material {value1}", { value1: i + 1 })}
-              placeholder={t("Choose a material")}
-              options={MATERIALS.map((m) => ({ value: m, label: titleCase(m) }))}
-              value={row.material}
-              onChange={(e) =>
-                update((c) => ({
-                  composition: c.composition.map((r, j) =>
-                    j === i ? { ...r, material: e.target.value } : r,
-                  ),
-                }))
-              }
-              className="min-w-48 flex-1"
-            />
-            <label className="flex flex-col gap-2 text-sm font-medium">
-              {t("Percent")}
-              <input
-                type="number"
-                min={1}
-                max={100}
-                inputMode="numeric"
-                value={row.percent || ""}
+      {!config.beauty && (
+        <fieldset id="field-composition" tabIndex={-1} className="flex flex-col gap-3">
+          <legend className="mb-2 text-sm font-medium">{t("Composition")}</legend>
+          {data.composition.map((row, i) => (
+            <div key={i} className="flex flex-wrap items-end gap-3">
+              <Select
+                label={t("Material {value1}", { value1: i + 1 })}
+                placeholder={t("Choose a material")}
+                options={MATERIALS.map((m) => ({ value: m, label: titleCase(m) }))}
+                value={row.material}
                 onChange={(e) =>
                   update((c) => ({
                     composition: c.composition.map((r, j) =>
-                      j === i
-                        ? { ...r, percent: Math.max(0, Math.min(100, Number(e.target.value) || 0)) }
-                        : r,
+                      j === i ? { ...r, material: e.target.value } : r,
                     ),
                   }))
                 }
-                className="h-12 w-24 border border-ink-subtle bg-surface px-3"
+                className="min-w-48 flex-1"
               />
-            </label>
+              <label className="flex flex-col gap-2 text-sm font-medium">
+                {t("Percent")}
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  inputMode="numeric"
+                  value={row.percent || ""}
+                  onChange={(e) =>
+                    update((c) => ({
+                      composition: c.composition.map((r, j) =>
+                        j === i
+                          ? {
+                              ...r,
+                              percent: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
+                            }
+                          : r,
+                      ),
+                    }))
+                  }
+                  className="h-12 w-24 border border-ink-subtle bg-surface px-3"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  update((c) => ({ composition: c.composition.filter((_, j) => j !== i) }))
+                }
+                className="min-h-11 text-sm underline underline-offset-4"
+              >
+                {t("Remove")}
+                <span className="sr-only"> {t("material {i}", { i: i + 1 })}</span>
+              </button>
+            </div>
+          ))}
+          <p
+            aria-live="polite"
+            className={total === 100 ? "text-sm text-success" : "text-sm text-ink-soft"}
+          >
+            {data.composition.length === 0
+              ? t("Add each material and its percentage.")
+              : total === 100
+                ? t("Total 100%")
+                : t("Total {total}% — composition must add up to 100%", { total: total })}
+          </p>
+          {errors["field-composition"] && (
+            <p className="text-sm text-sale">{errors["field-composition"]}</p>
+          )}
+          {data.composition.length < 8 && (
             <button
               type="button"
               onClick={() =>
-                update((c) => ({ composition: c.composition.filter((_, j) => j !== i) }))
+                update((c) => ({ composition: [...c.composition, { material: "", percent: 0 }] }))
               }
-              className="min-h-11 text-sm underline underline-offset-4"
+              className="min-h-11 self-start text-sm underline underline-offset-4"
             >
-              {t("Remove")}
-              <span className="sr-only"> {t("material {i}", { i: i + 1 })}</span>
+              {t("Add a material")}
             </button>
-          </div>
-        ))}
-        <p
-          aria-live="polite"
-          className={total === 100 ? "text-sm text-success" : "text-sm text-ink-soft"}
-        >
-          {data.composition.length === 0
-            ? t("Add each material and its percentage.")
-            : total === 100
-              ? t("Total 100%")
-              : t("Total {total}% — composition must add up to 100%", { total: total })}
-        </p>
-        {errors["field-composition"] && (
-          <p className="text-sm text-sale">{errors["field-composition"]}</p>
-        )}
-        {data.composition.length < 8 && (
-          <button
-            type="button"
-            onClick={() =>
-              update((c) => ({ composition: [...c.composition, { material: "", percent: 0 }] }))
-            }
-            className="min-h-11 self-start text-sm underline underline-offset-4"
-          >
-            {t("Add a material")}
-          </button>
-        )}
-      </fieldset>
+          )}
+        </fieldset>
+      )}
     </div>
   );
 }

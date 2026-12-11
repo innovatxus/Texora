@@ -12,6 +12,7 @@
  * - Search keywords are always the AI's.
  */
 import { productConfigFor } from "@/config/product-attributes";
+import { departmentLabel } from "@/config/departments";
 import { formatComposition } from "@/config/product-attributes";
 import type { ProductAnalysis } from "@/lib/ai/product-analysis";
 import type { ProductDraftData } from "@/lib/validation/merchant";
@@ -91,7 +92,7 @@ export function planAiFill(
       id: "category",
       label: Object.keys(analysis.attributes).length ? "Category and attributes" : "Category",
       current: chosen ? (productConfigFor(chosen)?.label ?? chosen) : "",
-      proposed: `${aiCategory.startsWith("men/") ? "Men" : "Women"} · ${label}`,
+      proposed: `${departmentLabel(aiCategory.split("/")[0] ?? "")} · ${label}`,
       patch: (current) => ({
         ...categoryChange(current, aiCategory),
         attributes: { ...analysis.attributes },

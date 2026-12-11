@@ -11,29 +11,37 @@ import {
   type StoreSettings,
 } from "../../src/lib/validation";
 import { CATEGORIES } from "./catalog-definitions";
+import { categoryTitle, DEPARTMENT_LABELS } from "../../src/config/departments";
+import { DEPARTMENTS } from "../../src/lib/validation/common";
 import { CURRENCY } from "../../src/config/locale";
 
 const cents = (dollars: number) => Math.round(dollars * 100);
 
-/** The category tree: two departments and their leaf categories. Shared with the live-project setup. */
+/** Search and page titles for each department. */
+const DEPARTMENT_SEO_TITLES = {
+  women: "Women's clothing",
+  men: "Men's clothing",
+  cosmetics: "Cosmetics, skincare and fragrance",
+} as const;
+
+/** The category tree: the departments and their leaf categories. Shared with the live-project setup. */
 export function buildCategories(): Category[] {
   const categories: Category[] = [];
-  const departments = ["women", "men"] as const;
-  departments.forEach((department, i) => {
+  DEPARTMENTS.forEach((department, i) => {
     categories.push(
       categorySchema.parse({
         id: department,
         slug: department,
-        name: department === "women" ? "Women" : "Men",
+        name: DEPARTMENT_LABELS[department],
         department,
         parentId: null,
         path: [department],
         sortOrder: i,
-        sizeType: "alpha",
-        facets: ["material"],
+        sizeType: department === "cosmetics" ? "one_size" : "alpha",
+        facets: department === "cosmetics" ? ["type"] : ["material"],
         merchRules: { pinned: [], boosted: [], buried: [], defaultSort: "featured" },
         status: "live",
-        seo: { title: department === "women" ? "Women's clothing" : "Men's clothing" },
+        seo: { title: DEPARTMENT_SEO_TITLES[department] },
       }),
     );
   });
@@ -49,12 +57,10 @@ export function buildCategories(): Category[] {
         path: [def.department, def.slug],
         sortOrder: i,
         sizeType: def.sizeType,
-        facets: [...Object.keys(def.attributes), "material"],
+        facets: [...Object.keys(def.attributes), ...(def.materials.length ? ["material"] : [])],
         merchRules: { pinned: [], boosted: [], buried: [], defaultSort: "featured" },
         status: "live",
-        seo: {
-          title: `${def.department === "women" ? "Women's" : "Men's"} ${def.name.toLowerCase()}`,
-        },
+        seo: { title: categoryTitle(def.department, def.name) },
       }),
     );
   });

@@ -4,7 +4,7 @@ import { ContactForm } from "@/components/help/ContactForm";
 import { CookiePolicy } from "@/components/help/CookiePolicy";
 import { HelpNav } from "@/components/help/HelpNav";
 import { HelpSearch } from "@/components/help/HelpSearch";
-import { ReturnIcon, StoreIcon, TruckIcon } from "@/components/icons";
+import { ReturnIcon, TruckIcon } from "@/components/icons";
 import { Breadcrumbs, type Crumb } from "@/components/navigation/Breadcrumbs";
 import { DetailsAccordion } from "@/components/pdp/DetailsAccordion";
 import { HowToMeasure, SizeGuideTable } from "@/components/pdp/SizeGuideContent";
@@ -64,7 +64,6 @@ const QUICK_LINKS = [
     text: "Free within 15 days.",
     icon: ReturnIcon,
   },
-  { href: "/stores", title: "Find a store", text: "Hours, services, directions.", icon: StoreIcon },
 ] as const;
 
 async function ContactMethods() {

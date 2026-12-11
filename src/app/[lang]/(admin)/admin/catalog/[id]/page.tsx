@@ -1,6 +1,7 @@
 import { PRODUCT_STATUS_LABELS, PRODUCT_STATUS_TONES } from "@/lib/catalog/product-status";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { skipOptimizer } from "@/lib/media/optimizer";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -241,6 +242,7 @@ async function Editor({ params }: PageProps<"/[lang]/admin/catalog/[id]">) {
                         <span className="relative aspect-3/4 bg-surface-muted">
                           <Image
                             src={image.url}
+                            unoptimized={skipOptimizer(image.url)}
                             alt={image.alt}
                             fill
                             sizes="112px"

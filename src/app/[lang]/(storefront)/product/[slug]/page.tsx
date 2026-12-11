@@ -15,6 +15,7 @@ import { RecentlyViewed } from "@/components/pdp/RecentlyViewed";
 import { Reviews } from "@/components/pdp/Reviews";
 import { brand } from "@/config/brand";
 import { sizeGuideFor } from "@/config/size-guides";
+import { departmentLabel as departmentLabelOf } from "@/config/departments";
 import { sortProducts } from "@/lib/catalog/listing";
 import { getPdpData, listLiveProductSlugs, type PdpData } from "@/lib/catalog/pdp";
 import { getListingIndex, getProductsForIds } from "@/lib/catalog/queries";
@@ -141,7 +142,8 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
     product.shopId ? getPublicShopById(product.shopId) : null,
     getDeliveryTerms(),
   ]);
-  const departmentLabel = product.department === "women" ? "Women" : "Men";
+  const departmentLabel = departmentLabelOf(product.department);
+  const beauty = product.department === "cosmetics";
   const categoryHref = `/${product.categoryPath.join("/")}`;
   const defaultColor = product.colors[0]?.code ?? "";
 
@@ -198,26 +200,30 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
                 </div>
               ),
             },
-            {
-              id: "fit",
-              title: t("Fit & sizing"),
-              content: (
-                <ul className="flex flex-col gap-2">
-                  {product.details.fitNotes && <li>{product.details.fitNotes}</li>}
-                  {product.details.modelInfo && <li>{product.details.modelInfo}</li>}
-                  <li>
-                    {t("Available in {fits}.", {
-                      fits: product.fitFamilies
-                        .map((f) => t(f.charAt(0).toUpperCase() + f.slice(1)))
-                        .join(t(", ")),
-                    })}
-                  </li>
-                </ul>
-              ),
-            },
+            ...(beauty
+              ? []
+              : [
+                  {
+                    id: "fit",
+                    title: t("Fit & sizing"),
+                    content: (
+                      <ul className="flex flex-col gap-2">
+                        {product.details.fitNotes && <li>{product.details.fitNotes}</li>}
+                        {product.details.modelInfo && <li>{product.details.modelInfo}</li>}
+                        <li>
+                          {t("Available in {fits}.", {
+                            fits: product.fitFamilies
+                              .map((f) => t(f.charAt(0).toUpperCase() + f.slice(1)))
+                              .join(t(", ")),
+                          })}
+                        </li>
+                      </ul>
+                    ),
+                  },
+                ]),
             {
               id: "fabric",
-              title: t("Fabric & care"),
+              title: beauty ? t("How to use & ingredients") : t("Fabric & care"),
               content: (
                 <ul className="flex list-disc flex-col gap-1 ps-5">
                   {product.details.fabricCare.map((line) => (

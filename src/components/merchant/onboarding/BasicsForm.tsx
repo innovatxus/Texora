@@ -12,7 +12,9 @@ import {
   type FormMode,
 } from "@/components/merchant/forms/StepFooter";
 import { Checkbox, Input, Textarea } from "@/components/primitives";
+import { DEPARTMENT_LABELS } from "@/config/departments";
 import { MERCHANT_LIMITS, SHOP_TYPES } from "@/config/merchant";
+import { DEPARTMENTS, type Department } from "@/lib/validation/common";
 import { saveShopBasicsAction } from "@/lib/merchant/actions/shop";
 import { cn } from "@/lib/utils/cn";
 import { shopBasicsSchema, suggestShopSlug } from "@/lib/validation/merchant";
@@ -24,7 +26,7 @@ type Values = z.input<typeof shopBasicsSchema>;
 export interface CategoryOption {
   key: string;
   name: string;
-  department: "women" | "men";
+  department: Department;
 }
 
 const FIELDS = ["name", "slug", "description", "shopType", "departments", "categoryKeys"];
@@ -156,8 +158,14 @@ export function BasicsForm({
       >
         <legend className="mb-3 text-sm font-medium">{t("Departments")}</legend>
         <div className="flex flex-wrap gap-6">
-          <Checkbox label={t("Women")} value="women" {...register("departments")} />
-          <Checkbox label={t("Men")} value="men" {...register("departments")} />
+          {DEPARTMENTS.map((d) => (
+            <Checkbox
+              key={d}
+              label={t(DEPARTMENT_LABELS[d])}
+              value={d}
+              {...register("departments")}
+            />
+          ))}
         </div>
         {errors.departments && (
           <p id={`${IDS.departments}-error`} className="text-sm text-sale">
@@ -176,27 +184,23 @@ export function BasicsForm({
         {visibleCategories.length === 0 ? (
           <p className="text-sm text-ink-soft">{t("Choose a department to see its categories.")}</p>
         ) : (
-          (["women", "men"] as const)
-            .filter((d) => departments.includes(d))
-            .map((department) => (
-              <div key={department} className="flex flex-col gap-2">
-                <p className="text-label text-ink-soft">
-                  {department === "women" ? t("Women") : t("Men")}
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {visibleCategories
-                    .filter((c) => c.department === department)
-                    .map((c) => (
-                      <Checkbox
-                        key={c.key}
-                        label={c.name}
-                        value={c.key}
-                        {...register("categoryKeys")}
-                      />
-                    ))}
-                </div>
+          DEPARTMENTS.filter((d) => departments.includes(d)).map((department) => (
+            <div key={department} className="flex flex-col gap-2">
+              <p className="text-label text-ink-soft">{t(DEPARTMENT_LABELS[department])}</p>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {visibleCategories
+                  .filter((c) => c.department === department)
+                  .map((c) => (
+                    <Checkbox
+                      key={c.key}
+                      label={c.name}
+                      value={c.key}
+                      {...register("categoryKeys")}
+                    />
+                  ))}
               </div>
-            ))
+            </div>
+          ))
         )}
         {errors.categoryKeys && (
           <p id={`${IDS.categoryKeys}-error`} className="text-sm text-sale">

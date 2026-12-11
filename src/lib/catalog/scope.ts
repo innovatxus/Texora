@@ -18,10 +18,14 @@ import {
   getStores,
 } from "./queries";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
+import { ACCESSORY_CATEGORY_SLUGS, isAccessoryPath } from "@/config/departments";
+import { DEPARTMENTS } from "@/lib/validation/common";
 
 /** What a listing shows. Serialisable, so client filter drawers can ask for counts. */
 export const listingScopeSchema = z.object({
-  department: z.enum(["women", "men"]).optional(),
+  department: z.enum(DEPARTMENTS).optional(),
+  /** A section across departments: Accessories gathers the women's and men's accessories. */
+  section: z.enum(["accessories"]).optional(),
   /** Category key, e.g. "women/dresses". */
   categoryKey: z.string().max(80).optional(),
   collection: z.string().max(80).optional(),
@@ -54,6 +58,8 @@ export async function resolveScope(
   let pinned: string[] = [];
 
   if (scope.department) products = products.filter((p) => p.department === scope.department);
+  if (scope.section === "accessories")
+    products = products.filter((p) => isAccessoryPath(p.categoryPath));
   let defaultSort: SortKey = "featured";
   let boosted: string[] = [];
   let buried: string[] = [];
@@ -97,11 +103,20 @@ export async function resolveScope(
   // Category facet for scopes wider than one category.
   let categories: FacetContext["categories"];
   if (!scope.categoryKey || scope.categoryKey.split("/").length < 2) {
-    const departments = scope.department ? [scope.department] : (["women", "men"] as const);
+    const departments = scope.department
+      ? [scope.department]
+      : scope.section === "accessories"
+        ? (["women", "men"] as const)
+        : DEPARTMENTS;
     const lists = await Promise.all(departments.map((d) => getDepartmentCategories(d, locale)));
     const seen = new Map<string, string>();
     for (const c of lists.flat())
-      if (c.parentId !== null && !seen.has(c.slug)) seen.set(c.slug, c.name);
+      if (
+        c.parentId !== null &&
+        !seen.has(c.slug) &&
+        (scope.section !== "accessories" || ACCESSORY_CATEGORY_SLUGS.includes(c.slug))
+      )
+        seen.set(c.slug, c.name);
     categories = [...seen].map(([slug, name]) => ({ slug, name }));
   }
 

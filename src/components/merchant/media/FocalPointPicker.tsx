@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { skipOptimizer } from "@/lib/media/optimizer";
 import { useId, type KeyboardEvent, type MouseEvent } from "react";
 import { useT } from "@/i18n/client";
 
@@ -65,6 +66,7 @@ export function FocalPointPicker({
       >
         <Image
           src={src}
+          unoptimized={skipOptimizer(src)}
           alt=""
           fill
           sizes="(min-width: 1024px) 40vw, 90vw"

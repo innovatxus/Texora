@@ -12,7 +12,9 @@ test.describe("merchant entry point", () => {
   test("the footer links to the merchant programme", async ({ page }) => {
     await gotoReady(page, "/");
     const footer = page.getByRole("navigation", { name: "Footer" });
-    await expect(footer.getByRole("heading", { name: "Merchants" })).toBeVisible();
+    await expect(footer.getByRole("heading", { name: "Partners" })).toBeVisible();
+    // The store locator is no longer linked anywhere.
+    await expect(page.getByRole("link", { name: "Find a store" })).toHaveCount(0);
     await expect(footer.getByRole("link", { name: "Merchant sign in" })).toHaveAttribute(
       "href",
       "/merchant/sign-in",

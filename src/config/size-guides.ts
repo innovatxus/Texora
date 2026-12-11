@@ -76,8 +76,9 @@ export const ALL_SIZE_GUIDES: readonly SizeGuide[] = [
   MEN_WAIST,
 ];
 
-/** The size guide for a product's department and size type. */
-export function sizeGuideFor(department: string, sizeType: string): SizeGuide {
+/** The size guide for a product's department and size type; none for cosmetics. */
+export function sizeGuideFor(department: string, sizeType: string): SizeGuide | null {
+  if (department === "cosmetics") return null;
   if (department === "men") return sizeType === "waist_inseam" ? MEN_WAIST : MEN_ALPHA;
   return sizeType === "numeric" ? WOMEN_NUMERIC : WOMEN_ALPHA;
 }

@@ -1,6 +1,7 @@
 import { cityLine } from "@/config/locale";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { skipOptimizer } from "@/lib/media/optimizer";
 import { notFound } from "next/navigation";
 import { OrderProgress } from "@/components/merchant/orders/OrderProgress";
 import { getMerchantContext } from "@/lib/merchant/context";
@@ -57,7 +58,14 @@ export default async function Page({ params }: PageProps<"/[lang]/merchant/order
               <li key={line.sku} className="flex gap-4 py-3 text-sm">
                 <div className="relative h-20 w-16 shrink-0 bg-surface-muted">
                   {line.imageUrl && (
-                    <Image src={line.imageUrl} alt="" fill sizes="64px" className="object-cover" />
+                    <Image
+                      src={line.imageUrl}
+                      unoptimized={skipOptimizer(line.imageUrl)}
+                      alt=""
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                    />
                   )}
                 </div>
                 <div className="flex flex-1 flex-col gap-1">

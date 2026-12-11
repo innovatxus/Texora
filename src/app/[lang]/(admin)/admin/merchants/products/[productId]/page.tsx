@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { skipOptimizer } from "@/lib/media/optimizer";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminLoading } from "@/components/admin/AdminLoading";
@@ -63,6 +64,7 @@ async function Review({ params }: PageProps<"/[lang]/admin/merchants/products/[p
                       <div className="relative aspect-[3/4] bg-surface-muted">
                         <Image
                           src={image.url}
+                          unoptimized={skipOptimizer(image.url)}
                           alt={image.alt}
                           fill
                           sizes="112px"

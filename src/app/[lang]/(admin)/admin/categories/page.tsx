@@ -31,7 +31,7 @@ async function Categories() {
             (c) => c.department === department && c.parentId !== null,
           );
           return (
-            <Panel key={department} title={root?.name ?? department}>
+            <Panel key={department} title={t(root?.name ?? department)}>
               <ul className="flex flex-col divide-y divide-line">
                 {[...(root ? [root] : []), ...children].map((c) => (
                   <li
@@ -60,7 +60,7 @@ async function Categories() {
   );
 }
 
-/** Category tree for both departments. */
+/** Category tree for every department. */
 export default function Page() {
   return (
     <Suspense fallback={<AdminLoading />}>

@@ -3,7 +3,7 @@
  * and the landing page copy. Shared by client forms, Server Actions,
  * Zod schemas and the `/merchants` page, so every rule lives in one place.
  */
-import type { SizeType } from "@/lib/validation/common";
+import { DEPARTMENTS, type SizeType } from "@/lib/validation/common";
 import { brand } from "./brand";
 import { STATIC_TOP_LEVEL_ROUTES } from "./routes";
 
@@ -71,8 +71,8 @@ export type MediaKind = keyof typeof MEDIA_TYPES;
 /** Words no username or shop address may use: platform names, roles and every route. */
 export const RESERVED_NAMES: ReadonlySet<string> = new Set([
   ...STATIC_TOP_LEVEL_ROUTES,
-  "women",
-  "men",
+  ...DEPARTMENTS,
+  "beauty",
   "merchant",
   "merchants",
   "shop",
@@ -300,7 +300,7 @@ export const MERCHANT_LANDING = {
     {
       question: "What can I sell?",
       answer:
-        "Women's and men's clothing in our categories: tops, dresses, knitwear, trousers, jeans, outerwear and more. Every product needs real photos and accurate sizing.",
+        "Women's and men's clothing, shoes, bags, accessories and jewellery, and cosmetics: makeup, skincare, fragrance, hair care and more. Every product needs real photos and accurate details.",
     },
     {
       question: "How does shipping work?",

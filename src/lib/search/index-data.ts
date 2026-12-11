@@ -3,6 +3,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { listLiveCategories } from "@/lib/data/catalog-structure";
 import { listAllLiveProducts } from "@/lib/data/products";
 import type { SearchDocument } from "./match";
+import { categoryTitle } from "@/config/departments";
+import { DEPARTMENTS } from "@/lib/validation/common";
 
 /** Search documents for every live product. Cached; retagged when catalog saves land. */
 export async function getSearchDocuments(): Promise<SearchDocument[]> {
@@ -10,17 +12,15 @@ export async function getSearchDocuments(): Promise<SearchDocument[]> {
   cacheTag("products", "categories");
   cacheLife("hours");
 
-  const [products, women, men] = await Promise.all([
+  const [products, ...lists] = await Promise.all([
     listAllLiveProducts(),
-    listLiveCategories("women"),
-    listLiveCategories("men"),
+    ...DEPARTMENTS.map((d) => listLiveCategories(d)),
   ]);
-  const categoryNames = new Map([...women, ...men].map((c) => [c.path.join("/"), c.name]));
+  const categoryNames = new Map(lists.flat().map((c) => [c.path.join("/"), c.name]));
 
   return products.map((p) => {
     const categoryKey = p.categoryPath.join("/");
     const category = p.categoryPath.at(-1) ?? p.department;
-    const departmentLabel = p.department === "women" ? "Women's" : "Men's";
     const firstImage = p.colors[0]?.images[0];
     return {
       id: p.id,
@@ -28,7 +28,7 @@ export async function getSearchDocuments(): Promise<SearchDocument[]> {
       name: p.name,
       department: p.department,
       category,
-      categoryLabel: `${departmentLabel} ${(categoryNames.get(categoryKey) ?? category).toLowerCase()}`,
+      categoryLabel: categoryTitle(p.department, categoryNames.get(categoryKey) ?? category),
       // Shop names stay private to merchants and staff: never searchable by shoppers.
       keywords: p.searchKeywords,
       image: firstImage?.url ?? "",

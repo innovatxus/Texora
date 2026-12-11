@@ -26,7 +26,7 @@ export const CURRENCIES = ["EGP"] as const;
 export const currencySchema = z.enum(CURRENCIES);
 
 /** Shop departments. */
-export const DEPARTMENTS = ["women", "men"] as const;
+export const DEPARTMENTS = ["women", "men", "cosmetics"] as const;
 /** One department. */
 export const departmentSchema = z.enum(DEPARTMENTS);
 export type Department = z.infer<typeof departmentSchema>;

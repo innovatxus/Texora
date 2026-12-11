@@ -58,7 +58,8 @@ export interface PdpProductView {
 interface ProductDetailProps {
   product: PdpProductView;
   variants: PdpVariant[];
-  sizeGuide: SizeGuide;
+  /** None for cosmetics, whose sizes are volumes or shades. */
+  sizeGuide: SizeGuide | null;
   initialColor: string;
   /** Server-rendered breadcrumbs and the details accordion. */
   breadcrumbs: ReactNode;
@@ -293,7 +294,7 @@ export function ProductDetail({
                 setSizeError(undefined);
               }}
               error={sizeError}
-              action={<SizeGuideModal guide={sizeGuide} />}
+              action={sizeGuide ? <SizeGuideModal guide={sizeGuide} /> : undefined}
             />
             {fitSummary && (
               <p className="mt-3 text-sm text-ink-soft">

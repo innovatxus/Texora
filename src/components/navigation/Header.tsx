@@ -1,14 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  AccountIcon,
-  BagIcon,
-  HeartIcon,
-  MenuIcon,
-  SearchIcon,
-  StoreIcon,
-} from "@/components/icons";
+import { AccountIcon, BagIcon, HeartIcon, MenuIcon, SearchIcon } from "@/components/icons";
 import { IconButton, IconLink } from "@/components/primitives";
 import { MAIN_NAV } from "@/config/navigation";
 import { cn } from "@/lib/utils/cn";
@@ -111,12 +104,6 @@ export function Header() {
             icon={<SearchIcon size={24} />}
             onClick={() => open("search")}
             className="hidden lg:inline-flex xl:hidden"
-          />
-          <IconLink
-            href="/stores"
-            label={t("Find a store")}
-            icon={<StoreIcon size={24} />}
-            className="hidden lg:inline-flex"
           />
           <IconLink
             href="/account"

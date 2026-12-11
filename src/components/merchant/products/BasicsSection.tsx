@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { Input, Select, Textarea } from "@/components/primitives";
+import { departmentLabel } from "@/config/departments";
 import { MERCHANT_LIMITS } from "@/config/merchant";
 import { productNameSuggestions } from "@/config/product-names";
 import { checkProductName } from "@/lib/merchant/product-name";
@@ -21,7 +22,7 @@ export function BasicsSection(props: SectionProps) {
   const [department = "", leaf = ""] = data.categoryKey.split("/");
   const departmentOptions = [
     ...new Set(context.categories.map((c) => c.categoryKey.split("/")[0] ?? "")),
-  ].map((d) => ({ value: d, label: d === "women" ? t("Women") : t("Men") }));
+  ].map((d) => ({ value: d, label: t(departmentLabel(d)) }));
   const leafOptions = context.categories
     .filter((c) => c.categoryKey.startsWith(`${department}/`))
     .map((c) => ({ value: c.categoryKey.split("/")[1] ?? "", label: c.label }));

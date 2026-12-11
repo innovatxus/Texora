@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { skipOptimizer } from "@/lib/media/optimizer";
 import { useState, type DragEvent } from "react";
 import { cn } from "@/lib/utils/cn";
 import { useT } from "@/i18n/client";
@@ -119,6 +120,7 @@ export function MediaGrid({
             <div className="relative aspect-[3/4] overflow-hidden bg-surface-muted">
               <Image
                 src={image.url}
+                unoptimized={skipOptimizer(image.url)}
                 alt={image.alt}
                 fill
                 sizes="(min-width: 1024px) 15vw, 45vw"

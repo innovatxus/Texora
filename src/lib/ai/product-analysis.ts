@@ -12,6 +12,7 @@
  * label in the photos shows it.
  */
 import { CARE_GROUPS } from "@/config/care";
+import { departmentPossessive } from "@/config/departments";
 import { NAMED_COLOURS } from "@/config/colour-names";
 import { MERCHANT_LIMITS } from "@/config/merchant";
 import {
@@ -75,14 +76,14 @@ export const DEFAULT_VISION_MODEL = "gpt-5.4-mini";
 export function categoryCatalogue(categories: readonly CategoryProductConfig[]): string[] {
   return categories.map((c) => {
     const [department] = c.categoryKey.split("/");
-    const who = department === "men" ? "Men's" : "Women's";
+    const title = [departmentPossessive(department ?? ""), c.label].filter(Boolean).join(" ");
     const attributes = c.attributes
       .map(
         (a) =>
           `${a.key}${a.required ? "*" : ""}${a.kind === "multi" ? " (several)" : ""} = ${a.options.join("|")}`,
       )
       .join("; ");
-    return `${c.categoryKey} (${who} ${c.label}): ${attributes}`;
+    return `${c.categoryKey} (${title}): ${attributes}`;
   });
 }
 

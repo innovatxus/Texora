@@ -14,6 +14,7 @@ import { listLocations } from "@/lib/merchant/repositories/locations";
 import { PRODUCT_STATUSES, type ProductStatus } from "@/lib/validation/catalog";
 import { getT } from "@/i18n/server";
 import { productConfigFor } from "@/config/product-attributes";
+import { departmentLabel } from "@/config/departments";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -169,7 +170,7 @@ export default async function Page({ searchParams }: PageProps<"/[lang]/merchant
             <option value="">{t("All")}</option>
             {shop.categoryKeys.map((key) => (
               <option key={key} value={key}>
-                {`${t(key.startsWith("men/") ? "Men" : "Women")} › ${t(productConfigFor(key)?.label ?? key)}`}
+                {`${t(departmentLabel(key.split("/")[0] ?? ""))} › ${t(productConfigFor(key)?.label ?? key)}`}
               </option>
             ))}
           </select>

@@ -3,6 +3,7 @@
  * wording and limits are unit tested; the request itself is in suggest.ts.
  */
 import { productConfigFor } from "@/config/product-attributes";
+import { departmentPossessive } from "@/config/departments";
 import { MERCHANT_LIMITS } from "@/config/merchant";
 import { formatComposition } from "@/config/product-attributes";
 import type { ProductDraftData } from "@/lib/validation/merchant";
@@ -71,7 +72,9 @@ export function factLines(facts: ProductFacts): string[] {
     .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(", ") : String(value)}`)
     .filter((line) => !line.endsWith(": "));
   return [
-    config ? `Category: ${department === "men" ? "Men's" : "Women's"} ${config.label}` : "",
+    config
+      ? `Category: ${[departmentPossessive(department ?? ""), config.label].filter(Boolean).join(" ")}`
+      : "",
     facts.name.trim() ? `Current name: ${facts.name.trim()}` : "",
     attributes.length ? `Details: ${attributes.join("; ")}` : "",
     facts.composition.length ? `Fabric: ${formatComposition(facts.composition)}` : "",

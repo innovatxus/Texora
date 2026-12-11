@@ -2,6 +2,7 @@ import type { Catalogue } from "../translate";
 import { admin } from "./admin";
 import { analytics } from "./analytics";
 import { components } from "./components";
+import { cosmetics } from "./cosmetics";
 import { data } from "./data";
 import { editor } from "./editor";
 import { help } from "./help";
@@ -18,6 +19,7 @@ import { shop } from "./shop";
 export const ar: Catalogue = {
   // First, so an existing wording elsewhere wins for shared words.
   ...analytics,
+  ...cosmetics,
   ...data,
   ...help,
   ...messages,

@@ -23,6 +23,11 @@ export interface CategoryProductConfig {
   fitFamilies: readonly FitFamily[];
   allowCustomSize: boolean;
   attributes: readonly AttributeDefinition[];
+  /**
+   * Cosmetics: no fabric composition, fits or size guide; sizes are what the
+   * merchant writes ("50 ml", "Shade 02") and the care lines say how to use it.
+   */
+  beauty?: true;
 }
 
 /** Fibres for the composition rows (material + %, summing to 100). */
@@ -353,8 +358,116 @@ const MORE_FASHION: readonly CategoryProductConfig[] = [
   ]),
 ];
 
+/** A cosmetics category: one fit, sizes written by the merchant. */
+const beauty = (
+  categoryKey: string,
+  label: string,
+  attributes: readonly AttributeDefinition[],
+): CategoryProductConfig => ({
+  categoryKey,
+  label,
+  sizeType: "one_size",
+  fitFamilies: ["regular"],
+  allowCustomSize: true,
+  attributes,
+  beauty: true,
+});
+
+const COSMETICS: readonly CategoryProductConfig[] = [
+  beauty("cosmetics/makeup", "Makeup", [
+    single(
+      "type",
+      "Type",
+      [
+        "foundation",
+        "concealer",
+        "powder",
+        "primer",
+        "blush",
+        "bronzer",
+        "highlighter",
+        "eyeshadow",
+        "eyeliner",
+        "mascara",
+        "brows",
+        "lipstick",
+        "lip gloss",
+        "lip liner",
+        "nail polish",
+        "setting spray",
+        "makeup set",
+      ],
+      true,
+    ),
+    single("finish", "Finish", ["matte", "satin", "natural", "dewy", "shimmer"]),
+  ]),
+  beauty("cosmetics/skincare", "Skincare", [
+    single(
+      "type",
+      "Type",
+      [
+        "cleanser",
+        "toner",
+        "serum",
+        "moisturiser",
+        "sunscreen",
+        "face mask",
+        "eye cream",
+        "exfoliator",
+        "face oil",
+        "lip care",
+        "skincare set",
+      ],
+      true,
+    ),
+    single("skin", "Skin type", ["all skin types", "dry", "oily", "combination", "sensitive"]),
+  ]),
+  beauty("cosmetics/fragrance", "Fragrance", [
+    single(
+      "type",
+      "Type",
+      ["eau de parfum", "eau de toilette", "perfume oil", "body mist", "oud & bakhoor", "gift set"],
+      true,
+    ),
+    single("scent", "Scent", ["floral", "woody", "oriental", "fresh", "citrus", "sweet", "musk"]),
+  ]),
+  beauty("cosmetics/haircare", "Hair care", [
+    single(
+      "type",
+      "Type",
+      ["shampoo", "conditioner", "hair mask", "hair oil", "styling", "hair colour", "hair set"],
+      true,
+    ),
+    single("hair", "Hair type", ["all hair types", "dry", "oily", "curly", "colour-treated"]),
+  ]),
+  beauty("cosmetics/bath-body", "Bath & body", [
+    single(
+      "type",
+      "Type",
+      ["body wash", "soap", "body lotion", "body oil", "body scrub", "hand cream", "deodorant"],
+      true,
+    ),
+  ]),
+  beauty("cosmetics/tools", "Beauty tools", [
+    single(
+      "type",
+      "Type",
+      ["makeup brushes", "sponges", "hair tools", "nail tools", "mirrors", "makeup bags"],
+      true,
+    ),
+  ]),
+  beauty("cosmetics/grooming", "Men's grooming", [
+    single(
+      "type",
+      "Type",
+      ["beard care", "shaving", "aftershave", "face care", "hair styling", "grooming set"],
+      true,
+    ),
+  ]),
+];
+
 const BY_KEY = new Map(
-  [...CATEGORY_PRODUCT_CONFIG, ...MORE_FASHION].map((c) => [c.categoryKey, c]),
+  [...CATEGORY_PRODUCT_CONFIG, ...MORE_FASHION, ...COSMETICS].map((c) => [c.categoryKey, c]),
 );
 
 /** Every category merchants can list in, clothing first. */
@@ -386,11 +499,20 @@ export function attributeProblems(
   return problems;
 }
 
-/** Composition rows must name known materials, have whole percentages and add up to 100. */
+/** True for categories that sell cosmetics rather than clothing or accessories. */
+export function isBeautyCategory(categoryKey: string): boolean {
+  return productConfigFor(categoryKey)?.beauty === true;
+}
+
+/**
+ * Composition rows must name known materials, have whole percentages and add
+ * up to 100. Cosmetics have none, so an empty list is fine for them.
+ */
 export function compositionProblem(
   rows: ReadonlyArray<{ material: string; percent: number }>,
+  optional = false,
 ): string | null {
-  if (rows.length === 0) return "Add the fabric composition";
+  if (rows.length === 0) return optional ? null : "Add the fabric composition";
   if (rows.some((r) => !(MATERIALS as readonly string[]).includes(r.material))) {
     return "Choose each material from the list";
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { skipOptimizer } from "@/lib/media/optimizer";
 import { useState, useTransition } from "react";
 import { FormMessage } from "@/components/merchant/forms/ErrorSummary";
 import { Button, ButtonLink } from "@/components/primitives";
@@ -339,6 +340,7 @@ export function ProductList({
                         {item.summary.image && (
                           <Image
                             src={item.summary.image}
+                            unoptimized={skipOptimizer(item.summary.image)}
                             alt=""
                             fill
                             sizes="56px"
@@ -401,6 +403,7 @@ export function ProductList({
                 {item.summary.image && (
                   <Image
                     src={item.summary.image}
+                    unoptimized={skipOptimizer(item.summary.image)}
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 20vw, 45vw"

@@ -1,0 +1,59 @@
+import { expect, test } from "@playwright/test";
+import { asReturningVisitor, gotoReady } from "./support/helpers";
+
+test.beforeEach(async ({ context, baseURL }) => {
+  await asReturningVisitor(context, baseURL);
+});
+
+test.describe("Accessories and Cosmetics", () => {
+  test("the header links to both sections", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1024, "Desktop header");
+    await gotoReady(page, "/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("link", { name: "Accessories", exact: true })).toHaveAttribute(
+      "href",
+      "/accessories",
+    );
+    await expect(nav.getByRole("link", { name: "Cosmetics", exact: true })).toHaveAttribute(
+      "href",
+      "/cosmetics",
+    );
+  });
+
+  test("the Accessories page gathers women's and men's accessories", async ({ page }) => {
+    const response = await page.goto("/accessories");
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1, name: "Accessories" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Men's bags", exact: true })).toHaveAttribute(
+      "href",
+      "/men/bags",
+    );
+  });
+
+  test("Cosmetics is a department with its own categories", async ({ page }) => {
+    const response = await page.goto("/cosmetics");
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { name: "Shop all cosmetics" })).toBeVisible();
+    const category = await page.goto("/cosmetics/skincare");
+    expect(category?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1, name: "Skincare" })).toBeVisible();
+  });
+
+  test("both read in Arabic", async ({ page }) => {
+    await page.goto("/ar/cosmetics");
+    await expect(page.getByRole("heading", { name: "تسوّق كل مستحضرات التجميل" })).toBeVisible();
+    await page.goto("/ar/accessories");
+    await expect(page.getByRole("heading", { level: 1, name: "إكسسوارات" })).toBeVisible();
+  });
+});
+
+test("the header fits a 1024px screen in both languages", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  for (const path of ["/", "/ar"]) {
+    await gotoReady(page, path);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+});

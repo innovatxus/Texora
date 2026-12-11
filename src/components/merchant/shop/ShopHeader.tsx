@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { skipOptimizer } from "@/lib/media/optimizer";
 import type { MerchantImage } from "@/lib/validation/merchant";
 import { getT } from "@/i18n/server";
 
@@ -33,6 +34,7 @@ export async function ShopHeader({
             <div className="relative size-20 shrink-0 overflow-hidden border-2 border-surface bg-surface sm:size-28">
               <Image
                 src={shop.logo.url}
+                unoptimized={skipOptimizer(shop.logo.url)}
                 alt={t("{name} logo", { name: shop.name })}
                 fill
                 sizes="112px"

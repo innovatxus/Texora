@@ -4,7 +4,6 @@ import { NewsletterForm } from "@/components/marketing/NewsletterForm";
 import { Link } from "@/components/primitives";
 import { brand } from "@/config/brand";
 import { FOOTER_COLUMNS, LEGAL_LINKS } from "@/config/navigation";
-import { getStores } from "@/lib/catalog/queries";
 import { CookieSettingsButton } from "./FooterControls";
 import { Logo } from "./Logo";
 import { SocialIcons } from "./SocialIcons";
@@ -17,18 +16,6 @@ async function CopyrightYear() {
   "use cache";
   cacheLife("days");
   return <>{new Date().getFullYear()}</>;
-}
-
-/** The live stores, under "Find a store": only stores that exist (cached with the store list). */
-async function StoreLinks() {
-  const stores = (await getStores().catch(() => [])).filter((s) => s.status !== "closed");
-  return stores.map((store) => (
-    <li key={store.id}>
-      <Link href={`/stores/${store.slug}`} variant="quiet" className="text-sm">
-        {store.name}
-      </Link>
-    </li>
-  ));
 }
 
 /** Site footer: newsletter signup, link columns, social links, payment methods and legal links. */
@@ -49,7 +36,7 @@ export async function Footer() {
 
         <nav
           aria-label={t("Footer")}
-          className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8 lg:col-start-5 lg:grid-cols-5"
+          className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8 lg:col-start-5 lg:grid-cols-4"
         >
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.title}>
@@ -62,7 +49,6 @@ export async function Footer() {
                     </Link>
                   </li>
                 ))}
-                {column.title === "Stores" && <StoreLinks />}
               </ul>
             </div>
           ))}

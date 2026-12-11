@@ -30,7 +30,7 @@ export interface NavDepartment {
   href: string;
   tone?: "sale";
   /** Mega menu content; departments without it are plain links. */
-  menu?: { columns: NavColumn[]; feature: NavFeature };
+  menu?: { columns: NavColumn[]; feature?: NavFeature };
 }
 
 /** Header navigation: departments with their mega menus, plus top-level links. */
@@ -151,8 +151,69 @@ export const MAIN_NAV: readonly NavDepartment[] = [
       },
     },
   },
+  {
+    id: "accessories",
+    label: "Accessories",
+    href: "/accessories",
+    menu: {
+      columns: [
+        {
+          title: "Women",
+          links: [
+            { label: "Bags", href: "/women/bags" },
+            { label: "Accessories", href: "/women/accessories" },
+            { label: "Jewellery & watches", href: "/women/jewellery-watches" },
+            { label: "Shoes", href: "/women/shoes" },
+          ],
+        },
+        {
+          title: "Men",
+          links: [
+            { label: "Bags", href: "/men/bags" },
+            { label: "Accessories", href: "/men/accessories" },
+            { label: "Watches & jewellery", href: "/men/watches-jewellery" },
+            { label: "Shoes", href: "/men/shoes" },
+          ],
+        },
+        {
+          title: "Everything",
+          links: [{ label: "Shop all accessories", href: "/accessories" }],
+        },
+      ],
+    },
+  },
+  {
+    id: "cosmetics",
+    label: "Cosmetics",
+    href: "/cosmetics",
+    menu: {
+      columns: [
+        {
+          title: "Beauty",
+          links: [
+            { label: "Makeup", href: "/cosmetics/makeup" },
+            { label: "Skincare", href: "/cosmetics/skincare" },
+            { label: "Fragrance", href: "/cosmetics/fragrance" },
+            { label: "Hair care", href: "/cosmetics/haircare" },
+          ],
+        },
+        {
+          title: "More",
+          links: [
+            { label: "Bath & body", href: "/cosmetics/bath-body" },
+            { label: "Beauty tools", href: "/cosmetics/tools" },
+            { label: "Men's grooming", href: "/cosmetics/grooming" },
+            { label: "Shop all cosmetics", href: "/cosmetics" },
+          ],
+        },
+        {
+          title: "Edits",
+          links: [{ label: "Sale", href: "/sale/cosmetics", tone: "sale" }],
+        },
+      ],
+    },
+  },
   { id: "new", label: "New arrivals", href: "/collections/new-arrivals" },
-  { id: "knitwear", label: "Knitwear", href: "/collections/knitwear" },
   { id: "sale", label: "Sale", href: "/sale", tone: "sale" },
 ];
 
@@ -172,6 +233,8 @@ export const POPULAR_CATEGORIES: readonly NavLink[] = [
   { label: "Women's sweaters", href: "/women/sweaters" },
   { label: "Men's shirts", href: "/men/shirts" },
   { label: "Men's outerwear", href: "/men/outerwear" },
+  { label: "Accessories", href: "/accessories" },
+  { label: "Skincare", href: "/cosmetics/skincare" },
 ];
 
 /** Footer link columns. */
@@ -197,12 +260,7 @@ export const FOOTER_COLUMNS: readonly NavColumn[] = [
     ],
   },
   {
-    title: "Stores",
-    // Each live store is added below this link by the footer (from the database).
-    links: [{ label: "Find a store", href: "/stores" }],
-  },
-  {
-    title: "Merchants",
+    title: "Partners",
     links: [
       { label: `Sell on ${brand.name}`, href: "/merchants" },
       { label: "Merchant sign in", href: "/merchant/sign-in" },

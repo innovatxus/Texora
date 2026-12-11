@@ -70,6 +70,10 @@ export const ATTRIBUTE_LABELS: Record<string, string> = {
   cut: "Cut",
   style: "Style",
   type: "Type",
+  finish: "Finish",
+  skin: "Skin type",
+  scent: "Scent",
+  hair: "Hair type",
 };
 
 const FIT_LABELS: Record<string, string> = {

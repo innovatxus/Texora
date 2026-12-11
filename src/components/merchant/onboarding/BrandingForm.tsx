@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { skipOptimizer } from "@/lib/media/optimizer";
 import { useEffect, useState, type FormEvent } from "react";
 import { FormMessage } from "@/components/merchant/forms/ErrorSummary";
 import { savedAt, StepFooter, type FormMode } from "@/components/merchant/forms/StepFooter";
@@ -28,6 +29,7 @@ function HeaderPreview({ logo, shopName }: { logo: MerchantImage | undefined; sh
         {logo && (
           <Image
             src={logo.url}
+            unoptimized={skipOptimizer(logo.url)}
             alt=""
             width={64}
             height={64}

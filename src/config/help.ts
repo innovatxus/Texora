@@ -31,7 +31,6 @@ export const FAQ_CATEGORIES = [
   "Payment & gift cards",
   "Sizing & products",
   `${brand.name} Rewards`,
-  "Stores",
 ] as const;
 export type FaqCategory = (typeof FAQ_CATEGORIES)[number];
 
@@ -180,22 +179,6 @@ export const FAQ: readonly FaqEntry[] = [
     question: "How do I use my points?",
     answer:
       "Every 500 points is worth EGP 50 off. In your bag or at checkout, choose how much of your rewards to apply.",
-  },
-  {
-    id: "store-returns",
-    category: "Stores",
-    question: "Can I return online orders in a store?",
-    answer:
-      "Yes, at any of our stores. Start the return online and choose drop off in store, then bring the items and your QR code.",
-    link: { label: "Find a store", href: "/stores" },
-  },
-  {
-    id: "alterations",
-    category: "Stores",
-    question: "Do you offer alterations?",
-    answer:
-      "All our stores offer hemming and simple alterations, and our Zamalek store also offers personal styling appointments.",
-    link: { label: "Find a store", href: "/stores" },
   },
 ];
 

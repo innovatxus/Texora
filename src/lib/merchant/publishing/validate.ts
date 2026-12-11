@@ -49,7 +49,7 @@ export function publishProblems(data: ProductDraftData, context: PublishContext)
       problems.push({ field: "field-fits", message: "Choose fits this category allows" });
     }
   }
-  const composition = compositionProblem(data.composition);
+  const composition = compositionProblem(data.composition, config?.beauty === true);
   if (composition) problems.push({ field: "field-composition", message: composition });
   if (!data.styleId.trim()) problems.push({ field: "field-style", message: "Add a style ID" });
   if (data.colors.length === 0) {

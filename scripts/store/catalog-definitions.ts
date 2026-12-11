@@ -1,5 +1,5 @@
 // Static catalog definitions for the seed. All names and copy are original.
-import { SWEATSHIRT_TYPES } from "../../src/config/product-attributes";
+import { ALL_CATEGORY_CONFIGS, SWEATSHIRT_TYPES } from "../../src/config/product-attributes";
 import type { ColorFamily, Department, FitFamily, SizeType } from "../../src/lib/validation";
 
 export interface ColorDefinition {
@@ -323,6 +323,21 @@ function extraCategories(): CategoryDefinition[] {
         { type: SWEATSHIRT_TYPES },
         ["cotton", "organic cotton", "polyester"],
         CARE_COTTON,
+      ),
+    ),
+    // Cosmetics: the editor's categories, so both stay the same list.
+    ...ALL_CATEGORY_CONFIGS.filter((c) => c.beauty).map((c) =>
+      extra(
+        "cosmetics",
+        c.categoryKey.split("/")[1] ?? c.categoryKey,
+        c.label,
+        "one_size",
+        ONE_SIZE,
+        ["regular"],
+        600,
+        Object.fromEntries(c.attributes.map((a) => [a.key, a.options])),
+        [],
+        [],
       ),
     ),
   ];

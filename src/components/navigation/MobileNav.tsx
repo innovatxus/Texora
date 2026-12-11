@@ -10,7 +10,6 @@ import {
   ChevronRightIcon,
   CloseIcon,
   HeartIcon,
-  StoreIcon,
 } from "@/components/icons";
 import { IconButton } from "@/components/primitives";
 import { MAIN_NAV, type NavDepartment } from "@/config/navigation";
@@ -24,7 +23,6 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 const SHORTCUTS = [
   { label: "Sign in or create an account", href: "/account", icon: AccountIcon },
   { label: "Wishlist", href: "/account/wishlist", icon: HeartIcon },
-  { label: "Find a store", href: "/stores", icon: StoreIcon },
 ] as const;
 
 /** Full-height drawer with drill-down panels per department. */

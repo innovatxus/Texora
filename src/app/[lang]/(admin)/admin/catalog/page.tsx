@@ -8,6 +8,7 @@ import { AdminField, AdminPageHeader, adminControl, FilterBar, Panel } from "@/c
 import { listAllProducts } from "@/lib/admin/catalog-service";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { hasPermission } from "@/lib/auth/rbac";
+import { DEPARTMENT_LABELS } from "@/config/departments";
 import { DEPARTMENTS } from "@/lib/validation";
 import { Link as NextLink } from "@/i18n/client";
 import { getT } from "@/i18n/server";
@@ -92,7 +93,7 @@ async function Catalog({ searchParams }: PageProps<"/[lang]/admin/catalog">) {
             <option value="">{t("All")}</option>
             {DEPARTMENTS.map((d) => (
               <option key={d} value={d}>
-                {t(d === "men" ? "Men" : "Women")}
+                {t(DEPARTMENT_LABELS[d])}
               </option>
             ))}
           </select>

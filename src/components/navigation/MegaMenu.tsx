@@ -82,13 +82,15 @@ export function MegaMenu({ items, onOpenChange }: MegaMenuProps) {
           return (
             <li
               key={item.id}
-              className="flex items-center"
+              // New arrivals is also in the Women and Men menus: shown in the bar from xl up,
+              // so every department fits a 1024px screen in both languages.
+              className={cn("flex items-center", item.id === "new" && "hidden xl:flex")}
               onPointerEnter={() => schedule(item.menu ? item.id : null)}
             >
               <NextLink
                 href={item.href}
                 className={cn(
-                  "nav-indicator flex h-16 items-center px-3 text-label transition-colors",
+                  "nav-indicator flex h-16 items-center px-2 text-label transition-colors xl:px-3",
                   item.tone === "sale" ? "text-sale" : "text-ink",
                 )}
                 data-active={isOpen}
@@ -157,32 +159,35 @@ export function MegaMenu({ items, onOpenChange }: MegaMenuProps) {
                           </ul>
                         </div>
                       ))}
-                      <NextLink
-                        href={item.menu.feature.href}
-                        onClick={() => setOpen(null)}
-                        className="group col-span-4 col-start-9 grid grid-cols-2 items-end gap-6"
-                      >
-                        <span className="relative block aspect-[3/4] overflow-hidden">
-                          <ProductImage
-                            src={item.menu.feature.image}
-                            alt={item.menu.feature.imageAlt}
-                            fill
-                            sizes="240px"
-                            className="transition-transform duration-slow ease-atelier group-hover:scale-[1.02]"
-                          />
-                        </span>
-                        <span className="pb-2">
-                          <span className="text-label text-ink-subtle">
-                            {t(item.menu.feature.eyebrow)}
-                          </span>
-                          <span className="mt-2 block font-display text-2xl">
-                            {t(item.menu.feature.title)}
-                          </span>
-                          <span className="mt-4 inline-block text-label underline underline-offset-4">
-                            {t("Shop now")}
-                          </span>
-                        </span>
-                      </NextLink>
+                      {item.menu.feature &&
+                        ((feature) => (
+                          <NextLink
+                            href={feature.href}
+                            onClick={() => setOpen(null)}
+                            className="group col-span-4 col-start-9 grid grid-cols-2 items-end gap-6"
+                          >
+                            <span className="relative block aspect-[3/4] overflow-hidden">
+                              <ProductImage
+                                src={feature.image}
+                                alt={feature.imageAlt}
+                                fill
+                                sizes="240px"
+                                className="transition-transform duration-slow ease-atelier group-hover:scale-[1.02]"
+                              />
+                            </span>
+                            <span className="pb-2">
+                              <span className="text-label text-ink-subtle">
+                                {t(feature.eyebrow)}
+                              </span>
+                              <span className="mt-2 block font-display text-2xl">
+                                {t(feature.title)}
+                              </span>
+                              <span className="mt-4 inline-block text-label underline underline-offset-4">
+                                {t("Shop now")}
+                              </span>
+                            </span>
+                          </NextLink>
+                        ))(item.menu.feature)}
                     </div>
                   </div>
                 </>

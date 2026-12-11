@@ -483,8 +483,8 @@ export const data: Catalogue = {
   "We review new shops within 1 business day. You can add products while you wait; they go live once your shop is approved.":
     "بنراجع المحلات الجديدة خلال يوم عمل. تقدر تضيف منتجات وانت مستني؛ وبتنزل أول ما محلك يتقبل.",
   "What can I sell?": "أقدر أبيع إيه؟",
-  "Women's and men's clothing in our categories: tops, dresses, knitwear, trousers, jeans, outerwear and more. Every product needs real photos and accurate sizing.":
-    "هدوم حريمي ورجالي في أقسامنا: بلوزات وفساتين وتريكو وبناطيل وجينز وجواكت وغيرهم. كل منتج محتاج صور حقيقية ومقاسات مظبوطة.",
+  "Women's and men's clothing, shoes, bags, accessories and jewellery, and cosmetics: makeup, skincare, fragrance, hair care and more. Every product needs real photos and accurate details.":
+    "هدوم حريمي ورجالي، وأحذية وشنط وإكسسوارات ومجوهرات، ومستحضرات تجميل: ميك أب وعناية بالبشرة وبرفانات وعناية بالشعر وغيرها. كل منتج لازم يكون ليه صور حقيقية وتفاصيل مظبوطة.",
   "How does shipping work?": "الشحن بيمشي إزاي؟",
   "You ship orders yourself from your warehouse or store, within the processing time you set, and add the carrier and tracking number in your dashboard. Shoppers pay our standard delivery rates at checkout.":
     "بتشحن الطلبات بنفسك من مخزنك أو محلك، خلال مدة التجهيز اللي حددتها، وبتضيف شركة الشحن ورقم التتبّع في لوحة التحكم. العملاء بيدفعوا أسعار التوصيل العادية بتاعتنا وهم بيدفعوا.",

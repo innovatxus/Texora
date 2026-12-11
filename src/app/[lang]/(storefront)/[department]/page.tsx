@@ -11,16 +11,22 @@ import {
 } from "@/components/plp/ProductListing";
 import { GRID_TILES } from "@/config/merchandising";
 import { getLivePage } from "@/lib/cms/pages";
+import { DEPARTMENT_LABELS } from "@/config/departments";
 import { DEPARTMENTS, type Department } from "@/lib/validation";
 import { getT, languageAlternates, getLocale } from "@/i18n/server";
 
-const LABELS: Record<Department, string> = { women: "Women", men: "Men" };
+/** The heading over each department's full listing. */
+const SHOP_ALL: Record<Department, string> = {
+  women: "Shop all women",
+  men: "Shop all men",
+  cosmetics: "Shop all cosmetics",
+};
 
 function asDepartment(value: string): Department | null {
   return (DEPARTMENTS as readonly string[]).includes(value) ? (value as Department) : null;
 }
 
-/** Prerenders the Women and Men landing pages. */
+/** Prerenders every department landing page. */
 export function generateStaticParams() {
   return DEPARTMENTS.map((department) => ({ department }));
 }
@@ -33,7 +39,7 @@ export async function generateMetadata({
   if (!department) return {};
   const page = await getLivePage(department, await getLocale());
   return {
-    title: page?.seo.title ?? LABELS[department],
+    title: page?.seo.title ?? (await getT())(DEPARTMENT_LABELS[department]),
     description: page?.seo.description,
     // Filtered views canonicalise to the unfiltered department.
     alternates: await languageAlternates(`/${department}`),
@@ -45,7 +51,7 @@ async function DepartmentContent({ params, searchParams }: PageProps<"/[lang]/[d
   const department = asDepartment((await params).department);
   if (!department) notFound();
   const page = await getLivePage(department, await getLocale());
-  const label = LABELS[department];
+  const label = t(DEPARTMENT_LABELS[department]);
 
   return (
     <>
@@ -63,7 +69,7 @@ async function DepartmentContent({ params, searchParams }: PageProps<"/[lang]/[d
           ]}
         />
         <h2 id="shop-all" className="mt-4 mb-8 font-display text-4xl">
-          {t(department === "men" ? "Shop all men" : "Shop all women")}
+          {t(SHOP_ALL[department])}
         </h2>
         <Suspense fallback={<ListingSkeleton />}>
           <ProductListing
