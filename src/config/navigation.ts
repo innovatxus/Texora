@@ -293,7 +293,7 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
     href: "https://www.facebook.com/profile.php?id=61594293577453",
   },
   { network: "instagram", label: "Instagram", href: "https://www.instagram.com/texora_merchants/" },
-  { network: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@texora.global2" },
+  { network: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@texora_global_cairo" },
   // WhatsApp: https://wa.me/<number in international form, digits only>, e.g. https://wa.me/201012345678
   { network: "whatsapp", label: "WhatsApp", href: "https://wa.me/" },
   { network: "telegram", label: "Telegram", href: "https://t.me/" },

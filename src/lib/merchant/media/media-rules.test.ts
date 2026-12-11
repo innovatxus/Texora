@@ -58,6 +58,7 @@ describe("svgProblem", () => {
       '<!DOCTYPE svg [<!ENTITY x SYSTEM "file:///etc/passwd">]><svg>&x;</svg>',
       "entity declaration",
     ],
+    ['<!DOCTYPE svg SYSTEM "http://evil.example/x.dtd"><svg/>', "external document type"],
     ["<svg><style>@import 'https://evil.example/a.css';</style></svg>", "stylesheet import"],
     ["<svg><iframe src='x'/></svg>", "embedded content"],
   ])("refuses %s (%s)", (markup, reason) => {

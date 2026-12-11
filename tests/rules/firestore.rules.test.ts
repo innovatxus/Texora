@@ -784,10 +784,11 @@ const CASES: Record<string, Case[]> = {
 
   shops: [
     {
+      // Contact details, review notes and counters: never public, even once approved.
       name: "get approved",
       fixtures: ({ id }) => [[`shops/${id}`, shop({ status: "approved" })]],
       attempt: ({ db, id }) => getDoc(doc(db, "shops", id)),
-      expected: always,
+      expected: (p) => isOwner(p) || can(p, "merchants.review"),
     },
     {
       name: "get pending review",
@@ -806,7 +807,7 @@ const CASES: Record<string, Case[]> = {
       fixtures: ({ id }) => [[`shops/${id}`, shop({ status: "approved" })]],
       attempt: ({ db }) =>
         getDocs(query(collection(db, "shops"), where("status", "==", "approved"))),
-      expected: always,
+      expected: (p) => can(p, "merchants.review"),
     },
     {
       name: "list all",
@@ -847,7 +848,7 @@ const CASES: Record<string, Case[]> = {
         [`shops/${id}/locations/l1`, location()],
       ],
       attempt: ({ db, id }) => getDoc(doc(db, "shops", id, "locations", "l1")),
-      expected: always,
+      expected: (p) => isOwner(p) || can(p, "merchants.review"),
     },
     {
       name: "get archived location of an approved shop",

@@ -40,10 +40,23 @@ export function signInPathFor(pathname: string): string {
   return SIGN_IN_PATH;
 }
 
-/** Only same-site relative paths may be used as a post-sign-in redirect. */
+/**
+ * Only same-site relative paths may be used as a post-sign-in redirect.
+ * Browsers drop tabs and newlines from URLs and read a backslash as "/", so
+ * "/<tab>/evil.com" would become "//evil.com": anything with control
+ * characters or backslashes is refused, and what's left must resolve to
+ * this site's own origin (OWASP unvalidated-redirects guidance).
+ */
 export function safeNextPath(value: string | null | undefined, fallback = "/account"): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+  if (!value || value.length > 2048 || !value.startsWith("/")) return fallback;
+  if (/[\u0000-\u001f\u007f\\]/.test(value)) return fallback;
+  const base = "https://same-origin.invalid";
+  let url: URL;
+  try {
+    url = new URL(value, base);
+  } catch {
     return fallback;
   }
-  return value;
+  if (url.origin !== base) return fallback;
+  return `${url.pathname}${url.search}${url.hash}`;
 }

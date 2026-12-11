@@ -42,6 +42,8 @@ export const RATE_LIMITS = {
   aiSuggest: { limit: 100, windowSeconds: 60 * 60 },
   /** Orders and gift card purchases started per IP (stock is reserved for each). */
   placeOrder: { limit: 20, windowSeconds: 60 * 60 },
+  /** Customer care messages per IP, so the queue can't be flooded. */
+  contact: { limit: 5, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, { limit: number; windowSeconds: number }>;
 
 export type RateLimitAction = keyof typeof RATE_LIMITS;

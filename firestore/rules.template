@@ -273,17 +273,17 @@ service cloud.firestore {
       allow get, list, create, update, delete: if false;
     }
 
+    // Shops hold the merchant's contact details, the team's review notes and
+    // sales counters: only the merchant and the team read them. Shoppers get
+    // the public parts through the server, never from the database directly.
     match /shops/{shopId} {
-      allow get, list: if resource.data.status == 'approved'
-        || isVendor(resource.data.vendorId)
+      allow get, list: if isVendor(resource.data.vendorId)
         || can('merchants.review');
       allow create, update, delete: if false;
 
-      // Shoppers see a shop's active locations once the shop is approved.
+      // Ship-from addresses: the merchant and the team only.
       match /locations/{locationId} {
-        allow get, list: if (resource.data.status == 'active'
-            && get(/databases/$(database)/documents/shops/$(shopId)).data.status == 'approved')
-          || isVendor(resource.data.vendorId)
+        allow get, list: if isVendor(resource.data.vendorId)
           || can('merchants.review');
         allow create, update, delete: if false;
       }

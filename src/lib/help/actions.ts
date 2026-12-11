@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { runAction } from "@/lib/actions/run-action";
+import { clientIp, enforceRateLimit } from "@/lib/security/rate-limit";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 
 /** Customer care enquiry. Stored for the CS queue in the back office. */
@@ -26,6 +27,7 @@ export async function submitContactRequest(input: unknown) {
     }),
     access: { public: true },
     handler: async ({ orderNumber, ...request }) => {
+      await enforceRateLimit("contact", await clientIp());
       const ref = await getFirebaseAdmin()
         .db.collection("contactRequests")
         .add({

@@ -77,6 +77,12 @@ describe("safeNextPath", () => {
     ["https://evil.example", "/account"],
     ["//evil.example", "/account"],
     ["/\\evil.example", "/account"],
+    // Browsers strip tabs and newlines, turning these into "//evil.example".
+    ["/\t/evil.example", "/account"],
+    ["/\n/evil.example", "/account"],
+    ["/\r\n/evil.example", "/account"],
+    ["/%2F%2Fevil.example", "/%2F%2Fevil.example"],
+    ["/account?tab=orders#top", "/account?tab=orders#top"],
     ["", "/account"],
     [null, "/account"],
   ])("%s → %s", (input, expected) => {

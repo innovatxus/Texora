@@ -10,6 +10,8 @@ const DANGEROUS: ReadonlyArray<{ pattern: RegExp; reason: string }> = [
   { pattern: /<\s*foreignObject\b/i, reason: "foreign content" },
   { pattern: /<\s*(iframe|embed|object|audio|video|canvas)\b/i, reason: "embedded content" },
   { pattern: /<!ENTITY/i, reason: "entity declaration" },
+  // External DTDs (<!DOCTYPE … SYSTEM "…">) can make XML parsers fetch files (XXE).
+  { pattern: /<!DOCTYPE/i, reason: "external document type" },
   { pattern: /javascript\s*:/i, reason: "script URL" },
   { pattern: /data\s*:\s*text\/html/i, reason: "HTML data URL" },
   // Only in-document references (#id) are allowed; anything else fetches.
