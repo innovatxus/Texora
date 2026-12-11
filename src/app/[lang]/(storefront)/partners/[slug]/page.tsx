@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { buttonVariants } from "@/components/primitives";
-import { partnerBySlug, PARTNERS } from "@/config/partners";
+import { partnerBySlug, PARTNERS, type Partner } from "@/config/partners";
 import { getT, languageAlternates } from "@/i18n/server";
 
 /** Prerenders every partner page. */
@@ -24,15 +25,37 @@ export async function generateMetadata({
   };
 }
 
-/** Unknown partners answer with a real 404, so params are checked before streaming. */
+/** The store buttons that have a link. */
+async function StoreButtons({ partner }: { partner: Partner }) {
+  const t = await getT();
+  const style = buttonVariants({ variant: "primary" });
+  const stores = [
+    partner.apps.googlePlay && { href: partner.apps.googlePlay, label: t("Get it on Google Play") },
+    partner.apps.appStore && { href: partner.apps.appStore, label: t("Download on the App Store") },
+  ].filter((s): s is { href: string; label: string } => Boolean(s));
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row">
+      {stores.map((s) => (
+        <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className={style}>
+          {s.label}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+/** Unknown partners show the not-found page (D-039), so params are checked before streaming. */
 export const instant = false;
 
-/** A partner: what they do for merchants and where to get their app. */
+/**
+ * A partner: what the app does, screenshots, every tool, who it's for and
+ * where to get it. Images are small files served as they are.
+ */
 export default async function Page({ params }: PageProps<"/[lang]/partners/[slug]">) {
   const partner = partnerBySlug((await params).slug);
   if (!partner) notFound();
   const t = await getT();
-  const store = buttonVariants({ variant: "secondary" });
+  const [lead, ...about] = partner.about;
 
   return (
     <div className="container-page pt-6 pb-24">
@@ -43,57 +66,119 @@ export default async function Page({ params }: PageProps<"/[lang]/partners/[slug
           { label: partner.name, href: `/partners/${partner.slug}` },
         ]}
       />
-      <div className="mt-8 grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+
+      <header className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center">
+        <Image
+          src={partner.icon.src}
+          alt={t(partner.icon.alt)}
+          width={112}
+          height={112}
+          unoptimized
+          priority
+          className="rounded-3xl size-24 shrink-0 sm:size-28"
+        />
+        <div className="min-w-0">
           <p className="text-label text-ink-subtle">{t(partner.service)}</p>
-          <h1 className="mt-3 font-display text-5xl">{partner.name}</h1>
-          <div className="mt-6 flex max-w-prose flex-col gap-4 text-ink-soft">
-            {partner.about.map((paragraph) => (
-              <p key={paragraph}>{t(paragraph)}</p>
-            ))}
-          </div>
-          <h2 className="mt-10 text-label">{t("What you get")}</h2>
-          <ul className="mt-4 flex list-disc flex-col gap-2 ps-5">
-            {partner.offers.map((offer) => (
-              <li key={offer}>{t(offer)}</li>
-            ))}
-          </ul>
-        </div>
-        <aside
-          aria-labelledby="get-the-app"
-          className="h-fit border border-line bg-surface-muted p-6 lg:col-span-5"
-        >
-          <h2 id="get-the-app" className="font-display text-3xl">
-            {t("Get the {name} app", { name: partner.name })}
-          </h2>
-          <p className="mt-3 text-ink-soft">
-            {t("Download it from your phone's app store to get started.")}
-          </p>
-          <p className="mt-2 text-sm text-ink-subtle">
+          <h1 className="mt-2 font-display text-5xl">{partner.name}</h1>
+          <p className="mt-2 text-ink-soft">
             {t("By {publisher}", { publisher: partner.publisher })}
           </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-            {partner.apps.appStore && (
-              <a
-                href={partner.apps.appStore}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={store}
-              >
-                {t("Download on the App Store")}
-              </a>
-            )}
-            {partner.apps.googlePlay && (
-              <a
-                href={partner.apps.googlePlay}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={store}
-              >
-                {t("Get it on Google Play")}
-              </a>
-            )}
-          </div>
+        </div>
+      </header>
+      <p className="mt-6 max-w-prose font-display text-2xl">{t(lead ?? partner.summary)}</p>
+      <div className="mt-6">
+        <StoreButtons partner={partner} />
+      </div>
+
+      <section aria-labelledby="screens" className="mt-12">
+        <h2 id="screens" className="sr-only">
+          {t("Screenshots")}
+        </h2>
+        <ul className="-mx-4 flex snap-x snap-mandatory [scrollbar-width:thin] gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
+          {partner.screenshots.map((shot) => (
+            <li key={shot.src} className="w-56 shrink-0 snap-start md:w-auto">
+              <Image
+                src={shot.src}
+                alt={t(shot.alt)}
+                width={shot.width}
+                height={shot.height}
+                unoptimized
+                sizes="(min-width: 768px) 25vw, 14rem"
+                className="rounded-2xl h-auto w-full border border-line"
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="mt-14 grid gap-12 lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-12 lg:col-span-8">
+          <section aria-labelledby="about">
+            <h2 id="about" className="font-display text-3xl">
+              {t("About {name}", { name: partner.name })}
+            </h2>
+            <div className="mt-4 flex max-w-prose flex-col gap-4 text-ink-soft">
+              {about.map((paragraph) => (
+                <p key={paragraph}>{t(paragraph)}</p>
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="tools">
+            <h2 id="tools" className="font-display text-3xl">
+              {t("All {count} tools", { count: partner.tools.length })}
+            </h2>
+            <ul className="mt-6 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2">
+              {partner.tools.map((tool) => (
+                <li key={tool.name} className="bg-surface p-4 sm:odd:last:col-span-2">
+                  <p className="font-medium">{tool.name}</p>
+                  <p className="mt-1 text-sm text-ink-soft">{t(tool.text)}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section aria-labelledby="for-you">
+            <h2 id="for-you" className="font-display text-3xl">
+              {t("Built for your category")}
+            </h2>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {partner.categories.map((c) => (
+                <li key={c} className="border border-line bg-surface px-3 py-1.5 text-sm">
+                  {t(c)}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <aside className="flex h-fit flex-col gap-6 lg:col-span-4">
+          <section aria-labelledby="privacy" className="border border-line bg-surface-muted p-6">
+            <h2 id="privacy" className="font-display text-2xl">
+              {t(partner.privacy.title)}
+            </h2>
+            <p className="mt-3 text-ink-soft">{t(partner.privacy.text)}</p>
+          </section>
+          <section aria-labelledby="get-the-app" className="border border-line p-6">
+            <h2 id="get-the-app" className="font-display text-2xl">
+              {t("Get the {name} app", { name: partner.name })}
+            </h2>
+            <dl className="mt-4 flex flex-col divide-y divide-line text-sm">
+              {partner.facts.map((f) => (
+                <div key={f.label} className="flex justify-between gap-4 py-2">
+                  <dt className="text-ink-soft">{t(f.label)}</dt>
+                  <dd className="text-end">{t(f.value)}</dd>
+                </div>
+              ))}
+              <div className="flex justify-between gap-4 py-2">
+                <dt className="text-ink-soft">{t("Publisher")}</dt>
+                <dd className="text-end">{partner.publisher}</dd>
+              </div>
+            </dl>
+            <div className="mt-5">
+              <StoreButtons partner={partner} />
+            </div>
+          </section>
         </aside>
       </div>
     </div>

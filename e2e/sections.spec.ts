@@ -68,10 +68,16 @@ test("Shot Studio has a partner page linked from the footer", async ({ page }) =
   const response = await page.goto("/partners/shot-studio");
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1, name: "Shot Studio" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Get it on Google Play" })).toHaveAttribute(
-    "href",
-    "https://play.google.com/store/apps/details?id=com.iktechsol.shotstudio",
-  );
+  // At the top and again beside the store details.
+  const play = page.getByRole("link", { name: "Get it on Google Play" });
+  await expect(play).toHaveCount(2);
+  for (const link of await play.all())
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://play.google.com/store/apps/details?id=com.iktechsol.shotstudio",
+    );
+  await expect(page.getByRole("heading", { name: "All 23 tools" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /virtual model/ })).toBeVisible();
   expect((await page.goto("/partners"))?.status()).toBe(200);
   await expect(page.getByRole("main").getByRole("link", { name: /Shot Studio/ })).toHaveAttribute(
     "href",

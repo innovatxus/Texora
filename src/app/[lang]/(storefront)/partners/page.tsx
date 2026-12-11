@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { brand } from "@/config/brand";
 import { PARTNERS } from "@/config/partners";
@@ -37,6 +38,14 @@ export default async function Page() {
               href={`/partners/${p.slug}`}
               className="group flex h-full flex-col gap-2 border border-line bg-surface p-6 transition-colors hover:border-ink"
             >
+              <Image
+                src={p.icon.src}
+                alt=""
+                width={64}
+                height={64}
+                unoptimized
+                className="rounded-2xl mb-2 size-16"
+              />
               <span className="text-label text-ink-subtle">{t(p.service)}</span>
               <span className="font-display text-3xl">{p.name}</span>
               <span className="text-ink-soft">{t(p.summary)}</span>
