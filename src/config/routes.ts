@@ -25,6 +25,7 @@ export const STATIC_TOP_LEVEL_ROUTES = [
   "order-confirmation",
   "orders",
   "page-not-found",
+  "partners",
   "product",
   "sale",
   "search",

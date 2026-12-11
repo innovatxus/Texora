@@ -57,3 +57,31 @@ test("the header fits a 1024px screen in both languages", async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test("Shot Studio has a partner page linked from the footer", async ({ page }) => {
+  await gotoReady(page, "/");
+  const footer = page.getByRole("navigation", { name: "Footer" });
+  await expect(footer.getByRole("link", { name: "Shot Studio" })).toHaveAttribute(
+    "href",
+    "/partners/shot-studio",
+  );
+  const response = await page.goto("/partners/shot-studio");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1, name: "Shot Studio" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Get it on Google Play" })).toHaveAttribute(
+    "href",
+    "https://play.google.com/store/apps/details?id=com.iktechsol.shotstudio",
+  );
+  expect((await page.goto("/partners"))?.status()).toBe(200);
+  await expect(page.getByRole("main").getByRole("link", { name: /Shot Studio/ })).toHaveAttribute(
+    "href",
+    "/partners/shot-studio",
+  );
+});
+
+// Same PPR soft-404 limitation as unknown products (D-039): not-found page, noindex.
+test("an unknown partner shows the not-found page", async ({ page }) => {
+  await gotoReady(page, "/partners/nobody");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("We can't find that page");
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+});

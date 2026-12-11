@@ -127,8 +127,32 @@ export const cosmetics: Record<string, string> = {
   "Men's bags": "شنط رجالي",
   "Men's watches & jewellery": "ساعات ومجوهرات رجالي",
 
-  // Footer
+  // Footer and partner pages
   Partners: "الشركاء",
+  "All partners": "كل الشركاء",
+  "Services that work with {name} to help merchants sell.":
+    "خدمات بتشتغل مع {name} عشان تساعد التجار يبيعوا.",
+  "Learn more": "اعرف أكتر",
+  "AI product photography": "تصوير منتجات بالذكاء الاصطناعي",
+  "Studio-quality product photos from your phone, made with AI.":
+    "صور منتجات بجودة استوديو من موبايلك، بالذكاء الاصطناعي.",
+  "Shot Studio is Texora's product photography partner: an AI photo studio app for people who sell online. Take a photo of your product with your phone and turn it into a clean, professional shot ready for your listing.":
+    "شوت ستوديو شريك تكسورا في تصوير المنتجات: تطبيق استوديو تصوير بالذكاء الاصطناعي للي بيبيعوا أونلاين. صوّر منتجك بموبايلك وحوّله لصورة نضيفة واحترافية جاهزة لإعلانك.",
+  "Clear, well-lit photos help shoppers choose with confidence. Make your photos in Shot Studio, then add them to your products in the Texora merchant portal.":
+    "الصور الواضحة والمنوّرة كويس بتساعد المشترين يختاروا وهم واثقين. اعمل صورك على شوت ستوديو، وبعدين ضيفها لمنتجاتك من بوابة التجار في تكسورا.",
+  "Background removal and clean studio-white backgrounds":
+    "شيل الخلفية وخلفيات بيضا نضيفة زي الاستوديو",
+  "Ghost mannequin and virtual model shots for clothing":
+    "صور مانيكان مخفي وموديلز افتراضيين للهدوم",
+  "Object removal, backdrops and natural shadows": "شيل الحاجات الزيادة وخلفيات وظلال طبيعية",
+  "Photos ready to add to your Texora listings": "صور جاهزة تضيفها لإعلاناتك على تكسورا",
+  "By {publisher}": "من {publisher}",
+  "What you get": "هتاخد إيه",
+  "Get the {name} app": "نزّل تطبيق {name}",
+  "Download it from your phone's app store to get started.":
+    "نزّله من متجر التطبيقات على موبايلك وابدأ.",
+  "Download on the App Store": "نزّله من App Store",
+  "Get it on Google Play": "نزّله من Google Play",
 
   // Filters
   Finish: "اللمسة النهائية",

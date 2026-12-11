@@ -262,6 +262,8 @@ export const FOOTER_COLUMNS: readonly NavColumn[] = [
   {
     title: "Partners",
     links: [
+      { label: "Shot Studio", href: "/partners/shot-studio" },
+      { label: "All partners", href: "/partners" },
       { label: `Sell on ${brand.name}`, href: "/merchants" },
       { label: "Merchant sign in", href: "/merchant/sign-in" },
       { label: "Merchant help", href: "/help/merchants" },

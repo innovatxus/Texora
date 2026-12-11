@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { HELP_TOPICS } from "@/config/help";
+import { PARTNERS } from "@/config/partners";
 import { getCollection, getDepartmentCategories, getListingIndex } from "@/lib/catalog/queries";
 import { localizePath } from "@/i18n/config";
 import { siteUrl } from "@/lib/site-url";
@@ -52,6 +53,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...collections.flatMap((c) => (c ? [entry(`/collections/${c.slug}`, 0.7, "weekly")] : [])),
     ...products.map((p) => entry(`/product/${p.slug}`, 0.7, "weekly", new Date(p.createdAt))),
     entry("/merchants", 0.5, "monthly"),
+    entry("/partners", 0.5, "monthly"),
+    ...PARTNERS.map((p) => entry(`/partners/${p.slug}`, 0.5, "monthly")),
     entry("/help", 0.4, "monthly"),
     ...HELP_TOPICS.map((t) => entry(`/help/${t.slug}`, 0.3, "monthly")),
     entry("/gift-cards", 0.4, "monthly"),
