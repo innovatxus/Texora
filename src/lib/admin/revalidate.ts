@@ -1,6 +1,7 @@
 import "server-only";
 import { revalidateTag } from "next/cache";
 import { logger } from "@/lib/observability/logger";
+import { announcePages } from "@/lib/seo/indexnow";
 
 /**
  * Marks cached storefront data stale after a back office change. Visitors
@@ -15,5 +16,8 @@ export function invalidate(...tags: string[]): void {
     } catch (error) {
       logger.debug("cache.revalidate_skipped", { tag, error });
     }
-  }
+  } // A product page changed (published, edited, unpublished): tell search engines.
+  announcePages(
+    tags.filter((tag) => tag.startsWith("product:")).map((tag) => `/product/${tag.slice(8)}`),
+  );
 }

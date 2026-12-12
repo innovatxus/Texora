@@ -45,6 +45,7 @@ function product(id: string, overrides: Partial<ListingProduct> = {}): ListingPr
     ratingCount: 10,
     salesRank: 1,
     createdAt: NOW - 100 * DAY,
+    updatedAt: NOW - 100 * DAY,
     sizesInStock: ["S", "M"],
     inStockOnline: true,
     storesInStock: [],

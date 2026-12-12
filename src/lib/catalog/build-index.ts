@@ -69,6 +69,7 @@ export function buildListingProducts(
       ratingCount: p.ratingCount,
       salesRank: p.salesRank,
       createdAt: p.createdAt.getTime(),
+      updatedAt: p.updatedAt.getTime(),
       sizesInStock,
       inStockOnline: sizesInStock.length > 0,
       storesInStock,

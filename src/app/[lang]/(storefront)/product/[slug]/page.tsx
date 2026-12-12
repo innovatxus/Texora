@@ -20,7 +20,8 @@ import { sortProducts } from "@/lib/catalog/listing";
 import { getPdpData, listLiveProductSlugs, type PdpData } from "@/lib/catalog/pdp";
 import { getListingIndex, getProductsForIds } from "@/lib/catalog/queries";
 import { clientEnv } from "@/lib/env/client";
-import { getDeliveryTerms } from "@/lib/delivery/terms";
+import { getDeliveryTerms, type DeliveryTerms } from "@/lib/delivery/terms";
+import { productStructuredData } from "@/lib/seo/product-structured-data";
 import { getPublicShopById } from "@/lib/merchant/storefront";
 import { getT, languageAlternates, getLocale } from "@/i18n/server";
 import { smoothProse } from "@/lib/format/prose";
@@ -53,40 +54,25 @@ export async function generateMetadata({
   };
 }
 
-function productJsonLd(data: PdpData) {
+/** Product structured data (schema.org), with delivery and returns for Google's merchant listings. */
+function productJsonLd(data: PdpData, delivery: DeliveryTerms | null, category: string) {
   const { product, variants, summary } = data;
-  const url = new URL(`/product/${product.slug}`, clientEnv.NEXT_PUBLIC_SITE_URL).toString();
-  const inStock = variants.some((v) => v.online > 0);
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
+  const absolute = (path: string) => new URL(path, clientEnv.NEXT_PUBLIC_SITE_URL).toString();
+  return productStructuredData({
+    url: absolute(`/product/${product.slug}`),
     name: product.name,
     description: product.description,
     sku: product.styleId,
-    brand: { "@type": "Brand", name: brand.name },
-    image: product.colors.flatMap((c) =>
-      c.images.slice(0, 1).map((i) => new URL(i.url, clientEnv.NEXT_PUBLIC_SITE_URL).toString()),
-    ),
-    url,
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: CURRENCY,
-      lowPrice: (product.priceRange.min / 100).toFixed(2),
-      highPrice: (product.priceRange.max / 100).toFixed(2),
-      offerCount: variants.length,
-      availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url,
-    },
-    ...(summary.count > 0
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: summary.average,
-            reviewCount: summary.count,
-          },
-        }
-      : {}),
-  };
+    category,
+    images: product.colors.flatMap((c) => c.images.slice(0, 1).map((i) => absolute(i.url))),
+    price: product.priceRange.min,
+    currency: CURRENCY,
+    inStock: variants.some((v) => v.online > 0),
+    finalSale: product.badges.includes("final_sale"),
+    rating: { average: summary.average, count: summary.count },
+    delivery,
+    seller: brand.name,
+  });
 }
 
 async function CompleteTheLook({ ids }: { ids: string[] }) {
@@ -260,7 +246,13 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productJsonLd(data)).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(
+            productJsonLd(
+              data,
+              delivery,
+              [departmentLabel, categoryName].filter(Boolean).join(" › "),
+            ),
+          ).replace(/</g, "\\u003c"),
         }}
       />
       <div className="container-page pt-6 pb-16 lg:pt-10">

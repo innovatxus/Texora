@@ -135,6 +135,7 @@ export const cosmetics: Record<string, string> = {
   "Learn more": "اعرف أكتر",
   "AI product photography": "تصوير منتجات بالذكاء الاصطناعي",
   "By {publisher}": "من {publisher}",
+  "Look for this icon in the store": "دوّر على الأيقونة دي في المتجر",
   "Turn phone photos into studio product shots with 23 AI tools.":
     "حوّل صور موبايلك لصور منتجات بجودة استوديو بـ ٢٣ أداة ذكاء اصطناعي.",
   "Turn ordinary phone photos into professional product images, in seconds.":

@@ -44,6 +44,34 @@ async function StoreButtons({ partner }: { partner: Partner }) {
   );
 }
 
+/**
+ * The app as it looks in the store (icon, name, publisher) beside the
+ * download buttons, so shoppers and merchants recognise the right app there.
+ */
+async function StoreCard({ partner }: { partner: Partner }) {
+  const t = await getT();
+  return (
+    <div className="flex flex-col gap-4 border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 items-center gap-4">
+        <Image
+          src={partner.icon.src}
+          alt={t(partner.icon.alt)}
+          width={64}
+          height={64}
+          unoptimized
+          className="rounded-2xl shadow-sm size-16 shrink-0"
+        />
+        <div className="min-w-0">
+          <p className="font-medium">{partner.name}</p>
+          <p className="text-sm text-ink-soft">{partner.publisher}</p>
+          <p className="mt-1 text-xs text-ink-subtle">{t("Look for this icon in the store")}</p>
+        </div>
+      </div>
+      <StoreButtons partner={partner} />
+    </div>
+  );
+}
+
 /** Unknown partners show the not-found page (D-039), so params are checked before streaming. */
 export const instant = false;
 
@@ -86,8 +114,8 @@ export default async function Page({ params }: PageProps<"/[lang]/partners/[slug
         </div>
       </header>
       <p className="mt-6 max-w-prose font-display text-2xl">{t(lead ?? partner.summary)}</p>
-      <div className="mt-6">
-        <StoreButtons partner={partner} />
+      <div className="mt-6 max-w-2xl">
+        <StoreCard partner={partner} />
       </div>
 
       <section aria-labelledby="screens" className="mt-12">
@@ -160,9 +188,19 @@ export default async function Page({ params }: PageProps<"/[lang]/partners/[slug
             <p className="mt-3 text-ink-soft">{t(partner.privacy.text)}</p>
           </section>
           <section aria-labelledby="get-the-app" className="border border-line p-6">
-            <h2 id="get-the-app" className="font-display text-2xl">
-              {t("Get the {name} app", { name: partner.name })}
-            </h2>
+            <div className="flex items-center gap-4">
+              <Image
+                src={partner.icon.src}
+                alt=""
+                width={56}
+                height={56}
+                unoptimized
+                className="rounded-2xl shadow-sm size-14 shrink-0"
+              />
+              <h2 id="get-the-app" className="font-display text-2xl">
+                {t("Get the {name} app", { name: partner.name })}
+              </h2>
+            </div>
             <dl className="mt-4 flex flex-col divide-y divide-line text-sm">
               {partner.facts.map((f) => (
                 <div key={f.label} className="flex justify-between gap-4 py-2">

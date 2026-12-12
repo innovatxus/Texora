@@ -44,6 +44,8 @@ export interface ListingProduct {
   ratingCount: number;
   salesRank: number;
   createdAt: number;
+  /** Last change, for the sitemap's lastmod. */
+  updatedAt: number;
   /** Sizes in stock online in any colour or fit. */
   sizesInStock: string[];
   inStockOnline: boolean;

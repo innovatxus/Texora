@@ -51,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((c) => c.path.length > 1)
       .map((c) => entry(`/${c.path.join("/")}`, 0.8, "daily")),
     ...collections.flatMap((c) => (c ? [entry(`/collections/${c.slug}`, 0.7, "weekly")] : [])),
-    ...products.map((p) => entry(`/product/${p.slug}`, 0.7, "weekly", new Date(p.createdAt))),
+    ...products.map((p) => entry(`/product/${p.slug}`, 0.7, "weekly", new Date(p.updatedAt))),
     entry("/merchants", 0.5, "monthly"),
     entry("/partners", 0.5, "monthly"),
     ...PARTNERS.map((p) => entry(`/partners/${p.slug}`, 0.5, "monthly")),

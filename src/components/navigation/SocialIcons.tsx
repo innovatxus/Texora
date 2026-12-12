@@ -8,7 +8,7 @@ import {
   siYoutube,
   type SimpleIcon,
 } from "simple-icons";
-import { SOCIAL_LINKS, type SocialNetwork } from "@/config/navigation";
+import { PUBLIC_SOCIAL_LINKS, type SocialNetwork } from "@/config/navigation";
 import { getT } from "@/i18n/server";
 
 const ICONS: Record<SocialNetwork, SimpleIcon> = {
@@ -26,7 +26,7 @@ export async function SocialIcons() {
   const t = await getT();
   return (
     <ul aria-label={t("Follow us")} className="flex flex-wrap items-center gap-3">
-      {SOCIAL_LINKS.map((link) => {
+      {PUBLIC_SOCIAL_LINKS.map((link) => {
         const icon = ICONS[link.network];
         const color = link.network === "tiktok" ? "var(--color-ink)" : `#${icon.hex}`;
         return (

@@ -35,10 +35,26 @@ test("publishes Product structured data", async ({ page }) => {
   const product = blocks
     .map((b) => JSON.parse(b) as { "@type": string })
     .find((b) => b["@type"] === "Product") as
-    { name: string; offers: { "@type": string; lowPrice: string } } | undefined;
+    | {
+        name: string;
+        offers: {
+          "@type": string;
+          price: string;
+          priceCurrency: string;
+          itemCondition: string;
+          shippingDetails: unknown[];
+          hasMerchantReturnPolicy: { merchantReturnDays?: number };
+        };
+      }
+    | undefined;
   expect(product?.name).toBe("Linen Camp-Collar Shirt");
-  expect(product?.offers["@type"]).toBe("AggregateOffer");
-  expect(Number(product?.offers.lowPrice)).toBeGreaterThan(0);
+  // Google merchant listing fields: one Offer with delivery and returns.
+  expect(product?.offers["@type"]).toBe("Offer");
+  expect(Number(product?.offers.price)).toBeGreaterThan(0);
+  expect(product?.offers.priceCurrency).toBe("EGP");
+  expect(product?.offers.itemCondition).toBe("https://schema.org/NewCondition");
+  expect(product?.offers.shippingDetails).toHaveLength(2);
+  expect(product?.offers.hasMerchantReturnPolicy.merchantReturnDays).toBe(15);
 });
 
 test("choosing a colour updates the URL and selection", async ({ page }) => {

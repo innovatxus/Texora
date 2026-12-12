@@ -302,10 +302,24 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
   {
     network: "youtube",
     label: "YouTube",
-    href: "https://studio.youtube.com/channel/UCBf9GZ4K53q-LpUC1mPrN6g/videos/short?filter=%5B%5D&sort=%7B%22columnType%22%3A%22date%22%2C%22sortOrder%22%3A%22DESCENDING%22%7D",
+    href: "https://www.youtube.com/channel/UCBf9GZ4K53q-LpUC1mPrN6g",
   },
   { network: "pinterest", label: "Pinterest", href: "https://pin.it/4UJyHXwCI" },
 ];
+
+/** A profile link with an actual account in it (not a bare "https://wa.me/" placeholder). */
+export function isRealProfile(href: string): boolean {
+  try {
+    return new URL(href).pathname.replace(/\/+$/, "") !== "";
+  } catch {
+    return false;
+  }
+}
+
+/** The social links visitors see and search engines read: placeholders are left out. */
+export const PUBLIC_SOCIAL_LINKS: readonly SocialLink[] = SOCIAL_LINKS.filter((l) =>
+  isRealProfile(l.href),
+);
 
 /** Legal links in the footer, including the cookie settings control. */
 export const LEGAL_LINKS: readonly NavLink[] = [
