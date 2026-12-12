@@ -76,6 +76,15 @@ test("Shot Studio has a partner page linked from the footer", async ({ page }) =
       "href",
       "https://play.google.com/store/apps/details?id=com.iktechsol.shotstudio",
     );
+  const apple = page.getByRole("link", { name: "Download on the App Store" });
+  await expect(apple).toHaveCount(2);
+  await expect(apple.first()).toHaveAttribute(
+    "href",
+    "https://apps.apple.com/us/app/shot-studio-ai-photo-editor/id6824968096",
+  );
+  const needs = page.getByRole("region", { name: "What you need" });
+  await expect(needs).toContainText("iOS or iPadOS 15 or later");
+  await expect(needs).toContainText("Android");
   await expect(page.getByRole("heading", { name: "All 23 tools" })).toBeVisible();
   await expect(page.getByRole("img", { name: /virtual model/ })).toBeVisible();
   expect((await page.goto("/partners"))?.status()).toBe(200);

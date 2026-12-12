@@ -205,6 +205,18 @@ export const cosmetics: Record<string, string> = {
     "نزّله من متجر التطبيقات على موبايلك وابدأ.",
   "Download on the App Store": "نزّله من App Store",
   "Get it on Google Play": "نزّله من Google Play",
+  "What you need": "محتاج إيه",
+  "iPhone and iPad": "آيفون وآيباد",
+  "iOS or iPadOS 15 or later": "iOS أو iPadOS 15 أو أحدث",
+  "About 105 MB of free space": "مساحة فاضية حوالي 105 ميجا",
+  Mac: "ماك",
+  "macOS 12 or later, on a Mac with an M1 chip or later":
+    "macOS 12 أو أحدث، على ماك بمعالج M1 أو أحدث",
+  Android: "أندرويد",
+  "An Android phone or tablet with Google Play": "موبايل أو تابلت أندرويد عليه Google Play",
+  "All devices": "كل الأجهزة",
+  "The app is in English": "التطبيق باللغة الإنجليزية",
+  "Free to download": "التحميل مجاني",
 
   // Filters
   Finish: "اللمسة النهائية",

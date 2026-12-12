@@ -382,7 +382,7 @@ describe("merchant orders", () => {
       { carrier: "UPS", trackingNumber: "1Z999AA" },
       now,
     );
-    expect(view).toMatchObject({ status: "shipped", unshipped: [] });
+    expect(view).toMatchObject({ stage: "shipped", unshipped: [] });
     const order = (await db.collection("orders").doc(orderId).get()).data();
     // Texora's own line is still waiting, so the order is only partly shipped.
     expect(order?.status).toBe("partially_shipped");

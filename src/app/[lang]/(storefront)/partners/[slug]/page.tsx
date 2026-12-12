@@ -217,6 +217,23 @@ export default async function Page({ params }: PageProps<"/[lang]/partners/[slug
               <StoreButtons partner={partner} />
             </div>
           </section>
+          <section aria-labelledby="requirements" className="border border-line p-6">
+            <h2 id="requirements" className="font-display text-2xl">
+              {t("What you need")}
+            </h2>
+            <dl className="mt-4 flex flex-col gap-4 text-sm">
+              {partner.requirements.map((r) => (
+                <div key={r.platform}>
+                  <dt className="font-medium">{t(r.platform)}</dt>
+                  {r.needs.map((need) => (
+                    <dd key={need} className="mt-1 text-ink-soft">
+                      {t(need)}
+                    </dd>
+                  ))}
+                </div>
+              ))}
+            </dl>
+          </section>
         </aside>
       </div>
     </div>

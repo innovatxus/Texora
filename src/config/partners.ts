@@ -1,7 +1,7 @@
 /**
  * Texora's partners: services merchants can use alongside selling on
  * Texora. Each one has a page at /partners/{slug}. Shot Studio's details
- * come from its Google Play listing (December 2026).
+ * come from its Google Play and App Store listings (December 2026).
  */
 export interface PartnerImage {
   src: string;
@@ -33,6 +33,8 @@ export interface Partner {
   facts: ReadonlyArray<{ label: string; value: string }>;
   /** Where to get their app; a store is left out until its link is added. */
   apps: { appStore?: string; googlePlay?: string };
+  /** What a device needs to install the app, by platform, as the stores state it. */
+  requirements: ReadonlyArray<{ platform: string; needs: readonly string[] }>;
 }
 
 const SHOT = "/media/partners/shot-studio";
@@ -114,7 +116,17 @@ export const PARTNERS: readonly Partner[] = [
     ],
     apps: {
       googlePlay: "https://play.google.com/store/apps/details?id=com.iktechsol.shotstudio",
+      appStore: "https://apps.apple.com/us/app/shot-studio-ai-photo-editor/id6824968096",
     },
+    requirements: [
+      {
+        platform: "iPhone and iPad",
+        needs: ["iOS or iPadOS 15 or later", "About 105 MB of free space"],
+      },
+      { platform: "Mac", needs: ["macOS 12 or later, on a Mac with an M1 chip or later"] },
+      { platform: "Android", needs: ["An Android phone or tablet with Google Play"] },
+      { platform: "All devices", needs: ["The app is in English", "Free to download"] },
+    ],
   },
 ];
 
