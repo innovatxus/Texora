@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
-import { buttonVariants } from "@/components/primitives";
 import { partnerBySlug, PARTNERS, type Partner } from "@/config/partners";
-import { getT, languageAlternates } from "@/i18n/server";
+import { getLocale, getT, languageAlternates } from "@/i18n/server";
 
 /** Prerenders every partner page. */
 export function generateStaticParams() {
@@ -25,19 +24,56 @@ export async function generateMetadata({
   };
 }
 
-/** The store buttons that have a link. */
+const BADGES = "/media/partners/badges";
+
+/**
+ * The stores' own badges (Apple's and Google's artwork, in the page's
+ * language), all 40px tall as both guidelines ask, wrapping when narrow.
+ */
 async function StoreButtons({ partner }: { partner: Partner }) {
-  const t = await getT();
-  const style = buttonVariants({ variant: "primary" });
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
+  const lang = locale === "ar" ? "ar" : "en";
+  const { appStore, googlePlay } = partner.apps;
   const stores = [
-    partner.apps.googlePlay && { href: partner.apps.googlePlay, label: t("Get it on Google Play") },
-    partner.apps.appStore && { href: partner.apps.appStore, label: t("Download on the App Store") },
-  ].filter((s): s is { href: string; label: string } => Boolean(s));
+    ...(appStore
+      ? [
+          {
+            href: appStore,
+            label: t("Download on the App Store"),
+            src: `${BADGES}/app-store-${lang}.svg`,
+            width: 120,
+          },
+        ]
+      : []),
+    ...(googlePlay
+      ? [
+          {
+            href: googlePlay,
+            label: t("Get it on Google Play"),
+            src: `${BADGES}/google-play-${lang}.png`,
+            width: 134,
+          },
+        ]
+      : []),
+  ];
   return (
-    <div className="flex flex-col gap-3 sm:flex-row">
+    <div className="flex flex-wrap items-center gap-3">
       {stores.map((s) => (
-        <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className={style}>
-          {s.label}
+        <a
+          key={s.href}
+          href={s.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-lg inline-flex shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <Image
+            src={s.src}
+            alt={s.label}
+            width={s.width}
+            height={40}
+            unoptimized
+            className="h-10 w-auto"
+          />
         </a>
       ))}
     </div>
@@ -122,7 +158,7 @@ export default async function Page({ params }: PageProps<"/[lang]/partners/[slug
         <h2 id="screens" className="sr-only">
           {t("Screenshots")}
         </h2>
-        <ul className="-mx-4 flex snap-x snap-mandatory [scrollbar-width:thin] gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
+        <ul className="-mx-4 flex snap-x snap-mandatory scrollbar-thin gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
           {partner.screenshots.map((shot) => (
             <li key={shot.src} className="w-56 shrink-0 snap-start md:w-auto">
               <Image
@@ -140,7 +176,7 @@ export default async function Page({ params }: PageProps<"/[lang]/partners/[slug
       </section>
 
       <div className="mt-14 grid gap-12 lg:grid-cols-12">
-        <div className="flex min-w-0 flex-col gap-12 lg:col-span-8">
+        <div className="flex min-w-0 flex-col gap-12 lg:col-span-7 xl:col-span-8">
           <section aria-labelledby="about">
             <h2 id="about" className="font-display text-3xl">
               {t("About {name}", { name: partner.name })}
@@ -180,7 +216,7 @@ export default async function Page({ params }: PageProps<"/[lang]/partners/[slug
           </section>
         </div>
 
-        <aside className="flex h-fit flex-col gap-6 lg:col-span-4">
+        <aside className="flex h-fit flex-col gap-6 lg:col-span-5 xl:col-span-4">
           <section aria-labelledby="privacy" className="border border-line bg-surface-muted p-6">
             <h2 id="privacy" className="font-display text-2xl">
               {t(partner.privacy.title)}
