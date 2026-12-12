@@ -285,6 +285,8 @@ export type SocialNetwork =
 /** A social profile: replace each href with the shop's own page or number. */
 export interface SocialLink extends NavLink {
   network: SocialNetwork;
+  /** The account's main page, for search engines, when href opens a page inside it. */
+  profile?: string;
 }
 
 /** Social media links in the footer. */
@@ -302,7 +304,8 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
   {
     network: "youtube",
     label: "YouTube",
-    href: "https://www.youtube.com/channel/UCBf9GZ4K53q-LpUC1mPrN6g",
+    href: "https://www.youtube.com/channel/UCBf9GZ4K53q-LpUC1mPrN6g/playlists",
+    profile: "https://www.youtube.com/channel/UCBf9GZ4K53q-LpUC1mPrN6g",
   },
   { network: "pinterest", label: "Pinterest", href: "https://pin.it/4UJyHXwCI" },
 ];

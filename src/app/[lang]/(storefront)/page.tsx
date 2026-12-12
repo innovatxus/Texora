@@ -18,7 +18,7 @@ function SiteJsonLd() {
     logoPath: "/icons/icon-512.png",
     email: brand.support.email,
     phone: brand.support.phone,
-    profiles: PUBLIC_SOCIAL_LINKS.map((l) => l.href),
+    profiles: PUBLIC_SOCIAL_LINKS.map((l) => l.profile ?? l.href),
   });
   return (
     <script
