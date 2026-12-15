@@ -76,11 +76,50 @@ test.describe("merchant portal hardening", () => {
       "/merchant/shop/branding",
       "/merchant/shop/locations",
       "/merchant/shop/policies",
+      "/merchant/settings/links",
       "/merchant/settings/account",
       "/merchant/settings/security",
       "/merchant/settings/notifications",
     ])
       await expectNoAxeViolations(page, path);
+  });
+
+  test("settings: website and social accounts", async ({ page }, testInfo) => {
+    await merchantWithShop(page, testInfo);
+    // The website is no longer on the contact step.
+    await gotoReady(page, "/merchant/shop/policies");
+    await expect(page.getByRole("textbox", { name: "Website (optional)" })).toHaveCount(0);
+
+    await gotoReady(page, "/merchant/settings/account");
+    const menu = page.getByRole("navigation", { name: "Settings" });
+    await menu.getByRole("link", { name: "Website & social" }).click();
+    await expect(page).toHaveURL((u) => u.pathname === "/merchant/settings/links");
+    await page.waitForLoadState("networkidle");
+    await expect(menu.getByRole("link", { name: "Website & social" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    await page.getByRole("textbox", { name: "Website (optional)" }).fill("http://maisonrue.com");
+    await page.getByRole("textbox", { name: "Instagram" }).fill("@maison.rue");
+    await page.getByRole("textbox", { name: "TikTok" }).fill("maison.rue");
+    await page.getByRole("textbox", { name: "Facebook" }).fill("maisonrue");
+    await page.getByRole("textbox", { name: "WhatsApp number" }).fill("010 1234 5678");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    // Only https addresses.
+    await expect(page.getByText("Enter a full address starting with https://").first()).toBeVisible(
+      { timeout: 30_000 },
+    );
+    await page.getByRole("textbox", { name: "Website (optional)" }).fill("https://maisonrue.com");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Saved.", { exact: true })).toBeVisible({ timeout: 30_000 });
+
+    await page.reload();
+    await expect(page.getByRole("textbox", { name: "Website (optional)" })).toHaveValue(
+      "https://maisonrue.com",
+    );
+    await expect(page.getByRole("textbox", { name: "Instagram" })).toHaveValue("maison.rue");
+    await expect(page.getByRole("textbox", { name: "WhatsApp number" })).toHaveValue("1012345678");
   });
 
   test("another merchant's product, preview and orders are not found", async ({

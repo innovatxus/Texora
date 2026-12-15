@@ -113,7 +113,7 @@ export async function onboardSubmittedShop(page: Page, testInfo: { project: { na
   });
   await page.waitForSelector("html[data-hydrated]", { state: "attached" });
   await uploadAndCrop(page, 0, await png("logo.png", 800, 800, "#1f2a44"), "Crop your logo");
-  // The header preview shows the logo once processing finishes.
+  // The logo preview shows the logo once processing finishes.
   await expect(page.getByRole("figure").locator("img")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Save and continue" }).click();
   await expect(page).toHaveURL((u) => u.pathname === "/merchant/onboarding/contact", {

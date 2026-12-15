@@ -228,6 +228,8 @@ export const shopSocialSchema = z.object({
   instagram: handle("instagram").optional(),
   tiktok: handle("tiktok").optional(),
   facebook: handle("facebook").optional(),
+  /** A WhatsApp number shoppers can message, in E.164 form. */
+  whatsapp: e164PhoneSchema.optional(),
 });
 
 export const shopShippingSchema = z.object({
@@ -615,24 +617,33 @@ export const shopBrandingInputSchema = z.object({
 });
 export type ShopBrandingInput = z.infer<typeof shopBrandingInputSchema>;
 
-/** Onboarding step 3 / Shop › Policies. Optional fields arrive as "" from forms. */
+/** An optional form field: "" means left empty. */
+const blankable = <T extends z.ZodTypeAny>(schema: T) =>
+  schema.optional().or(z.literal("").transform(() => undefined));
+
+/** Settings › Website & social: the shop's website and social accounts. */
+export const shopLinksInputSchema = z.object({
+  shopId: idSchema,
+  website: blankable(websiteSchema),
+  social: z.object({
+    instagram: blankable(handle("instagram")),
+    tiktok: blankable(handle("tiktok")),
+    facebook: blankable(handle("facebook")),
+    whatsapp: blankable(e164PhoneSchema),
+  }),
+});
+export type ShopLinksInput = z.infer<typeof shopLinksInputSchema>;
+
+/**
+ * Onboarding step 3 / Shop › Policies: email, phone, returns and shipping
+ * (the website and social accounts are in Settings). Optional fields arrive
+ * as "" from forms.
+ */
 export const shopContactInputSchema = z.object({
   shopId: idSchema,
   contact: z.object({
     email: merchantEmailSchema,
-    phone: e164PhoneSchema.optional().or(z.literal("").transform(() => undefined)),
-    website: websiteSchema.optional().or(z.literal("").transform(() => undefined)),
-  }),
-  social: z.object({
-    instagram: handle("instagram")
-      .optional()
-      .or(z.literal("").transform(() => undefined)),
-    tiktok: handle("tiktok")
-      .optional()
-      .or(z.literal("").transform(() => undefined)),
-    facebook: handle("facebook")
-      .optional()
-      .or(z.literal("").transform(() => undefined)),
+    phone: blankable(e164PhoneSchema),
   }),
   returnPolicy: returnPolicySchema,
   shipping: z.object({

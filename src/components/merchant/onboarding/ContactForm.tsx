@@ -11,7 +11,7 @@ import type { ReturnPolicy, Shop } from "@/lib/validation/merchant";
 import { useRouter, useT } from "@/i18n/client";
 
 /** Calling codes offered in the phone field; numbers are stored in E.164 form. */
-const COUNTRIES = [
+export const COUNTRIES = [
   { value: "20", label: "Egypt (+20)" },
   { value: "966", label: "Saudi Arabia (+966)" },
   { value: "971", label: "United Arab Emirates (+971)" },
@@ -42,7 +42,6 @@ export function splitPhone(e164: string | undefined): { country: string; nationa
 const FIELD_IDS: Record<string, string> = {
   "contact.email": "contact-email",
   "contact.phone": "contact-phone",
-  "contact.website": "contact-website",
   "shipping.shipsFromLocationId": "contact-ships-from",
 };
 
@@ -53,7 +52,7 @@ export function ContactForm({
   shipFromOptions,
 }: {
   mode: FormMode;
-  shop: Pick<Shop, "id" | "contact" | "social" | "returnPolicy" | "shipping">;
+  shop: Pick<Shop, "id" | "contact" | "returnPolicy" | "shipping">;
   shipFromOptions: ReadonlyArray<{ value: string; label: string }>;
 }) {
   const t = useT();
@@ -63,7 +62,6 @@ export function ContactForm({
     email: shop.contact.email,
     country: phone.country,
     national: phone.national,
-    website: shop.contact.website ?? "",
     shipsFrom: shop.shipping.shipsFromLocationId ?? "",
     processingTime: shop.shipping.processingTime,
   });
@@ -88,13 +86,6 @@ export function ContactForm({
       contact: {
         email: values.email,
         phone: national ? `+${values.country}${national}` : "",
-        website: values.website.trim(),
-      },
-      // Social handles are no longer asked for; any already saved are kept as they are.
-      social: {
-        instagram: shop.social.instagram ?? "",
-        tiktok: shop.social.tiktok ?? "",
-        facebook: shop.social.facebook ?? "",
       },
       returnPolicy,
       shipping: { shipsFromLocationId: values.shipsFrom, processingTime: values.processingTime },
@@ -158,15 +149,6 @@ export function ContactForm({
             error={errors["contact.phone"]}
           />
         </div>
-        <Input
-          id="contact-website"
-          label={t("Website (optional)")}
-          type="url"
-          placeholder={t("https://")}
-          value={values.website}
-          onChange={(e) => set("website", e.target.value)}
-          error={errors["contact.website"]}
-        />
       </section>
 
       <section aria-labelledby="returns-title" className="flex flex-col gap-3">

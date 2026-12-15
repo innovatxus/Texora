@@ -192,6 +192,7 @@ export async function requestCustomerPasswordReset(email: string, ip: string): P
       ),
     }),
     kind: "customer_password_reset",
+    retry: false,
   });
 }
 

@@ -1,35 +1,21 @@
-import { Link as NextLink } from "@/i18n/client";
+import { SettingsNav } from "@/components/merchant/settings/SettingsNav";
 import { getT } from "@/i18n/server";
 
-const TABS = [
-  { href: "/merchant/settings/account", label: "Account" },
-  { href: "/merchant/settings/security", label: "Security" },
-  { href: "/merchant/settings/notifications", label: "Notifications" },
-] as const;
-
-/** Account settings (journey §13): about the person, not the shop. */
+/**
+ * Settings (journey §13): the shop's website and social accounts, then the
+ * person's own account, security and notifications, with a grouped menu.
+ */
 export default async function SettingsLayout({
   children,
 }: LayoutProps<"/[lang]/merchant/settings">) {
   const t = await getT();
   return (
-    <div className="flex max-w-4xl flex-col gap-8">
+    <div className="flex max-w-5xl flex-col gap-8">
       <h1 className="font-display text-4xl">{t("Settings")}</h1>
-      <nav aria-label={t("Settings")} className="overflow-x-auto border-b border-line">
-        <ul className="flex gap-6 text-sm">
-          {TABS.map((tab) => (
-            <li key={tab.href}>
-              <NextLink
-                href={tab.href}
-                className="flex min-h-11 items-center underline-offset-4 hover:underline"
-              >
-                {t(tab.label)}
-              </NextLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      {children}
+      <div className="grid gap-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12">
+        <SettingsNav />
+        <div className="min-w-0">{children}</div>
+      </div>
     </div>
   );
 }

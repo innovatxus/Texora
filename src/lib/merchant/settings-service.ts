@@ -62,7 +62,7 @@ export async function changeEmail(
     before: { email: merchant.email },
     after: { email },
   });
-  await sendMerchantVerification(email, merchant.username);
+  await sendMerchantVerification(actor.session.uid, email, merchant.username);
 }
 
 /** Changes the username (the lock moves in one transaction), at most once every 30 days. */

@@ -18,9 +18,19 @@ export interface EmailMessage {
   ref?: string;
   /** The recipient's language: the template renders in it (English by default). */
   locale?: Locale;
+  /**
+   * Whether a failed send is kept and retried later (default yes). Off for
+   * links that expire soon or have their own backup, such as sign-in links.
+   */
+  retry?: boolean;
 }
 
 let resend: Resend | null = null;
+
+/** Emails our provider refused, waiting to be sent again. */
+const RETRY_COLLECTION = "emailRetry";
+/** Retries stop after this long: the news in them is stale by then. */
+const RETRY_FOR_MS = 3 * 86_400_000;
 
 /**
  * Sends transactional email through Resend. Without an API key (local
@@ -50,6 +60,24 @@ export async function sendEmail(
         ref: message.ref,
         error: error?.message,
       });
+      // Kept for a later retry, so a provider outage (or a sending domain that
+      // lost its DNS records) delays mail instead of losing it.
+      if (message.retry !== false) {
+        await getFirebaseAdmin()
+          .db.collection(RETRY_COLLECTION)
+          .add({
+            to: message.to,
+            subject: message.subject,
+            kind: message.kind,
+            ref: message.ref ?? null,
+            html,
+            text,
+            attempts: 1,
+            lastError: error?.message ?? "No response",
+            createdAt: new Date(),
+          })
+          .catch((saveError: unknown) => logger.error("email.retry_save_failed", { saveError }));
+      }
       throw new Error("Email could not be sent");
     }
     return { id: data.id, transport: "resend" };
@@ -68,4 +96,58 @@ export async function sendEmail(
       createdAt: new Date(),
     });
   return { id: ref.id, transport: "outbox" };
+}
+
+/**
+ * Sends the emails our provider refused earlier. Sent ones are removed;
+ * ones older than three days are dropped (and logged). Runs on a schedule.
+ */
+export async function retryFailedEmails(
+  now: Date = new Date(),
+): Promise<{ sent: number; failed: number; dropped: number }> {
+  const result = { sent: 0, failed: 0, dropped: 0 };
+  if (!serverEnv.RESEND_API_KEY) return result;
+  resend ??= new Resend(serverEnv.RESEND_API_KEY);
+  const snap = await getFirebaseAdmin().db.collection(RETRY_COLLECTION).limit(100).get();
+  for (const doc of snap.docs) {
+    const mail = doc.data() as {
+      to: string;
+      subject: string;
+      kind: string;
+      ref: string | null;
+      html: string;
+      text: string;
+      attempts: number;
+      createdAt: { toDate(): Date };
+    };
+    if (now.getTime() - mail.createdAt.toDate().getTime() > RETRY_FOR_MS) {
+      logger.error("email.retry_dropped", { kind: mail.kind, ref: mail.ref });
+      await doc.ref.delete();
+      result.dropped += 1;
+      continue;
+    }
+    const { error } = await resend.emails.send({
+      from: serverEnv.EMAIL_FROM,
+      to: mail.to,
+      subject: mail.subject,
+      html: mail.html,
+      text: mail.text,
+      tags: [{ name: "kind", value: mail.kind }],
+    });
+    if (error) {
+      await doc.ref.update({ attempts: mail.attempts + 1, lastError: error.message });
+      result.failed += 1;
+    } else {
+      await doc.ref.delete();
+      result.sent += 1;
+    }
+  }
+  if (result.failed > 0) logger.error("email.retry_still_failing", result);
+  return result;
+}
+
+/** How many emails are waiting to be sent again (shown to the team when not zero). */
+export async function countFailedEmails(): Promise<number> {
+  const snap = await getFirebaseAdmin().db.collection(RETRY_COLLECTION).count().get();
+  return snap.data().count;
 }

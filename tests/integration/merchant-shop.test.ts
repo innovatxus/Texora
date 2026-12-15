@@ -258,7 +258,6 @@ describe("contact & policies", () => {
     const input = {
       shopId,
       contact: { email: "hello@maisonrue.com", phone: "+201012345678" },
-      social: { instagram: "maison.rue" },
       returnPolicy: { mode: "platform" as const },
       shipping: { processingTime: "3-5" as const },
     };
@@ -275,6 +274,36 @@ describe("contact & policies", () => {
         now,
       ),
     ).rejects.toMatchObject({ field: "shipping.shipsFromLocationId" });
+  });
+
+  it("keeps the website and social accounts (saved in Settings) when contact is saved", async () => {
+    await shops.saveShopLinks(
+      actor,
+      {
+        shopId,
+        website: "https://maisonrue.com",
+        social: { instagram: "maison.rue", whatsapp: "+201012345678" },
+      },
+      now,
+    );
+    await shops.saveShopContact(
+      actor,
+      {
+        shopId,
+        contact: { email: "hi@maisonrue.com" },
+        returnPolicy: { mode: "platform" },
+        shipping: { processingTime: "1-2" },
+      },
+      now,
+    );
+    const shop = await getShop(shopId);
+    expect(shop?.contact).toEqual({ email: "hi@maisonrue.com", website: "https://maisonrue.com" });
+    expect(shop?.social).toEqual({ instagram: "maison.rue", whatsapp: "+201012345678" });
+    // Emptied fields are removed.
+    await shops.saveShopLinks(actor, { shopId, social: { tiktok: "maison.rue" } }, now);
+    const after = await getShop(shopId);
+    expect(after?.contact.website).toBeUndefined();
+    expect(after?.social).toEqual({ tiktok: "maison.rue" });
   });
 });
 

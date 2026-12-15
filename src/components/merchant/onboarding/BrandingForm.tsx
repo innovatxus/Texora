@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { skipOptimizer } from "@/lib/media/optimizer";
 import { useEffect, useState, type FormEvent } from "react";
+import { StoreIcon } from "@/components/icons";
 import { FormMessage } from "@/components/merchant/forms/ErrorSummary";
 import { savedAt, StepFooter, type FormMode } from "@/components/merchant/forms/StepFooter";
 import { Uploader } from "@/components/merchant/media/Uploader";
@@ -20,25 +21,29 @@ interface Props {
   logo?: MerchantImage | undefined;
 }
 
-/** A small version of the shop header: the green banner with the logo and name. */
-function HeaderPreview({ logo, shopName }: { logo: MerchantImage | undefined; shopName: string }) {
+/** The current logo in a small square, or an empty square until there is one. */
+function LogoPreview({ logo }: { logo: MerchantImage | undefined }) {
   const t = useT();
   return (
-    <figure className="flex flex-col gap-2 text-xs text-ink-soft">
-      <div className="flex min-h-28 items-center gap-4 bg-brand px-5 py-6 text-surface">
-        {logo && (
-          <Image
-            src={logo.url}
-            unoptimized={skipOptimizer(logo.url)}
-            alt=""
-            width={64}
-            height={64}
-            className="size-16 border-2 border-surface bg-surface object-cover"
-          />
-        )}
-        <span className="font-display text-3xl break-words">{shopName}</span>
-      </div>
-      <figcaption>{t("How the top of your shop page looks")}</figcaption>
+    <figure className="shrink-0">
+      {logo ? (
+        <Image
+          src={logo.url}
+          unoptimized={skipOptimizer(logo.url)}
+          alt=""
+          width={80}
+          height={80}
+          className="size-20 border border-line bg-surface object-cover"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="flex size-20 items-center justify-center border border-dashed border-ink-subtle bg-surface-muted text-ink-subtle"
+        >
+          <StoreIcon className="size-6" />
+        </div>
+      )}
+      <figcaption className="sr-only">{logo ? t("Your logo") : t("No logo yet")}</figcaption>
     </figure>
   );
 }
@@ -92,11 +97,10 @@ export function BrandingForm({ mode, shopId, shopName, logo }: Props) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-10">
-      <section aria-labelledby="logo-title" className="flex flex-col gap-4">
+      <section aria-labelledby="logo-title" className="flex max-w-lg flex-col gap-3">
         <h2 id="logo-title" className="font-display text-2xl">
           {t("Logo")}
         </h2>
-        <HeaderPreview logo={logoImage} shopName={shopName} />
         <Uploader
           kind="logo"
           shopId={shopId}
@@ -107,6 +111,10 @@ export function BrandingForm({ mode, shopId, shopName, logo }: Props) {
             "Square, at least {width}×{height} px, PNG, JPG, WebP or SVG, up to 5 MB.",
             { width: MERCHANT_LIMITS.logo.minWidth, height: MERCHANT_LIMITS.logo.minHeight },
           )}
+          compact={{
+            preview: <LogoPreview logo={logoImage} />,
+            choose: logoImage ? t("Change logo") : t("Choose a logo"),
+          }}
         />
         <UploadQueue ownerKey={logoKey} />
       </section>

@@ -5,6 +5,7 @@ import type { MediaKind } from "@/config/merchant";
 import { acceptAttribute, cropAspect } from "@/lib/merchant/media/rules";
 import { checkFile, readImageSize } from "@/lib/merchant/media/file-checks";
 import type { CropRect } from "@/lib/merchant/media/rules";
+import { buttonVariants } from "@/components/primitives";
 import { cn } from "@/lib/utils/cn";
 import { useUploadStore } from "@/stores/uploads";
 import { ImageCropper } from "./ImageCropper";
@@ -32,6 +33,7 @@ export function Uploader({
   alt,
   className,
   inputId: givenInputId,
+  compact,
 }: {
   kind: MediaKind;
   shopId: string;
@@ -45,6 +47,11 @@ export function Uploader({
   className?: string;
   /** Id for the file input, so a label elsewhere (a photo card) can open the picker. */
   inputId?: string;
+  /**
+   * A single small field instead of the drop area: this preview (the current
+   * logo) beside a button and the instructions. Dropping a file still works.
+   */
+  compact?: { preview: ReactNode; choose: string };
 }) {
   const t = useT();
   const generatedId = useId();
@@ -91,15 +98,89 @@ export function Uploader({
     void handleFiles(event.dataTransfer.files);
   };
 
+  const dropHandlers = {
+    onDragOver: (e: DragEvent) => {
+      e.preventDefault();
+      setDragging(true);
+    },
+    onDragLeave: () => setDragging(false),
+    onDrop,
+  };
+
+  const picker = (
+    <input
+      ref={pickerRef}
+      id={inputId}
+      type="file"
+      accept={acceptAttribute(kind)}
+      multiple={multiple}
+      aria-describedby={error ? errorId : undefined}
+      className="peer sr-only"
+      onChange={(e) => {
+        void handleFiles(e.target.files);
+        e.target.value = "";
+      }}
+    />
+  );
+
+  const errorText = error && (
+    <p id={errorId} role="alert" className="text-sm text-sale">
+      {error}
+    </p>
+  );
+
+  const cropper = pending && aspect && (
+    <ImageCropper
+      open
+      onOpenChange={(open) => !open && closeCropper()}
+      src={pending.url}
+      width={pending.width}
+      height={pending.height}
+      aspect={aspect}
+      title={cropTitle ?? t("Crop your image")}
+      onConfirm={(crop) => {
+        add(pending.file, crop);
+        closeCropper();
+      }}
+    />
+  );
+
+  if (compact) {
+    return (
+      <div className={cn("flex flex-col gap-2", className)}>
+        <div
+          {...dropHandlers}
+          className={cn(
+            "flex items-center gap-4 border p-3 transition-colors",
+            dragging ? "border-ink bg-surface-muted" : "border-line bg-surface",
+            error && "border-sale",
+          )}
+        >
+          {compact.preview}
+          <div className="flex min-w-0 flex-col items-start gap-1.5">
+            {picker}
+            <label
+              htmlFor={inputId}
+              className={cn(
+                buttonVariants({ variant: "secondary", size: "sm" }),
+                "cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus",
+              )}
+            >
+              {compact.choose}
+            </label>
+            <p className="text-xs text-ink-soft">{instructions}</p>
+          </div>
+        </div>
+        {errorText}
+        {cropper}
+      </div>
+    );
+  }
+
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
+        {...dropHandlers}
         className={cn(
           "flex flex-col items-center gap-3 border border-dashed px-6 py-8 text-center text-sm transition-colors",
           dragging ? "border-ink bg-surface-muted" : "border-ink-subtle bg-surface",
@@ -126,19 +207,7 @@ export function Uploader({
             {t("Take a photo")}
           </button>
         )}
-        <input
-          ref={pickerRef}
-          id={inputId}
-          type="file"
-          accept={acceptAttribute(kind)}
-          multiple={multiple}
-          aria-describedby={error ? errorId : undefined}
-          className="sr-only"
-          onChange={(e) => {
-            void handleFiles(e.target.files);
-            e.target.value = "";
-          }}
-        />
+        {picker}
         {kind === "productImage" && (
           <input
             ref={cameraRef}
@@ -155,26 +224,8 @@ export function Uploader({
           />
         )}
       </div>
-      {error && (
-        <p id={errorId} role="alert" className="text-sm text-sale">
-          {error}
-        </p>
-      )}
-      {pending && aspect && (
-        <ImageCropper
-          open
-          onOpenChange={(open) => !open && closeCropper()}
-          src={pending.url}
-          width={pending.width}
-          height={pending.height}
-          aspect={aspect}
-          title={cropTitle ?? t("Crop your image")}
-          onConfirm={(crop) => {
-            add(pending.file, crop);
-            closeCropper();
-          }}
-        />
-      )}
+      {errorText}
+      {cropper}
     </div>
   );
 }

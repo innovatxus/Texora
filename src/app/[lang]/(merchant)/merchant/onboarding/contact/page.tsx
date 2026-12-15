@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Contact & policies") };
 }
 
-/** Step 3: public contact details, social handles, returns and shipping. */
+/** Step 3: public email and phone, returns and shipping (website and social are in Settings). */
 export default async function Page() {
   const t = await getT();
   const { shop } = await getMerchantContext();

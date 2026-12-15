@@ -7,6 +7,7 @@ import { AdminPageHeader, DataTable, Panel, StatCard } from "@/components/admin/
 import { getQueueCounts, listLowStock, listRecentOrders } from "@/lib/admin/dashboard";
 import { summariseSales } from "@/lib/admin/metrics";
 import { brand } from "@/config/brand";
+import { countFailedEmails } from "@/lib/email/send";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { hasPermission } from "@/lib/auth/rbac";
 import { Link as NextLink } from "@/i18n/client";
@@ -22,10 +23,12 @@ async function Dashboard() {
   const can = (p: Parameters<typeof hasPermission>[1]) => hasPermission(session.role, p);
   const showSales = can("reports.read") || can("orders.read");
 
-  const [orders, lowStock, queues] = await Promise.all([
+  const [orders, lowStock, queues, failedEmails] = await Promise.all([
     showSales ? listRecentOrders(30) : Promise.resolve([]),
     can("inventory.read") ? listLowStock(8) : Promise.resolve([]),
     getQueueCounts(),
+    // Email delivery problems are for the platform owner only.
+    session.role === "super_admin" ? countFailedEmails().catch(() => 0) : Promise.resolve(0),
   ]);
   const sales = summariseSales(orders, new Date(), 30);
 
@@ -35,6 +38,19 @@ async function Dashboard() {
         title={t("Dashboard")}
         description={t("The last 30 days and the work waiting for you.")}
       />
+
+      {failedEmails > 0 && (
+        <div role="alert" className="border border-sale bg-surface p-4 text-sm">
+          <p className="font-medium text-sale">
+            {t("{count} emails couldn't be sent", { count: failedEmails })}
+          </p>
+          <p className="mt-1 text-ink-soft">
+            {t(
+              "Our email provider is refusing mail. Check that the texora.io domain shows Verified in Resend (its DNS records at Hostinger). Waiting emails are sent again automatically once it works.",
+            )}
+          </p>
+        </div>
+      )}
 
       {showSales && (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

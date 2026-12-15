@@ -195,6 +195,31 @@ describe("email verification", () => {
   });
 });
 
+describe("backup verification email", () => {
+  it("has Firebase Auth send its own verification link when ours can't be sent", async () => {
+    const { sendFirebaseVerificationEmail, signInWithCustomToken } =
+      await import("@/lib/auth/identity");
+    const backupEmail = `backup-${run}@example.com`;
+    const user = await auth.createUser({ email: backupEmail, password: PASSWORD });
+    cleanupUids.push(user.uid);
+    const { idToken } = await signInWithCustomToken(await auth.createCustomToken(user.uid));
+    await sendFirebaseVerificationEmail(idToken, "https://www.texora.io/merchant");
+    // The Auth emulator lists the links it would have emailed.
+    const project = process.env.FIREBASE_PROJECT_ID ?? auth.app.options.projectId;
+    const response = await fetch(
+      `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/emulator/v1/projects/${project}/oobCodes`,
+    );
+    const { oobCodes } = (await response.json()) as {
+      oobCodes: Array<{ email: string; requestType: string; oobCode: string }>;
+    };
+    const code = oobCodes.find((c) => c.email === backupEmail && c.requestType === "VERIFY_EMAIL");
+    expect(code).toBeDefined();
+    // The link works with our own verification page too.
+    expect(await service.verifyMerchantEmail(code?.oobCode ?? "")).toEqual({ status: "verified" });
+    expect((await auth.getUser(user.uid)).emailVerified).toBe(true);
+  });
+});
+
 describe("verifyMerchantCredentials", () => {
   it("signs in with a username or an email", async () => {
     const byName = await service.verifyMerchantCredentials(

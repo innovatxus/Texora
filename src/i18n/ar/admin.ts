@@ -81,6 +81,9 @@ export const admin: Catalogue = {
 
   // Dashboard
   "The last 30 days and the work waiting for you.": "آخر ٣٠ يوم والشغل اللي مستنيك.",
+  "{count} emails couldn't be sent": "{count} إيميل ماتبعتوش",
+  "Our email provider is refusing mail. Check that the texora.io domain shows Verified in Resend (its DNS records at Hostinger). Waiting emails are sent again automatically once it works.":
+    "مزوّد الإيميل رافض يبعت. اتأكد إن دومين texora.io ظاهر Verified في Resend (سجلات الـ DNS بتاعته على Hostinger). الإيميلات المستنية هتتبعت تاني لوحدها أول ما يشتغل.",
   "Net of refunds": "بعد خصم الاسترداد",
   "Average order": "متوسط الطلب",
   Conversion: "معدل التحويل",

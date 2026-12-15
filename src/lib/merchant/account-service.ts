@@ -7,6 +7,7 @@ import {
   confirmPasswordReset,
   IdentityError,
   oobCodeFromLink,
+  sendFirebaseVerificationEmail,
   signInWithCustomToken,
   signInWithPassword,
   verifyPasswordResetCode,
@@ -107,12 +108,25 @@ async function attachMerchant(
   return vendorId;
 }
 
-/** Sends (or re-sends) the verification link. Failures are logged; the merchant can resend. */
-export async function sendMerchantVerification(email: string, username: string): Promise<void> {
+/** How a verification email went out: our own email, Firebase's backup email, or not at all. */
+export type VerificationDelivery = "sent" | "backup" | "failed";
+
+/**
+ * Sends (or re-sends) the verification link. If our email provider refuses
+ * (for example the sending domain lost its DNS records), Firebase Auth sends
+ * its own verification email instead, so the merchant still gets a link.
+ * Every failure is logged; the result says whether a link went out at all.
+ */
+export async function sendMerchantVerification(
+  uid: string,
+  email: string,
+  username: string,
+): Promise<VerificationDelivery> {
+  const locale = await getRequestLocale();
+  const continueUrl = siteUrl(localizePath("/merchant", locale));
   try {
-    const locale = await getRequestLocale();
     const link = await getFirebaseAdmin().auth.generateEmailVerificationLink(email, {
-      url: siteUrl(localizePath("/merchant", locale)),
+      url: continueUrl,
     });
     const ours = siteUrl(
       localizePath(
@@ -128,9 +142,26 @@ export async function sendMerchantVerification(email: string, username: string):
       }),
       template: createElement(MerchantVerifyEmail, { brandName: brand.name, username, link: ours }),
       kind: "merchant_verify_email",
+      // Firebase's own email is the backup below, not a later retry.
+      retry: false,
     });
+    return "sent";
   } catch (error) {
     logger.error("merchant.verification_email_failed", { error });
+  }
+  try {
+    const { idToken } = await signInWithCustomToken(
+      await getFirebaseAdmin().auth.createCustomToken(uid),
+    );
+    await sendFirebaseVerificationEmail(idToken, continueUrl).catch(() =>
+      // A return address Firebase doesn't accept: send the link without it.
+      sendFirebaseVerificationEmail(idToken),
+    );
+    logger.warn("merchant.verification_email_backup_used", { uid });
+    return "backup";
+  } catch (error) {
+    logger.error("merchant.verification_email_backup_failed", { error });
+    return "failed";
   }
 }
 
@@ -158,7 +189,7 @@ export async function registerMerchant(
     const vendorId = await attachMerchant(uid, input.email, input.username, now);
     // Claims are set, so this token carries role "vendor" and the vendorId.
     const { idToken } = await signInWithPassword(input.email, input.password);
-    await sendMerchantVerification(input.email, input.username);
+    await sendMerchantVerification(uid, input.email, input.username);
     return { uid, vendorId, idToken };
   } catch (error) {
     await auth.deleteUser(uid).catch(() => {});
@@ -206,7 +237,7 @@ export async function upgradeToMerchant(
 
   const vendorId = await attachMerchant(uid, user.email.toLowerCase(), username, now);
   const { idToken } = await signInWithCustomToken(await auth.createCustomToken(uid));
-  if (!user.emailVerified) await sendMerchantVerification(user.email, username);
+  if (!user.emailVerified) await sendMerchantVerification(uid, user.email, username);
   else await markEmailVerified(vendorId);
   return { uid, vendorId, idToken };
 }
@@ -272,7 +303,13 @@ export async function resendMerchantVerification(uid: string, vendorId: string):
   if (await syncEmailVerified(uid, vendorId)) {
     throw new ActionError("conflict", "Your email is already verified.");
   }
-  await sendMerchantVerification(merchant.email, merchant.username);
+  const delivery = await sendMerchantVerification(uid, merchant.email, merchant.username);
+  if (delivery === "failed") {
+    throw new ActionError(
+      "conflict",
+      "We couldn't send the email right now. Please try again in a few minutes.",
+    );
+  }
 }
 
 // ---------------------------------------------------------------- sign-in & recovery
@@ -355,6 +392,7 @@ export async function requestMerchantPasswordReset(email: string, ip: string): P
     subject: emailTranslator(locale)("Reset your {brand} merchant password", { brand: brand.name }),
     template: createElement(MerchantPasswordResetEmail, { brandName: brand.name, link: ours }),
     kind: "merchant_password_reset",
+    retry: false,
   });
 }
 

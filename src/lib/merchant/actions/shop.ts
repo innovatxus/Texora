@@ -9,6 +9,7 @@ import {
   shopBasicsSchema,
   shopBrandingInputSchema,
   shopContactInputSchema,
+  shopLinksInputSchema,
   shopSlugSchema,
 } from "@/lib/validation/merchant";
 import { writeServerCookie } from "@/lib/storage/cookies.server";
@@ -22,6 +23,7 @@ import {
   saveShopBasics,
   saveShopBranding,
   saveShopContact,
+  saveShopLinks,
   setPrimaryLocation,
   submitShop,
   type MerchantActor,
@@ -93,6 +95,18 @@ export async function saveShopContactAction(input: unknown) {
     access: { permission: "merchant.shop.write" },
     handler: async (data, { session }) => {
       await saveShopContact(actorOf(session), data);
+      return { saved: true };
+    },
+  });
+}
+
+/** Settings › Website & social. */
+export async function saveShopLinksAction(input: unknown) {
+  return runAction(input, {
+    schema: shopLinksInputSchema,
+    access: { permission: "merchant.shop.write" },
+    handler: async (data, { session }) => {
+      await saveShopLinks(actorOf(session), data);
       return { saved: true };
     },
   });

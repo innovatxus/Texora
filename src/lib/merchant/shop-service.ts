@@ -26,6 +26,7 @@ import {
   type ShopBasics,
   type ShopBrandingInput,
   type ShopContactInput,
+  type ShopLinksInput,
 } from "@/lib/validation/merchant";
 import { COUNTRY, TIME_ZONE } from "@/config/locale";
 import { geocodeByGovernorate } from "./geo";
@@ -257,7 +258,10 @@ export async function saveShopBranding(
 
 // ---------------------------------------------------------------- step 3: contact & policies
 
-/** Saves contact details, social handles, return policy and shipping settings. */
+/**
+ * Saves the public email and phone, return policy and shipping settings.
+ * The website and social accounts are kept as they are (Settings saves them).
+ */
 export async function saveShopContact(
   actor: MerchantActor,
   input: ShopContactInput,
@@ -277,8 +281,8 @@ export async function saveShopContact(
   const strip = <T extends Record<string, unknown>>(value: T) =>
     Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
   await shopRef(shop.id).update({
-    contact: strip(input.contact),
-    social: strip(input.social),
+    "contact.email": input.contact.email,
+    "contact.phone": input.contact.phone ?? FieldValue.delete(),
     returnPolicy: input.returnPolicy,
     shipping: strip(input.shipping),
     completedSteps: completed(shop, "contact"),
@@ -291,6 +295,33 @@ export async function saveShopContact(
     target: { type: "shop", id: shop.id },
     before: { returnPolicy: shop.returnPolicy, shipping: shop.shipping },
     after: { returnPolicy: input.returnPolicy, shipping: strip(input.shipping) },
+  });
+  const saved = (await getShop(shop.id)) as Shop;
+  refreshStorefront(saved);
+  return saved;
+}
+
+/** Settings › Website & social: the shop's website and social accounts (empty ones removed). */
+export async function saveShopLinks(
+  actor: MerchantActor,
+  input: ShopLinksInput,
+  now: Date = new Date(),
+): Promise<Shop> {
+  const shop = await editableShop(actor, input.shopId);
+  const social = Object.fromEntries(
+    Object.entries(input.social).filter(([, v]) => v !== undefined),
+  ) as Shop["social"];
+  await shopRef(shop.id).update({
+    "contact.website": input.website ?? FieldValue.delete(),
+    social,
+    updatedAt: now,
+  });
+  await writeAuditLog({
+    actor: actor.session,
+    action: "shops.update_links",
+    target: { type: "shop", id: shop.id },
+    before: { website: shop.contact.website ?? null, social: shop.social },
+    after: { website: input.website ?? null, social },
   });
   const saved = (await getShop(shop.id)) as Shop;
   refreshStorefront(saved);

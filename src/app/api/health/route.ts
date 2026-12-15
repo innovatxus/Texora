@@ -35,6 +35,23 @@ export async function GET(request: Request) {
       await getFirebaseAdmin().db.collection("settings").doc("store").get();
     });
   }
+  // The sending domain loses its "verified" status when its DNS records go
+  // missing, and then every email is refused: worth failing the check for.
+  if (envOk && process.env.RESEND_API_KEY) {
+    await run("emailDomain", async () => {
+      const response = await fetch("https://api.resend.com/domains", {
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      });
+      const body = (await response.json()) as { data?: Array<{ name: string; status: string }> };
+      const sender = (process.env.EMAIL_FROM ?? "").match(/@([^>\s]+)/)?.[1] ?? "";
+      const domain = body.data?.find((d) => d.name === sender);
+      if (!domain) throw new Error(`Sending domain ${sender || "(none)"} isn't set up in Resend`);
+      if (domain.status !== "verified")
+        throw new Error(`Sending domain ${domain.name} is ${domain.status} in Resend`);
+    });
+  }
   const ok = Object.values(steps).every((s) => s === "ok");
 
   const secret = process.env.CRON_SECRET;

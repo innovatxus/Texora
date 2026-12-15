@@ -95,6 +95,22 @@ export async function applyEmailVerification(oobCode: string): Promise<{ email: 
   return { email: result.email };
 }
 
+/**
+ * Has Firebase Auth send its own verification email (Firebase's template and
+ * sender). The backup when our own email provider can't send: it doesn't
+ * depend on our domain or Resend. The link returns to `continueUrl`.
+ */
+export async function sendFirebaseVerificationEmail(
+  idToken: string,
+  continueUrl?: string,
+): Promise<void> {
+  await call("accounts:sendOobCode", {
+    requestType: "VERIFY_EMAIL",
+    idToken,
+    ...(continueUrl ? { continueUrl } : {}),
+  });
+}
+
 /** Checks a password reset code without using it; returns the account email. */
 export async function verifyPasswordResetCode(oobCode: string): Promise<{ email: string }> {
   const result = await call<{ email: string }>("accounts:resetPassword", { oobCode });
