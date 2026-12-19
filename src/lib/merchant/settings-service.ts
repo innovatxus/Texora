@@ -5,6 +5,8 @@ import { ActionError } from "@/lib/actions/run-action";
 import { writeAuditLog } from "@/lib/audit/log";
 import { IdentityError, signInWithPassword } from "@/lib/auth/identity";
 import { passwordProblem } from "@/lib/auth/password";
+import { FieldValue } from "firebase-admin/firestore";
+import { sendEmailChangedEmail, sendPasswordChangedEmail } from "@/lib/email/security";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { sendMerchantVerification } from "./account-service";
 import { claimUsername, getMerchant, UsernameTakenError } from "./repositories/merchants";
@@ -20,14 +22,25 @@ async function load(actor: MerchantActor) {
   return merchant;
 }
 
-/** Display name shown in the portal and to Texora staff. */
+/**
+ * Display name (shown in the portal and to Texora staff) and the optional
+ * first name emails greet them by; an empty first name removes it.
+ */
 export async function updateDisplayName(
   actor: MerchantActor,
   displayName: string,
+  firstName?: string,
   now = new Date(),
 ): Promise<void> {
   const merchant = await load(actor);
-  await merchants().doc(merchant.id).update({ displayName, updatedAt: now });
+  const first = firstName?.trim();
+  await merchants()
+    .doc(merchant.id)
+    .update({
+      displayName,
+      firstName: first ? first : FieldValue.delete(),
+      updatedAt: now,
+    });
 }
 
 /**
@@ -62,7 +75,16 @@ export async function changeEmail(
     before: { email: merchant.email },
     after: { email },
   });
-  await sendMerchantVerification(actor.session.uid, email, merchant.username);
+  await Promise.all([
+    sendMerchantVerification(actor.session.uid, email, merchant.firstName),
+    sendEmailChangedEmail({
+      previousEmail: merchant.email,
+      newEmail: email,
+      firstName: merchant.firstName,
+      locale: merchant.locale ?? "en",
+      at: now,
+    }),
+  ]);
 }
 
 /** Changes the username (the lock moves in one transaction), at most once every 30 days. */
@@ -140,6 +162,12 @@ export async function changePassword(
     actor: actor.session,
     action: "merchants.change_password",
     target: { type: "user", id: actor.session.uid },
+  });
+  await sendPasswordChangedEmail({
+    to: merchant.email,
+    firstName: merchant.firstName,
+    audience: "merchant",
+    locale: merchant.locale ?? "en",
   });
   return (await signInWithPassword(merchant.email, next)).idToken;
 }

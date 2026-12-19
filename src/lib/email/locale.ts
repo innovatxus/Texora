@@ -1,4 +1,5 @@
-import "server-only";
+// No "server-only" guard: translation is safe anywhere, and the preview
+// tooling renders emails outside Next.js. Sending stays server-only (send.ts).
 import { AsyncLocalStorage } from "node:async_hooks";
 import { catalogueFor } from "@/i18n/catalogue";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
@@ -21,6 +22,11 @@ export function emailTranslator(locale: Locale): Translator {
 /** Renders `fn` in an email's language. */
 export function inEmailLanguage<T>(locale: Locale, fn: () => T): T {
   return current.run(emailTranslator(locale), fn);
+}
+
+/** Renders `fn` with a given translator (tests use one that records missing text). */
+export function withEmailTranslator<T>(translator: Translator, fn: () => T): T {
+  return current.run(translator, fn);
 }
 
 /** The email being rendered's translator (English outside sendEmail, e.g. previews). */

@@ -266,4 +266,160 @@ export const emailAr: Catalogue = {
     "جزء من طلبك من {brand} رقم {number} اتسلّم",
   "A new delivery date for your {brand} order {number}":
     "ميعاد توصيل جديد لطلبك من {brand} رقم {number}",
+  // Shared frame (header, footer, support)
+  "{brandName} home": "الصفحة الرئيسية لـ {brandName}",
+  "Considered clothing, made to be worn.": "هدوم متفكّر فيها، معمولة عشان تتلبس.",
+  "Need a hand?": "محتاج مساعدة؟",
+  "Reply to this email or write to": "رد على الإيميل ده أو ابعت لـ",
+  "Hi {name},": "أهلاً يا {name}،",
+  "Welcome,": "أهلاً بيك،",
+  "What happens next": "اللي جاي",
+  "The {brandName} team": "فريق {brandName}",
+  // Previews (the line inboxes show after the subject)
+  "One click to confirm your email, then set up your {brandName} shop.":
+    "ضغطة واحدة تأكّد بيها إيميلك، وبعدها جهّز محلك على {brandName}.",
+  "Reset your {brandName} merchant password. The link works for one hour.":
+    "غيّر كلمة سر حساب التاجر بتاعك على {brandName}. اللينك شغّال ساعة واحدة.",
+  "Reset your {brandName} password. The link works for one hour.":
+    "غيّر كلمة السر بتاعتك في {brandName}. اللينك شغّال ساعة واحدة.",
+  "Welcome to {brandName}, {firstName}. Your account is ready.":
+    "أهلاً بيك في {brandName} يا {firstName}. حسابك جاهز.",
+  "Your {amount} {brandName} store credit is ready to spend.":
+    "رصيدك في {brandName} بقيمة {amount} جاهز تصرفه.",
+  "{senderName} sent you a {amount} {brandName} gift card.":
+    "{senderName} بعتلك كارت هدية من {brandName} بقيمة {amount}.",
+  "Your {amount} gift card for {recipientName} is confirmed.":
+    "كارت الهدية بقيمة {amount} لـ {recipientName} اتأكد.",
+  "New order {orderNumber}: {count} items to ship.": {
+    one: "طلب جديد {orderNumber}: منتج واحد للشحن.",
+    two: "طلب جديد {orderNumber}: منتجين للشحن.",
+    few: "طلب جديد {orderNumber}: {count} منتجات للشحن.",
+    other: "طلب جديد {orderNumber}: {count} منتج للشحن.",
+  },
+  "Part of order {orderNumber} is on its way with {carrier}.":
+    "جزء من الطلب {orderNumber} في الطريق مع {carrier}.",
+  "Order {orderNumber} is on its way with {carrier}.":
+    "الطلب {orderNumber} في الطريق مع {carrier}.",
+  "{productName} from {shopName} is waiting for review.":
+    "{productName} من {shopName} مستني المراجعة.",
+  "{productName} is approved and live.": "{productName} اتوافق عليه ونزل.",
+  "Changes needed for {productName}.": "محتاجين تعديلات على {productName}.",
+  "We've received {shopName}. We usually reply within 1 business day.":
+    "استلمنا {shopName}. عادةً بنرد في خلال يوم عمل واحد.",
+  "{shopName} is waiting for review.": "{shopName} مستني المراجعة.",
+  "{heading}: {shopName}": "{heading}: {shopName}",
+  "Order {orderNumber} is confirmed. {total}, {count} items.": {
+    one: "الطلب {orderNumber} اتأكد. {total}، منتج واحد.",
+    two: "الطلب {orderNumber} اتأكد. {total}، منتجين.",
+    few: "الطلب {orderNumber} اتأكد. {total}، {count} منتجات.",
+    other: "الطلب {orderNumber} اتأكد. {total}، {count} منتج.",
+  },
+  "Order {orderNumber} has been delivered. We hope you love it.":
+    "الطلب {orderNumber} اتسلّم. نتمنى يعجبك.",
+  "Order {orderNumber} has been cancelled and {amount} refunded.":
+    "الطلب {orderNumber} اتلغى ورجّعنا {amount}.",
+  "Order {orderNumber} has been cancelled.": "الطلب {orderNumber} اتلغى.",
+  "We've refunded {amount} for order {orderNumber}.": "رجّعنالك {amount} للطلب {orderNumber}.",
+  "{productName} in size {size} is back in stock.": "{productName} مقاس {size} رجع تاني.",
+  "{productName} is back in stock.": "{productName} رجع تاني.",
+  "{productName} is now {price}.": "{productName} بقى بـ {price}.",
+  "Return {returnNumber} is approved. Please send the items by {deadline}.":
+    "المرتجع {returnNumber} اتوافق عليه. ابعت المنتجات قبل {deadline}.",
+  "An update on your return {returnNumber}: we can't accept it.":
+    "تحديث على مرتجعك {returnNumber}: مش هنقدر نقبله.",
+  "We've received return {returnNumber}. Your refund is next.":
+    "استلمنا المرتجع {returnNumber}. الخطوة الجاية استرداد فلوسك.",
+  "We've refunded {amount} for return {returnNumber}.": "رجّعنالك {amount} للمرتجع {returnNumber}.",
+  "You've been invited to the {brandName} back office as {role}.":
+    "اتعزمت على لوحة إدارة {brandName} بدور {role}.",
+  // Footer notes
+  "Didn't create a merchant account? You can ignore this email.":
+    "معملتش حساب تاجر؟ تقدر تتجاهل الإيميل ده.",
+  "Didn't create this account? Reply to this email and we'll look into it.":
+    "معملتش الحساب ده؟ رد على الإيميل ده وهنشوف الموضوع.",
+  "Free returns within 15 days of delivery (final sale items excluded).":
+    "الإرجاع مجاني خلال 15 يوم من التوصيل (ماعدا منتجات البيع النهائي).",
+  "Keep your code safe: anyone with it can spend the balance.":
+    "خلّي الكود في أمان: أي حد معاه يقدر يصرف الرصيد.",
+  "Questions about this cancellation? Reply to this email and our customer care team will help.":
+    "عندك أسئلة عن الإلغاء؟ رد على الإيميل ده وفريق خدمة العملاء هيساعدك.",
+  "Questions about this decision? Reply to this email and the merchant team will help.":
+    "عندك أسئلة عن القرار ده؟ رد على الإيميل ده وفريق التجار هيساعدك.",
+  "Questions about this refund? Reply to this email and our customer care team will help.":
+    "عندك أسئلة عن الاسترداد؟ رد على الإيميل ده وفريق خدمة العملاء هيساعدك.",
+  "Questions about this review? Reply to this email and the merchant team will help.":
+    "عندك أسئلة عن المراجعة؟ رد على الإيميل ده وفريق التجار هيساعدك.",
+  "Questions about your return? Reply to this email and our customer care team will help.":
+    "عندك أسئلة عن المرتجع؟ رد على الإيميل ده وفريق خدمة العملاء هيساعدك.",
+  "If you think we've got this wrong, reply to this email and our customer care team will take another look.":
+    "لو شايف إننا غلطنا، رد على الإيميل ده وفريق خدمة العملاء هيراجع تاني.",
+  "You asked us to tell you about this item. We send each alert once.":
+    "إنت طلبت نبلّغك عن المنتج ده. بنبعت كل تنبيه مرة واحدة بس.",
+  "If it does, ask your admin to send a new invitation. Don't forward this email: the link sets the password for your account.":
+    "لو انتهى، اطلب من المسؤول يبعتلك دعوة جديدة. متبعتش الإيميل ده لحد: اللينك بيحدد كلمة سر حسابك.",
+  // Steps and lists
+  "One click, with the button above.": "ضغطة واحدة على الزرار اللي فوق.",
+  "Your name, logo, policies and where you ship from. You can start before verifying.":
+    "اسمك واللوجو والسياسات ومنين بتشحن. تقدر تبدأ قبل ما تأكّد.",
+  "We usually reply within 1 business day, then your shop goes live.":
+    "عادةً بنرد في خلال يوم عمل واحد، وبعدها محلك ينزل.",
+  "Choose something you love": "اختار حاجة تعجبك",
+  "Add it to your bag as usual.": "ضيفها للشنطة عادي.",
+  "Enter your code at checkout": "اكتب الكود وإنت بتدفع",
+  "Under “Gift card and rewards”.": "تحت «كارت هدية ومكافآت».",
+  "Spend the rest later": "اصرف الباقي بعدين",
+  "Any balance stays on the card until it expires.": "أي رصيد باقي بيفضل على الكارت لحد ما يخلص.",
+  "Pack the items": "غلّف المنتجات",
+  "Unworn, with their tags, in the original packaging if you still have it.":
+    "من غير ما تتلبس، بالتيكيت، وفي التغليف الأصلي لو لسه معاك.",
+  "Hand them to the courier": "سلّمها للمندوب",
+  "A courier will collect the parcel from your address. Show them the code below.":
+    "مندوب هييجي ياخد الطرد من عنوانك. ورّيله الكود اللي تحت.",
+  "Get your refund": "استرد فلوسك",
+  "We check the items and refund you within 5 business days of receiving them.":
+    "بنراجع المنتجات ونرجّعلك فلوسك في خلال 5 أيام عمل من استلامها.",
+  "Keep a wishlist that follows you between devices": "قايمة مفضلة معاك على كل أجهزتك",
+  "Save addresses for a faster checkout": "احفظ عناوينك عشان تدفع أسرع",
+  "Track every order and parcel as it moves": "تابع كل طلب وكل طرد وهو بيتحرّك",
+  "Start a free return from your order page": "ابدأ إرجاع مجاني من صفحة طلبك",
+  // Labels and rows
+  For: "لـ",
+  "Sent to": "اتبعت لـ",
+  "Gift card value": "قيمة كارت الهدية",
+  "Expected refund": "الاسترداد المتوقع",
+  "Refunded to": "اترجّع على",
+  "Refund total": "إجمالي الاسترداد",
+  "Back to your card": "رجعت على كارتك",
+  "Back on your gift card": "رجعت على كارت الهدية",
+  "Arranged by our team": "فريقنا هيرتّبها",
+  "Team invitation": "دعوة للفريق",
+  "Your role": "دورك",
+  "Set your password": "اختار كلمة السر",
+  "This link expires in one hour": "اللينك ده بينتهي بعد ساعة",
+  // Account security
+  "Your {brand} password was changed": "كلمة السر بتاعتك في {brand} اتغيّرت",
+  "Your {brand} sign-in email was changed": "إيميل الدخول بتاعك في {brand} اتغيّر",
+  "The password for your {brandName} account was changed.": "كلمة سر حسابك في {brandName} اتغيّرت.",
+  "Your password was changed": "كلمة السر بتاعتك اتغيّرت",
+  "The password for your {brandName} account was just changed, and every other device was signed out.":
+    "كلمة سر حسابك في {brandName} لسه متغيّرة، وكل الأجهزة التانية اتعملها تسجيل خروج.",
+  "Changed on": "اتغيّرت في",
+  "Wasn't you?": "مش إنت؟",
+  'Choose a new password now with "Forgot password", then reply to this email so we can check your account.':
+    "اختار كلمة سر جديدة دلوقتي من «نسيت كلمة السر»، وبعدها رد على الإيميل ده عشان نراجع حسابك.",
+  "Reset my password": "غيّر كلمة السر",
+  "We send this email for every password change. It can't be turned off.":
+    "بنبعت الإيميل ده مع كل تغيير لكلمة السر، ومينفعش يتقفل.",
+  "The sign-in email for your {brandName} merchant account was changed.":
+    "إيميل الدخول لحساب التاجر بتاعك على {brandName} اتغيّر.",
+  "Your sign-in email was changed": "إيميل الدخول بتاعك اتغيّر",
+  "Your {brandName} merchant account now signs in with a new email address. From now on we'll send everything there, starting with a link to verify it.":
+    "حساب التاجر بتاعك على {brandName} بقى بيدخل بإيميل جديد. من دلوقتي هنبعت كل حاجة هناك، وأولها لينك تأكيده.",
+  "New email": "الإيميل الجديد",
+  "Reply to this email straight away. We'll lock the account and help you get it back.":
+    "رد على الإيميل ده فوراً. هنقفل الحساب ونساعدك ترجّعه.",
+  "We send this to your previous address for every email change.":
+    "بنبعت ده لإيميلك القديم مع كل تغيير للإيميل.",
+  "Your original payment method": "طريقة الدفع الأصلية",
+  Free: "مجاناً",
 };

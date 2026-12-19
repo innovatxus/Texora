@@ -26,7 +26,7 @@ export function ReturnDeclinedEmail(props: {
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`An update on your return ${returnNumber}: we can't accept it.`}
+      preview={et("An update on your return {returnNumber}: we can't accept it.", { returnNumber })}
       footer="If you think we've got this wrong, reply to this email and our customer care team will take another look."
     >
       <EmailHeading
@@ -40,7 +40,7 @@ export function ReturnDeclinedEmail(props: {
       <EmailText>
         {et("We've reviewed your return request and we're sorry, but we're unable to accept it.")}
       </EmailText>
-      {reason && <EmailNotice title={et("Why")}>{reason}</EmailNotice>}
+      {reason && <EmailNotice title={et("Why")}>{<>{reason}</>}</EmailNotice>}
       <EmailNotice tone="warning">
         {et("Please keep the items and don't send them back to us.")}
       </EmailNotice>
@@ -66,7 +66,7 @@ export function ReturnReceivedEmail(props: {
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`We've received return ${returnNumber}. Your refund is next.`}
+      preview={et("We've received return {returnNumber}. Your refund is next.", { returnNumber })}
     >
       <EmailHeading
         eyebrow={et("Return {returnNumber} · Order {orderNumber}", {
@@ -88,7 +88,9 @@ export function ReturnReceivedEmail(props: {
         rows={[
           [
             "Refunded to",
-            props.refundTo === "store_credit" ? "Store credit" : "Your original payment method",
+            props.refundTo === "store_credit"
+              ? et("Store credit")
+              : et("Your original payment method"),
           ],
         ]}
         total={["Expected refund", et.money(props.refundEstimate)]}
@@ -124,7 +126,10 @@ export function ReturnRefundedEmail(props: {
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`We've refunded ${et.money(amount)} for return ${returnNumber}.`}
+      preview={et("We've refunded {amount} for return {returnNumber}.", {
+        amount: et.money(amount),
+        returnNumber,
+      })}
       footer="Questions about this refund? Reply to this email and our customer care team will help."
     >
       <EmailHeading

@@ -120,6 +120,8 @@ export const merchantSchema = z.object({
   email: merchantEmailSchema,
   username: usernameSchema,
   displayName: z.string().trim().min(1).max(80),
+  /** Used to greet them in emails ("Hi Mona,"); optional. */
+  firstName: z.string().trim().min(1).max(40).optional(),
   status: z.enum(MERCHANT_STATUSES),
   emailVerified: z.boolean(),
   /** The portal language the merchant uses: their emails follow it (English when absent). */
@@ -493,8 +495,16 @@ const newPasswordSchema = z
 const acceptTermsSchema = z.literal(true, { error: "Accept the merchant terms to continue" });
 
 /** `/merchant/register` for a new account. */
+/** An optional first name, used to greet the merchant in emails. */
+export const merchantFirstNameSchema = z
+  .string()
+  .trim()
+  .max(40, "Keep your first name under 40 characters")
+  .optional();
+
 export const merchantRegisterSchema = z
   .object({
+    firstName: merchantFirstNameSchema,
     email: merchantEmailSchema,
     username: usernameSchema,
     password: newPasswordSchema,
@@ -565,6 +575,7 @@ export const merchantResetPasswordSchema = z
 
 /** Settings › Account. Email changes are re-verified; usernames change once per 30 days. */
 export const merchantAccountSettingsSchema = z.object({
+  firstName: merchantFirstNameSchema,
   displayName: z
     .string()
     .trim()

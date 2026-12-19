@@ -27,6 +27,7 @@ export default async function Page() {
       </h2>
       <AccountForm
         defaults={{
+          firstName: merchant.firstName ?? "",
           displayName: merchant.displayName,
           email: merchant.email,
           username: merchant.username,

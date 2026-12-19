@@ -68,6 +68,14 @@ describe("account settings", () => {
     expect((await getMerchant(actor.vendorId))?.displayName).toBe("Ada Lovelace");
   });
 
+  it("saves the first name emails greet them by, and removes it when emptied", async () => {
+    await settings.updateDisplayName(actor, "Ada Lovelace", "  Ada ");
+    expect((await getMerchant(actor.vendorId))?.firstName).toBe("Ada");
+    await settings.updateDisplayName(actor, "Ada Lovelace", "");
+    expect((await getMerchant(actor.vendorId))?.firstName).toBeUndefined();
+    await settings.updateDisplayName(actor, "Ada Lovelace", "Ada");
+  });
+
   it("only touches the signed-in owner's account", async () => {
     await expect(
       settings.updateDisplayName({ ...actor, vendorId: other.vendorId }, "Hijack"),
@@ -107,6 +115,17 @@ describe("account settings", () => {
       .where("kind", "==", "merchant_verify_email")
       .get();
     expect(mail.size).toBe(1);
+    // The previous address hears about it, greeted by first name, never username.
+    const notice = await db
+      .collection("emailOutbox")
+      .where("to", "==", email)
+      .where("kind", "==", "merchant_email_changed")
+      .get();
+    expect(notice.size).toBe(1);
+    const sent = notice.docs[0]?.data() as { html: string; text: string };
+    expect(sent.text).toContain(next);
+    expect(sent.text).toContain("Hi Ada,");
+    expect(sent.text).not.toContain(username);
     email = next;
   });
 
@@ -137,6 +156,12 @@ describe("password", () => {
     expect(revoke).toHaveBeenCalledWith(actor.session.uid);
     await expect(signInWithPassword(email, PASSWORD)).rejects.toThrow();
     await expect(signInWithPassword(email, "copper-lantern-meadow-19")).resolves.toBeTruthy();
+    const notice = await db
+      .collection("emailOutbox")
+      .where("to", "==", email)
+      .where("kind", "==", "merchant_password_changed")
+      .get();
+    expect(notice.size).toBe(1);
   });
 });
 

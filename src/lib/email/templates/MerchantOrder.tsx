@@ -28,7 +28,12 @@ export function MerchantNewOrderEmail({
     <EmailLayout
       audience="merchant"
       brandName={brandName}
-      preview={`New order ${orderNumber}: ${count} ${count === 1 ? "item" : "items"} to ship.`}
+      preview={et.plural(
+        count,
+        "New order {orderNumber}: {count} item to ship.",
+        "New order {orderNumber}: {count} items to ship.",
+        { orderNumber },
+      )}
     >
       <EmailHeading eyebrow={et("New order")}>{et("You've made a sale")}</EmailHeading>
       <EmailText>
@@ -65,7 +70,10 @@ export function MerchantShippedEmail({
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`Part of order ${orderNumber} is on its way with ${carrier}.`}
+      preview={et("Part of order {orderNumber} is on its way with {carrier}.", {
+        orderNumber,
+        carrier,
+      })}
     >
       <EmailHeading eyebrow={et("Order {orderNumber}", { orderNumber: orderNumber })}>
         {et("Part of your order is on its way")}

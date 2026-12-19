@@ -1,12 +1,12 @@
 import "server-only";
-import { render } from "@react-email/render";
 import type { ReactElement } from "react";
 import { Resend } from "resend";
 import type { Locale } from "@/i18n/config";
 import { serverEnv } from "@/lib/env/server";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { logger } from "@/lib/observability/logger";
-import { inEmailLanguage } from "./locale";
+import { brand } from "@/config/brand";
+import { renderEmail } from "./render";
 
 export interface EmailMessage {
   to: string;
@@ -23,6 +23,20 @@ export interface EmailMessage {
    * links that expire soon or have their own backup, such as sign-in links.
    */
   retry?: boolean;
+  /**
+   * Optional emails only (alerts, digests): the one-click unsubscribe URL,
+   * sent as List-Unsubscribe headers so mail apps show their own button.
+   */
+  unsubscribe?: string;
+}
+
+/** Headers every email carries; optional emails add one-click unsubscribe. */
+function headersFor(message: Pick<EmailMessage, "unsubscribe">): Record<string, string> {
+  if (!message.unsubscribe) return {};
+  return {
+    "List-Unsubscribe": `<${message.unsubscribe}>, <mailto:${brand.support.email}?subject=unsubscribe>`,
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+  };
 }
 
 let resend: Resend | null = null;
@@ -40,18 +54,18 @@ const RETRY_FOR_MS = 3 * 86_400_000;
 export async function sendEmail(
   message: EmailMessage,
 ): Promise<{ id: string; transport: "resend" | "outbox" }> {
-  const [html, text] = await inEmailLanguage(message.locale ?? "en", () =>
-    Promise.all([render(message.template), render(message.template, { plainText: true })]),
-  );
+  const { html, text } = await renderEmail(message.template, message.locale);
 
   if (serverEnv.RESEND_API_KEY) {
     resend ??= new Resend(serverEnv.RESEND_API_KEY);
     const { data, error } = await resend.emails.send({
       from: serverEnv.EMAIL_FROM,
       to: message.to,
+      replyTo: brand.support.email,
       subject: message.subject,
       html,
       text,
+      headers: headersFor(message),
       tags: [{ name: "kind", value: message.kind }],
     });
     if (error || !data) {
@@ -72,6 +86,7 @@ export async function sendEmail(
             ref: message.ref ?? null,
             html,
             text,
+            headers: headersFor(message),
             attempts: 1,
             lastError: error?.message ?? "No response",
             createdAt: new Date(),
@@ -117,6 +132,7 @@ export async function retryFailedEmails(
       ref: string | null;
       html: string;
       text: string;
+      headers?: Record<string, string>;
       attempts: number;
       createdAt: { toDate(): Date };
     };
@@ -129,9 +145,11 @@ export async function retryFailedEmails(
     const { error } = await resend.emails.send({
       from: serverEnv.EMAIL_FROM,
       to: mail.to,
+      replyTo: brand.support.email,
       subject: mail.subject,
       html: mail.html,
       text: mail.text,
+      headers: mail.headers ?? {},
       tags: [{ name: "kind", value: mail.kind }],
     });
     if (error) {

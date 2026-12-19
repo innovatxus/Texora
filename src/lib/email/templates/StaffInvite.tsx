@@ -7,6 +7,7 @@ import {
   EmailNotice,
   EmailText,
 } from "./Layout";
+import { et } from "../locale";
 
 /** Back office invitation with a set-password link. */
 export function StaffInviteEmail({
@@ -24,7 +25,10 @@ export function StaffInviteEmail({
     <EmailLayout
       audience="staff"
       brandName={brandName}
-      preview={`You've been invited to the ${brandName} back office as ${role}.`}
+      preview={et("You've been invited to the {brandName} back office as {role}.", {
+        brandName,
+        role: et(role),
+      })}
     >
       <EmailHeading eyebrow="Team invitation">Welcome to the team, {name}</EmailHeading>
       <EmailText>

@@ -1,13 +1,12 @@
-import { Column, Row, Section, Text } from "@react-email/components";
 import {
-  EMAIL_COLORS,
-  EMAIL_DISPLAY,
   EmailButton,
   EmailCode,
   EmailFacts,
+  EmailGiftCard,
   EmailHeading,
   EmailLayout,
   EmailNotice,
+  EmailQuote,
   EmailSteps,
   EmailText,
 } from "./Layout";
@@ -24,74 +23,6 @@ export interface GiftCardEmailProps {
   shopUrl: string;
 }
 
-/** The gift card itself: military green, the wordmark and the amount in the display serif. */
-function GiftCardVisual({
-  brandName,
-  amount,
-  label,
-}: {
-  brandName: string;
-  amount: number;
-  label: string;
-}) {
-  return (
-    <Section
-      style={{
-        backgroundColor: EMAIL_COLORS.brand,
-        border: `1px solid ${EMAIL_COLORS.brandStrong}`,
-        margin: "8px 0 16px",
-        padding: "26px 28px 24px",
-      }}
-    >
-      <Row>
-        <Column>
-          <Text
-            style={{
-              color: EMAIL_COLORS.canvas,
-              fontFamily: EMAIL_DISPLAY,
-              fontSize: 18,
-              letterSpacing: "0.32em",
-              lineHeight: "22px",
-              margin: 0,
-              textTransform: "uppercase",
-            }}
-          >
-            {brandName}
-          </Text>
-        </Column>
-        <Column align="right">
-          <Text
-            style={{
-              color: EMAIL_COLORS.brandTint,
-              fontSize: 10,
-              fontWeight: 600,
-              letterSpacing: "0.22em",
-              lineHeight: "22px",
-              margin: 0,
-              textTransform: "uppercase",
-            }}
-          >
-            {label}
-          </Text>
-        </Column>
-      </Row>
-      <Text
-        className="tx-amount"
-        style={{
-          color: EMAIL_COLORS.canvas,
-          fontFamily: EMAIL_DISPLAY,
-          fontSize: 52,
-          fontVariantNumeric: "lining-nums",
-          lineHeight: "56px",
-          margin: "44px 0 0",
-        }}
-      >
-        {et.money(amount)}
-      </Text>
-    </Section>
-  );
-}
-
 /**
  * Sent to the recipient on the chosen delivery date. Also used for store
  * credit, where the sender is the brand itself.
@@ -103,8 +34,15 @@ export function GiftCardEmail(props: GiftCardEmailProps) {
       brandName={props.brandName}
       preview={
         storeCredit
-          ? `Your ${et.money(props.amount)} ${props.brandName} store credit is ready to spend.`
-          : `${props.senderName} sent you a ${et.money(props.amount)} ${props.brandName} gift card.`
+          ? et("Your {amount} {brandName} store credit is ready to spend.", {
+              amount: et.money(props.amount),
+              brandName: props.brandName,
+            })
+          : et("{senderName} sent you a {amount} {brandName} gift card.", {
+              senderName: props.senderName,
+              amount: et.money(props.amount),
+              brandName: props.brandName,
+            })
       }
       footer="Keep your code safe: anyone with it can spend the balance."
     >
@@ -129,35 +67,16 @@ export function GiftCardEmail(props: GiftCardEmailProps) {
         {et("Spend it on anything in the shop, in one go or across several orders.")}
       </EmailText>
       {props.message && (
-        <Text
-          style={{
-            borderLeft: `2px solid ${EMAIL_COLORS.brand}`,
-            color: EMAIL_COLORS.ink,
-            fontFamily: EMAIL_DISPLAY,
-            fontSize: 20,
-            fontStyle: "italic",
-            lineHeight: "29px",
-            margin: "4px 0 24px",
-            paddingLeft: 18,
-          }}
-        >
+        <EmailQuote from={storeCredit ? undefined : props.senderName}>
           {et("“")}
           {props.message}
           {et("”")}
-          {!storeCredit && (
-            <>
-              <br />
-              <span style={{ color: EMAIL_COLORS.subtle, fontSize: 15, fontStyle: "normal" }}>
-                — {props.senderName}
-              </span>
-            </>
-          )}
-        </Text>
+        </EmailQuote>
       )}
-      <GiftCardVisual
+      <EmailGiftCard
         brandName={props.brandName}
-        amount={props.amount}
-        label={storeCredit ? et("Store credit") : et("E-gift card")}
+        amount={et.money(props.amount)}
+        caption={storeCredit ? "Store credit" : "E-gift card"}
       />
       <EmailCode
         label={et("Your code")}
@@ -193,7 +112,10 @@ export function GiftCardReceiptEmail(props: GiftCardReceiptProps) {
   return (
     <EmailLayout
       brandName={props.brandName}
-      preview={`Your ${et.money(props.amount)} gift card for ${props.recipientName} is confirmed.`}
+      preview={et("Your {amount} gift card for {recipientName} is confirmed.", {
+        amount: et.money(props.amount),
+        recipientName: props.recipientName,
+      })}
     >
       <EmailHeading eyebrow={et("Gift card confirmed")}>
         {et("Your gift is on its way")}

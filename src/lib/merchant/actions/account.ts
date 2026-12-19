@@ -78,12 +78,12 @@ export async function registerMerchantAction(input: unknown) {
   return runAction(input, {
     schema: merchantRegisterSchema,
     access: { public: true },
-    handler: async ({ email, username, password }) => {
+    handler: async ({ email, username, password, firstName }) => {
       await requireMarketplaceOpen();
       if (!(await consumeRateLimit("register", await clientIp())).allowed) {
         throw new ActionError("limit_exceeded", RATE_LIMITED_MESSAGE);
       }
-      const result = await registerMerchant({ email, username, password });
+      const result = await registerMerchant({ email, username, password, firstName });
       await createSession(result.idToken);
       return { redirectTo: AFTER_REGISTRATION, email };
     },

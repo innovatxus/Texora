@@ -61,6 +61,7 @@ async function attachMerchant(
   email: string,
   username: string,
   now: Date,
+  firstName?: string,
 ): Promise<string> {
   const { db } = getFirebaseAdmin();
   const merchantRef = db.collection("merchants").doc();
@@ -74,6 +75,7 @@ async function attachMerchant(
         email,
         username,
         displayName: username,
+        ...(firstName ? { firstName } : {}),
         status: "onboarding",
         emailVerified: false,
         locale: await getRequestLocale(),
@@ -120,7 +122,8 @@ export type VerificationDelivery = "sent" | "backup" | "failed";
 export async function sendMerchantVerification(
   uid: string,
   email: string,
-  username: string,
+  /** First name for the greeting; the email says "Welcome," without one. */
+  firstName?: string,
 ): Promise<VerificationDelivery> {
   const locale = await getRequestLocale();
   const continueUrl = siteUrl(localizePath("/merchant", locale));
@@ -140,7 +143,11 @@ export async function sendMerchantVerification(
       subject: emailTranslator(locale)("Verify your email to open your {brand} shop", {
         brand: brand.name,
       }),
-      template: createElement(MerchantVerifyEmail, { brandName: brand.name, username, link: ours }),
+      template: createElement(MerchantVerifyEmail, {
+        brandName: brand.name,
+        firstName,
+        link: ours,
+      }),
       kind: "merchant_verify_email",
       // Firebase's own email is the backup below, not a later retry.
       retry: false,
@@ -172,10 +179,11 @@ export async function sendMerchantVerification(
  * shopper account) signs in instead of failing. Rolls back on failure.
  */
 export async function registerMerchant(
-  input: { email: string; username: string; password: string },
+  input: { email: string; username: string; password: string; firstName?: string },
   now: Date = new Date(),
 ): Promise<MerchantAccountResult> {
   const { auth } = getFirebaseAdmin();
+  const firstName = input.firstName?.trim() || undefined;
 
   let uid: string;
   try {
@@ -186,10 +194,10 @@ export async function registerMerchant(
   }
 
   try {
-    const vendorId = await attachMerchant(uid, input.email, input.username, now);
+    const vendorId = await attachMerchant(uid, input.email, input.username, now, firstName);
     // Claims are set, so this token carries role "vendor" and the vendorId.
     const { idToken } = await signInWithPassword(input.email, input.password);
-    await sendMerchantVerification(uid, input.email, input.username);
+    await sendMerchantVerification(uid, input.email, firstName);
     return { uid, vendorId, idToken };
   } catch (error) {
     await auth.deleteUser(uid).catch(() => {});
@@ -199,7 +207,7 @@ export async function registerMerchant(
 
 /** The email already has an account: sign in with the given password, then finish or upgrade. */
 async function registerExistingAccount(
-  input: { email: string; username: string; password: string },
+  input: { email: string; username: string; password: string; firstName?: string },
   now: Date,
 ): Promise<MerchantAccountResult> {
   let signedIn: { idToken: string; uid: string };
@@ -215,7 +223,7 @@ async function registerExistingAccount(
       throw new ActionError("conflict", EMAIL_TAKEN, "email");
     return { uid: signedIn.uid, vendorId: existing.id, idToken: signedIn.idToken };
   }
-  return upgradeToMerchant(signedIn.uid, input.username, now);
+  return upgradeToMerchant(signedIn.uid, input.username, now, input.firstName);
 }
 
 /**
@@ -226,6 +234,7 @@ export async function upgradeToMerchant(
   uid: string,
   username: string,
   now: Date = new Date(),
+  givenFirstName?: string,
 ): Promise<MerchantAccountResult> {
   const { auth } = getFirebaseAdmin();
   const existing = await getMerchantByOwner(uid);
@@ -235,9 +244,13 @@ export async function upgradeToMerchant(
   const user = await auth.getUser(uid);
   if (!user.email) throw new ActionError("conflict", "Add an email to your account first.");
 
-  const vendorId = await attachMerchant(uid, user.email.toLowerCase(), username, now);
+  // A shopper already told us their first name; a new one from the form wins.
+  const shopper = await getFirebaseAdmin().db.collection("users").doc(uid).get();
+  const firstName =
+    givenFirstName?.trim() || (shopper.get("firstName") as string | undefined)?.trim() || undefined;
+  const vendorId = await attachMerchant(uid, user.email.toLowerCase(), username, now, firstName);
   const { idToken } = await signInWithCustomToken(await auth.createCustomToken(uid));
-  if (!user.emailVerified) await sendMerchantVerification(uid, user.email, username);
+  if (!user.emailVerified) await sendMerchantVerification(uid, user.email, firstName);
   else await markEmailVerified(vendorId);
   return { uid, vendorId, idToken };
 }
@@ -303,7 +316,7 @@ export async function resendMerchantVerification(uid: string, vendorId: string):
   if (await syncEmailVerified(uid, vendorId)) {
     throw new ActionError("conflict", "Your email is already verified.");
   }
-  const delivery = await sendMerchantVerification(uid, merchant.email, merchant.username);
+  const delivery = await sendMerchantVerification(uid, merchant.email, merchant.firstName);
   if (delivery === "failed") {
     throw new ActionError(
       "conflict",

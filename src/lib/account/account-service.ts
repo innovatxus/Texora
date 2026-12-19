@@ -6,7 +6,9 @@ import { writeAuditLog } from "@/lib/audit/log";
 import { IdentityError, signInWithPassword } from "@/lib/auth/identity";
 import type { Session } from "@/lib/auth/session";
 import { parseSnapshot } from "@/lib/data/firestore";
+import { sendPasswordChangedEmail } from "@/lib/email/security";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
+import { getRequestLocale } from "@/i18n/request";
 import { getHistory } from "@/lib/history/service";
 import type { AddressInput } from "@/lib/validation/account";
 import { cartSchema, type Cart } from "@/lib/validation/commerce";
@@ -252,6 +254,12 @@ export async function changePassword(
     actor: session,
     action: "account.change_password",
     target: { type: "user", id: session.uid },
+  });
+  await sendPasswordChangedEmail({
+    to: user.email,
+    firstName: user.firstName,
+    audience: "customer",
+    locale: await getRequestLocale(),
   });
   return (await signInWithPassword(user.email, next)).idToken;
 }

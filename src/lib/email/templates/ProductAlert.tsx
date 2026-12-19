@@ -1,10 +1,10 @@
-import { Img, Link, Section, Text } from "@react-email/components";
 import {
-  EMAIL_COLORS,
-  EMAIL_DISPLAY,
   EmailButton,
   EmailHeading,
   EmailLayout,
+  EmailProductFeature,
+  EmailStrike,
+  EmailStrong,
   EmailText,
 } from "./Layout";
 import { et } from "../locale";
@@ -35,8 +35,16 @@ export function ProductAlertEmail(props: ProductAlertProps) {
       brandName={props.brandName}
       preview={
         backInStock
-          ? `${props.productName}${props.size ? ` in size ${props.size}` : ""} is back in stock.`
-          : `${props.productName} is now ${et.money(props.newPrice ?? 0)}.`
+          ? props.size
+            ? et("{productName} in size {size} is back in stock.", {
+                productName: props.productName,
+                size: props.size,
+              })
+            : et("{productName} is back in stock.", { productName: props.productName })
+          : et("{productName} is now {price}.", {
+              productName: props.productName,
+              price: et.money(props.newPrice ?? 0),
+            })
       }
       unsubscribeUrl={props.unsubscribeUrl}
       footer="You asked us to tell you about this item. We send each alert once."
@@ -52,66 +60,34 @@ export function ProductAlertEmail(props: ProductAlertProps) {
           : et("We thought you'd like to know before it sells out.")}
       </EmailText>
 
-      <Section style={{ margin: "8px 0 0" }}>
-        {props.imageUrl && (
-          <Link href={props.productUrl}>
-            <Img
-              src={props.imageUrl}
-              width="520"
-              alt={props.productName}
-              style={{
-                backgroundColor: EMAIL_COLORS.muted,
-                display: "block",
-                height: "auto",
-                maxWidth: "100%",
-                width: "100%",
-              }}
-            />
-          </Link>
-        )}
-        <Text
-          style={{
-            color: EMAIL_COLORS.ink,
-            fontFamily: EMAIL_DISPLAY,
-            fontSize: 24,
-            lineHeight: "30px",
-            margin: "18px 0 4px",
-          }}
-        >
-          {props.productName}
-        </Text>
-        <Text style={{ color: EMAIL_COLORS.soft, fontSize: 15, lineHeight: "22px", margin: 0 }}>
-          {backInStock ? (
-            props.size ? (
-              <>
-                {et("Size")} <strong style={{ color: EMAIL_COLORS.ink }}>{props.size}</strong>{" "}
-                {et("is available again")}
-              </>
-            ) : (
-              et("Available again")
-            )
-          ) : (
+      <EmailProductFeature
+        href={props.productUrl}
+        imageUrl={props.imageUrl}
+        name={props.productName}
+      >
+        {backInStock ? (
+          props.size ? (
             <>
-              <strong style={{ color: EMAIL_COLORS.sale, fontSize: 17 }}>
-                {et.money(props.newPrice ?? 0)}
-              </strong>
-              {props.oldPrice ? (
-                <>
-                  {"  "}
-                  <span style={{ color: EMAIL_COLORS.subtle, textDecoration: "line-through" }}>
-                    {et.money(props.oldPrice)}
-                  </span>
-                </>
-              ) : null}
-              {saving > 0 && (
-                <span style={{ color: EMAIL_COLORS.sale, fontWeight: 600 }}>
-                  {et("  ·  {saving}% off", { saving: saving })}
-                </span>
-              )}
+              {et("Size")} <EmailStrong>{props.size}</EmailStrong> {et("is available again")}
             </>
-          )}
-        </Text>
-      </Section>
+          ) : (
+            et("Available again")
+          )
+        ) : (
+          <>
+            <EmailStrong tone="sale">{et.money(props.newPrice ?? 0)}</EmailStrong>
+            {props.oldPrice ? (
+              <>
+                {"  "}
+                <EmailStrike>{et.money(props.oldPrice)}</EmailStrike>
+              </>
+            ) : null}
+            {saving > 0 && (
+              <EmailStrong tone="sale">{et("  ·  {saving}% off", { saving: saving })}</EmailStrong>
+            )}
+          </>
+        )}
+      </EmailProductFeature>
       <EmailButton href={props.productUrl}>
         {backInStock ? et("Shop it now") : et("Shop the new price")}
       </EmailButton>

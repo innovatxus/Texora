@@ -75,8 +75,14 @@ export function OrderShippedEmail(props: {
       brandName={brandName}
       preview={
         complete
-          ? `Order ${orderNumber} is on its way with ${props.carrier}.`
-          : `Part of order ${orderNumber} is on its way with ${props.carrier}.`
+          ? et("Order {orderNumber} is on its way with {carrier}.", {
+              orderNumber,
+              carrier: props.carrier,
+            })
+          : et("Part of order {orderNumber} is on its way with {carrier}.", {
+              orderNumber,
+              carrier: props.carrier,
+            })
       }
     >
       <EmailHeading eyebrow={et("Order {orderNumber}", { orderNumber: orderNumber })}>
@@ -126,7 +132,7 @@ export function OrderDeliveredEmail(props: {
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`Order ${orderNumber} has been delivered. We hope you love it.`}
+      preview={et("Order {orderNumber} has been delivered. We hope you love it.", { orderNumber })}
     >
       <EmailHeading eyebrow={et("Order {orderNumber}", { orderNumber: orderNumber })}>
         {et("Your order has arrived")}
@@ -164,7 +170,14 @@ export function OrderCancelledEmail(props: {
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`Order ${orderNumber} has been cancelled${refund ? ` and ${et.money(refund.amount)} refunded` : ""}.`}
+      preview={
+        refund
+          ? et("Order {orderNumber} has been cancelled and {amount} refunded.", {
+              orderNumber,
+              amount: et.money(refund.amount),
+            })
+          : et("Order {orderNumber} has been cancelled.", { orderNumber })
+      }
       footer="Questions about this cancellation? Reply to this email and our customer care team will help."
     >
       <EmailHeading eyebrow={et("Order {orderNumber}", { orderNumber: orderNumber })}>
@@ -202,7 +215,10 @@ export function OrderRefundedEmail(props: {
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`We've refunded ${et.money(amount)} for order ${orderNumber}.`}
+      preview={et("We've refunded {amount} for order {orderNumber}.", {
+        amount: et.money(amount),
+        orderNumber,
+      })}
       footer="Questions about this refund? Reply to this email and our customer care team will help."
     >
       <EmailHeading eyebrow={et("Order {orderNumber}", { orderNumber: orderNumber })}>

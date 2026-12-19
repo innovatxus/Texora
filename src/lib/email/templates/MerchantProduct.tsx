@@ -25,7 +25,10 @@ export function ProductReviewRequestEmail({
     <EmailLayout
       audience="staff"
       brandName={brandName}
-      preview={`${productName} from ${shopName} is waiting for review.`}
+      preview={et("{productName} from {shopName} is waiting for review.", {
+        productName,
+        shopName,
+      })}
     >
       <EmailHeading eyebrow={et("Review queue")}>
         {et("A product is waiting for review")}
@@ -62,7 +65,9 @@ export function ProductDecisionEmail({
       audience="merchant"
       brandName={brandName}
       preview={
-        approved ? `${productName} is approved and live.` : `Changes needed for ${productName}.`
+        approved
+          ? et("{productName} is approved and live.", { productName })
+          : et("Changes needed for {productName}.", { productName })
       }
       footer="Questions about this review? Reply to this email and the merchant team will help."
     >

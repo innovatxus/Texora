@@ -89,6 +89,7 @@ export const merchantMessages: Catalogue = {
   "Enter your email or username": "اكتب الإيميل أو اسم المستخدم",
   "Enter a display name": "اكتب اسم ظاهر",
   "Use 80 characters or fewer": "استخدم ٨٠ حرف أو أقل",
+  "Keep your first name under 40 characters": "خلّي اسمك الأول أقل من ٤٠ حرف",
   "Use lowercase letters, numbers and single hyphens":
     "استخدم حروف إنجليزي صغيرة وأرقام وشرطة واحدة بس",
 

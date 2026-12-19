@@ -1,13 +1,13 @@
-import { Img, Section, Text } from "@react-email/components";
 import {
-  EMAIL_COLORS,
   EmailButton,
   EmailFacts,
   EmailHeading,
   EmailItems,
   EmailLayout,
   EmailProgress,
+  EmailQrCode,
   EmailSteps,
+  EmailStrong,
   EmailText,
 } from "./Layout";
 import { et } from "../locale";
@@ -36,7 +36,10 @@ export function ReturnInstructionsEmail(props: ReturnInstructionsProps) {
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`Return ${returnNumber} is approved. Please send the items by ${props.deadline}.`}
+      preview={et("Return {returnNumber} is approved. Please send the items by {deadline}.", {
+        returnNumber,
+        deadline: props.deadline,
+      })}
       footer="Questions about your return? Reply to this email and our customer care team will help."
     >
       <EmailHeading
@@ -49,7 +52,7 @@ export function ReturnInstructionsEmail(props: ReturnInstructionsProps) {
       </EmailHeading>
       <EmailText>
         {et("We've approved your return. Here's what to do next; please send the items by")}{" "}
-        <strong style={{ color: EMAIL_COLORS.ink }}>{props.deadline}</strong>.
+        <EmailStrong>{props.deadline}</EmailStrong>.
       </EmailText>
       <EmailProgress stages={RETURN_STAGES} current={0} />
       <EmailSteps
@@ -85,41 +88,20 @@ export function ReturnInstructionsEmail(props: ReturnInstructionsProps) {
               ]
         }
       />
-      <Section
-        style={{
-          border: `1px solid ${EMAIL_COLORS.line}`,
-          margin: "4px 0 8px",
-          padding: "20px",
-          textAlign: "center",
-        }}
-      >
-        <Img
-          src={qrImageUrl}
-          width="160"
-          height="160"
-          alt={et("QR code for return {returnNumber}", { returnNumber: returnNumber })}
-          style={{ display: "block", margin: "0 auto" }}
-        />
-        <Text
-          style={{
-            color: EMAIL_COLORS.subtle,
-            fontSize: 12,
-            letterSpacing: "0.14em",
-            lineHeight: "18px",
-            margin: "12px 0 0",
-            textTransform: "uppercase",
-          }}
-        >
-          {et("Return {returnNumber}", { returnNumber: returnNumber })}
-        </Text>
-      </Section>
+      <EmailQrCode
+        src={qrImageUrl}
+        alt={et("QR code for return {returnNumber}", { returnNumber: returnNumber })}
+        caption={et("Return {returnNumber}", { returnNumber: returnNumber })}
+      />
       <EmailButton href={returnUrl}>{et("View your return")}</EmailButton>
       <EmailItems title={et("Items to return")} items={props.lines} />
       <EmailFacts
         rows={[
           [
             "Refunded to",
-            props.refundTo === "store_credit" ? "Store credit" : "Your original payment method",
+            props.refundTo === "store_credit"
+              ? et("Store credit")
+              : et("Your original payment method"),
           ],
         ]}
         total={["Expected refund", et.money(props.refundEstimate)]}

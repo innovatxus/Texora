@@ -26,7 +26,10 @@ export function CustomerWelcomeEmail({
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`Welcome to ${brandName}, ${firstName}. Your account is ready.`}
+      preview={et("Welcome to {brandName}, {firstName}. Your account is ready.", {
+        brandName,
+        firstName,
+      })}
       footer="Didn't create this account? Reply to this email and we'll look into it."
     >
       <EmailHeading eyebrow={et("Welcome")}>
@@ -68,7 +71,7 @@ export function CustomerPasswordResetEmail({
   return (
     <EmailLayout
       brandName={brandName}
-      preview={`Reset your ${brandName} password. The link works for one hour.`}
+      preview={et("Reset your {brandName} password. The link works for one hour.", { brandName })}
     >
       <EmailHeading eyebrow={et("Account security")}>{et("Reset your password")}</EmailHeading>
       <EmailText>

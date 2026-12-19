@@ -82,6 +82,8 @@ export const merchant: Catalogue = {
   "Shown on your shop page.": "بيظهر في صفحة محلك.",
   "Country code": "كود الدولة",
   "Website (optional)": "الموقع (اختياري)",
+  "First name (optional)": "الاسم الأول (اختياري)",
+  "So our emails can greet you by name.": "عشان إيميلاتنا تناديك باسمك.",
   "https://": "https://",
   "Your account": "حسابك",
   "Website & social": "الموقع والسوشيال ميديا",

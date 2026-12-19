@@ -23,6 +23,14 @@ export function unsubscribeUrl(email: string): string {
   return url.toString();
 }
 
+/** The same signed link for mail apps' one-click unsubscribe (List-Unsubscribe-Post). */
+export function oneClickUnsubscribeUrl(email: string): string {
+  const url = new URL("/api/notifications/unsubscribe", clientEnv.NEXT_PUBLIC_SITE_URL);
+  url.searchParams.set("email", email);
+  url.searchParams.set("t", signToken("unsubscribe", email));
+  return url.toString();
+}
+
 function absolute(path: string): string {
   return new URL(path, clientEnv.NEXT_PUBLIC_SITE_URL).toString();
 }
@@ -115,6 +123,7 @@ export async function processAlerts(): Promise<AlertRun> {
         locale,
         kind,
         ref: alert.id,
+        unsubscribe: oneClickUnsubscribeUrl(email),
         template: createElement(ProductAlertEmail, {
           brandName: brand.name,
           kind,

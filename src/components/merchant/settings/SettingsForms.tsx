@@ -47,6 +47,7 @@ function applyServerErrors<T extends FieldValues>(
 }
 
 const ACCOUNT_IDS = {
+  firstName: "settings-first-name",
   displayName: "settings-display-name",
   email: "settings-email",
   username: "settings-username",
@@ -98,7 +99,7 @@ export function AccountForm({
       setSubmitted(true);
       const message = applyServerErrors(
         result.error,
-        ["displayName", "email", "username"],
+        ["firstName", "displayName", "email", "username"],
         setError,
       );
       if (message) setStatus({ tone: "error", text: message });
@@ -107,7 +108,7 @@ export function AccountForm({
   );
 
   const summary = submitted
-    ? (["displayName", "email", "username"] as const)
+    ? (["firstName", "displayName", "email", "username"] as const)
         .filter((k) => errors[k]?.message)
         .map((k) => ({ fieldId: ACCOUNT_IDS[k], message: errors[k]?.message ?? "" }))
     : [];
@@ -115,6 +116,14 @@ export function AccountForm({
   return (
     <form onSubmit={onSubmit} noValidate className="flex max-w-lg flex-col gap-6">
       <ErrorSummary errors={summary} />
+      <Input
+        id={ACCOUNT_IDS.firstName}
+        label={t("First name (optional)")}
+        autoComplete="given-name"
+        hint={t("So our emails can greet you by name.")}
+        error={errors.firstName?.message}
+        {...register("firstName")}
+      />
       <Input
         id={ACCOUNT_IDS.displayName}
         label={t("Display name")}

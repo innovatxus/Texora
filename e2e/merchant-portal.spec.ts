@@ -236,6 +236,18 @@ test.describe("merchant portal hardening", () => {
         target.locator('input:not([type="checkbox"]):not([type="radio"]), textarea'),
         target.getByText(/@example\.com/),
       ];
+      // Per-run addresses vary in length and would change how text wraps:
+      // show one fixed address (it's masked anyway).
+      await target.evaluate(() => {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (node.textContent?.includes("@example.com"))
+            node.textContent = node.textContent.replace(
+              /\S+@example\.com/g,
+              "merchant@example.com",
+            );
+        }
+      });
       // The business documents bar counts down daily; its own test checks it.
       await target.addStyleTag({
         content: '[aria-label="Business verification"] { display: none !important; }',

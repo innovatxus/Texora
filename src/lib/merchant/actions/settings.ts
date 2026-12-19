@@ -22,14 +22,14 @@ function actorOf(session: Session | null): MerchantActor {
   return { session, vendorId: session.vendorId };
 }
 
-/** Account details: display name, email (re-verified) and username (30-day limit). */
+/** Account details: first name, display name, email (re-verified) and username (30-day limit). */
 export async function updateAccountAction(input: unknown) {
   return runAction(input, {
     schema: merchantAccountSettingsSchema,
     access: { permission: "vendor.catalog.write" },
-    handler: async ({ displayName, email, username }, { session }) => {
+    handler: async ({ firstName, displayName, email, username }, { session }) => {
       const actor = actorOf(session);
-      await updateDisplayName(actor, displayName);
+      await updateDisplayName(actor, displayName, firstName);
       await changeUsername(actor, username);
       await changeEmail(actor, email);
       return { saved: true };

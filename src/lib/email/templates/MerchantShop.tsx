@@ -26,7 +26,9 @@ export function ShopSubmittedEmail({
     <EmailLayout
       audience="merchant"
       brandName={brandName}
-      preview={`We've received ${shopName}. We usually reply within 1 business day.`}
+      preview={et("We've received {shopName}. We usually reply within 1 business day.", {
+        shopName,
+      })}
     >
       <EmailHeading eyebrow={et("Shop submitted")}>
         {et("We've received {shopName}", { shopName: shopName })}
@@ -61,7 +63,7 @@ export function ShopReviewRequestEmail({
     <EmailLayout
       audience="staff"
       brandName={brandName}
-      preview={`${shopName} is waiting for review.`}
+      preview={et("{shopName} is waiting for review.", { shopName })}
     >
       <EmailHeading eyebrow={et("Review queue")}>{et("A shop is waiting for review")}</EmailHeading>
       <EmailText>
@@ -158,7 +160,7 @@ export function ShopDecisionEmail({
     <EmailLayout
       audience="merchant"
       brandName={brandName}
-      preview={`${c.heading}: ${shopName}`}
+      preview={et("{heading}: {shopName}", { heading: c.heading, shopName })}
       footer="Questions about this decision? Reply to this email and the merchant team will help."
     >
       <EmailHeading eyebrow={c.eyebrow}>{c.heading}</EmailHeading>

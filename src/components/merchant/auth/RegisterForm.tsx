@@ -30,6 +30,7 @@ const termsLabel = (t: Translator) =>
 
 /** Field ids, so the error summary can link to each control. */
 const IDS = {
+  firstName: "register-first-name",
   email: "register-email",
   username: "register-username",
   password: "register-password",
@@ -68,7 +69,7 @@ function applyServerErrors<T extends Record<string, unknown>>(
     : result.error.message;
 }
 
-/** New merchant registration: email, username, password with meter, terms. */
+/** New merchant registration: first name (optional), email, username, password with meter, terms. */
 export function RegisterForm() {
   const t = useT();
   const router = useRouter();
@@ -86,6 +87,7 @@ export function RegisterForm() {
     resolver: zodResolver(merchantRegisterSchema),
     mode: "onTouched",
     defaultValues: {
+      firstName: "",
       email: "",
       username: "",
       password: "",
@@ -125,6 +127,14 @@ export function RegisterForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       <ErrorSummary errors={summary} />
+      <Input
+        id={IDS.firstName}
+        label={t("First name (optional)")}
+        autoComplete="given-name"
+        hint={t("So our emails can greet you by name.")}
+        error={errors.firstName?.message}
+        {...register("firstName")}
+      />
       <Input
         id={IDS.email}
         label={t("Email")}

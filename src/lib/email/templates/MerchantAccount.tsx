@@ -4,7 +4,9 @@ import {
   EmailLayout,
   EmailLinkFallback,
   EmailNotice,
+  EmailGreeting,
   EmailSteps,
+  EmailSubheading,
   EmailText,
 } from "./Layout";
 import { et } from "../locale";
@@ -12,31 +14,34 @@ import { et } from "../locale";
 /** Sent at registration and on resend: verify the merchant's email address. */
 export function MerchantVerifyEmail({
   brandName,
-  username,
+  firstName,
   link,
 }: {
   brandName: string;
-  username: string;
+  /** Greets them by name; "Welcome," without one. Never the username. */
+  firstName?: string;
   link: string;
 }) {
   return (
     <EmailLayout
       audience="merchant"
       brandName={brandName}
-      preview={`Verify your email to open your ${brandName} shop.`}
+      preview={et("One click to confirm your email, then set up your {brandName} shop.", {
+        brandName,
+      })}
       footer="Didn't create a merchant account? You can ignore this email."
     >
-      <EmailHeading eyebrow={et("Welcome to the marketplace")}>
-        {et("Verify your email, {username}", { username: username })}
-      </EmailHeading>
+      <EmailHeading eyebrow="Welcome to the marketplace">Verify your email</EmailHeading>
+      <EmailGreeting name={firstName} />
       <EmailText>
         {et(
           "Thanks for registering as a {brandName} merchant. Confirm this is your email address so you can submit your shop for review and publish products.",
           { brandName: brandName },
         )}
       </EmailText>
-      <EmailButton href={link}>{et("Verify my email")}</EmailButton>
+      <EmailButton href={link}>Verify my email</EmailButton>
       <EmailLinkFallback href={link} />
+      <EmailSubheading>What happens next</EmailSubheading>
       <EmailSteps
         steps={[
           { title: "Verify your email", body: "One click, with the button above." },
@@ -66,7 +71,9 @@ export function MerchantPasswordResetEmail({
     <EmailLayout
       audience="merchant"
       brandName={brandName}
-      preview={`Reset your ${brandName} merchant password. The link works for one hour.`}
+      preview={et("Reset your {brandName} merchant password. The link works for one hour.", {
+        brandName,
+      })}
     >
       <EmailHeading eyebrow={et("Account security")}>{et("Reset your password")}</EmailHeading>
       <EmailText>

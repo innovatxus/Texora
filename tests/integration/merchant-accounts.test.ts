@@ -43,7 +43,7 @@ async function lastEmail(to: string, kind: string) {
     .filter((d) => d.kind === kind)
     .sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis())[0];
   if (!mail) throw new Error(`No ${kind} email to ${to}`);
-  return mail as { subject: string; html: string };
+  return mail as { subject: string; html: string; text: string };
 }
 
 function oobCodeIn(html: string, path: string): string {
@@ -57,7 +57,12 @@ const username = `maison${run}`;
 
 describe("registerMerchant", () => {
   it("creates the account, username lock, merchant record and role, then emails a link", async () => {
-    const result = await service.registerMerchant({ email, username, password: PASSWORD });
+    const result = await service.registerMerchant({
+      email,
+      username,
+      password: PASSWORD,
+      firstName: " Mona ",
+    });
     cleanupUids.push(result.uid);
     cleanupDocs.push(
       `merchants/${result.vendorId}`,
@@ -78,6 +83,7 @@ describe("registerMerchant", () => {
       id: result.vendorId,
       email,
       username,
+      firstName: "Mona",
       status: "onboarding",
       emailVerified: false,
       trustLevel: "standard",
@@ -90,6 +96,9 @@ describe("registerMerchant", () => {
     const mail = await lastEmail(email, "merchant_verify_email");
     expect(mail.subject).toBe("Verify your email to open your Texora shop");
     expect(oobCodeIn(mail.html, "/merchant/verify-email")).toBeTruthy();
+    // Greeted by first name, never by username.
+    expect(mail.text).toContain("Hi Mona,");
+    expect(mail.text).not.toContain(username);
   });
 
   it("is idempotent: retrying the same registration signs in instead of failing", async () => {
